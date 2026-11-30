@@ -277,7 +277,7 @@ input[type=range]{width:100%}
 /* Vaste thuisknop linksonder, op elke pagina */
 .thuis-knop{position:fixed;left:calc(14px + env(safe-area-inset-left));bottom:calc(14px + env(safe-area-inset-bottom));z-index:10004;width:52px;height:52px;display:flex;align-items:center;justify-content:center;border:1px solid rgba(151,133,108,.38);border-radius:50%;padding:0;background:rgba(247,244,237,.96);color:var(--accent);box-shadow:0 2px 10px rgba(55,45,32,.12);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity 500ms cubic-bezier(.4,0,.2,1),visibility 0s}
 .thuis-knop svg{width:25px;height:25px;display:block}
-.thuis-knop:after{content:"Vanavond";position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:2px;white-space:nowrap;font-family:Georgia,serif;font-size:11px;color:#7d7264}
+.thuis-knop:after{content:"Thuis";position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:2px;white-space:nowrap;font-family:Georgia,serif;font-size:11px;color:#7d7264}
 .thuis-knop:active{background:#e9e1d4}
 .thuis-knop.hier{color:#b3a795;opacity:.55}
 body.controls-idle .thuis-knop{opacity:0;visibility:hidden;pointer-events:none;transition:opacity 500ms cubic-bezier(.4,0,.2,1),visibility 0s linear 500ms}
@@ -326,6 +326,70 @@ body.met-handjes .hand{display:block}
 .kt-naam{margin-right:8px;font-size:18px}
 .kt-rij .mini{margin:3px 6px 3px 0;min-height:38px;padding:4px 12px;border:1px solid rgba(151,133,108,.45);border-radius:3px;background:#fffdf8;font-size:16px;cursor:pointer}
 .kt-rij .kt-nee{color:#8a7f70;font-style:italic}
+/* ---------- Thuis ---------- */
+.thuis-kop{display:flex;align-items:flex-end;justify-content:space-between;margin:0 0 6px}
+.weer-hoek{display:flex;flex-direction:column;align-items:flex-end;text-align:right;color:#6f675b;line-height:1.15}
+.weer-hoek .weer-icoon{font-size:34px;line-height:1}
+.weer-hoek .weer-temp{font-size:28px;color:var(--inkt)}
+.weer-hoek small{font-size:14px;font-style:italic}
+.weer-hoek .bbq{color:#b0442f;font-style:normal;font-weight:600}
+.vanavond-label{margin:0 0 8px;font-size:13px;letter-spacing:.22em;text-transform:uppercase;color:#a3957f}
+.samen-vanavond{border:2px solid #d98b8b;background:linear-gradient(180deg,#fff1f0,#fffdf8 45%)}
+.samen-vandaag{display:block;margin:0 0 10px;color:#b0442f;font-size:20px;font-style:italic}
+.begin-regel{display:inline-block;margin:10px 0 4px;padding:6px 14px;border:1px solid rgba(151,133,108,.35);border-radius:999px;background:#fffdf8;color:#5f5547;font-size:18px;font-family:inherit;cursor:pointer}
+.begin-regel.bijna{background:#fff5d9;border-color:#d9a441;color:#7a5512}
+.begin-regel.nu{background:#c9732e;border-color:#c9732e;color:#fff;font-weight:600}
+.sug-kop{margin:16px 0 6px;font-size:15px;letter-spacing:.12em;text-transform:uppercase;color:#a3957f}
+.sug-rij{display:flex;flex-wrap:wrap;justify-content:center}
+.sug{display:flex;flex-direction:column;align-items:flex-start;width:220px;margin:5px;padding:10px 12px;border:1px solid rgba(151,133,108,.4);border-radius:6px;background:#fffdf8;text-align:left;font-family:inherit;color:var(--inkt);cursor:pointer}
+.sug b{font-size:19px;font-weight:600;line-height:1.2}
+.sug small{margin-top:3px;font-size:14px;color:#8a7f70;font-style:italic}
+.vanavond-kaart.bowl-hover{background:rgba(246,215,122,.35)!important;outline:2px dashed #d9a441;outline-offset:-6px}
+body.bowl-slepen .vanavond-kaart.bowl-doel{outline:2px dashed #d9a441;outline-offset:-6px}
+.thuis-timers{display:flex;flex-wrap:wrap;justify-content:center;margin:-8px 0 14px}
+.thuis-timer{display:flex;flex-direction:column;align-items:center;min-width:130px;margin:4px 6px;padding:8px 16px;border:0;border-radius:14px;background:var(--inkt);color:var(--papier);font-family:inherit;cursor:pointer}
+.thuis-timer b{font-size:34px;font-variant-numeric:tabular-nums;line-height:1.1}
+.thuis-timer small{font-size:15px;opacity:.85}
+.thuis-timer.klaar{background:#c2453b;-webkit-animation:bowlSchud .8s ease-in-out infinite;animation:bowlSchud .8s ease-in-out infinite}
+.morgen-kaart{text-align:center;cursor:pointer;padding:18px 20px 12px}
+.morgen-kaart h3{margin:6px 0 4px;font-size:26px;font-weight:500}
+.thuis-h2{margin:26px 0 8px;text-align:center}
+.tegels{display:flex;flex-wrap:wrap;margin:22px -7px 0}
+.tegel{position:relative;box-sizing:border-box;width:calc(50% - 14px);margin:0 7px 14px;padding:14px 16px;background:#fffdf8;border:1px solid rgba(151,133,108,.22);border-radius:6px;box-shadow:0 1px 1px rgba(80,60,20,.05),0 6px 16px rgba(80,60,20,.05);cursor:default}
+.tegel-gedicht,.tegel-briefje{cursor:pointer}
+.tegel-breed{width:calc(100% - 14px)}
+@media(max-width:600px){.tegel{width:calc(100% - 14px)}}
+.tegel-kop{display:flex;align-items:center;margin:0 0 8px;font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:#a3957f}
+.tegel-icoon{font-size:22px;margin-right:8px;letter-spacing:0}
+.tegel p{margin:0 0 6px}
+.tegel .mini{flex:0 0 auto;margin-left:8px;min-height:36px;padding:4px 10px;border:1px solid rgba(151,133,108,.45);border-radius:3px;background:#fffdf8;font-size:15px;font-family:inherit;cursor:pointer}
+.tegel-rustig{color:#8a7f70;font-style:italic;font-size:15px}
+.tegel-getallen{display:flex;margin:0 0 8px}
+.tegel-getallen a{display:flex;flex-direction:column;align-items:center;flex:1;padding:4px 0;color:inherit;text-decoration:none;border-right:1px solid rgba(213,205,191,.8)}
+.tegel-getallen a:last-child{border-right:0}
+.tegel-getallen b{font-family:Caveat,cursive;font-size:40px;line-height:1}
+.tegel-getallen small{font-size:14px;color:#8a7f70}
+.tegel .toevoegen{display:flex}
+.tegel .toevoegen input{flex:1;min-width:0;font-size:17px}
+.tegel .onderweg{margin:4px 0 8px;font-size:15px;padding:6px 10px}
+.kast-rij{display:flex;align-items:center;padding:5px 0;border-bottom:1px solid rgba(213,205,191,.6)}
+.kast-rij span{flex:1;font-size:18px}
+.kast-rij small{margin-left:8px;color:#8a7f70;font-size:14px}
+.kast-rij small.al{color:#4f6a3a}
+.ontdooi-rij{display:flex;align-items:center;padding:4px 0}
+.ontdooi-rij>div{flex:1}
+.ontdooi-rij b{font-size:20px}
+.ontdooi-rij small{display:block;color:#6f675b;font-size:15px}
+.tegel-ontdooi{background:linear-gradient(135deg,#eef5fb,#fffdf8 60%);border-color:#b9d3e6}
+.tegel-cijfer{background:linear-gradient(135deg,#fff7df,#fffdf8 60%)}
+.tegel-briefje{background:#fffaf0}
+.briefje-citaat{font-family:Caveat,cursive;font-size:24px;line-height:1.2;color:#3e352a}
+.gedicht-regel{font-style:italic;font-size:19px;line-height:1.35}
+.tegel-samen .samen-regel{margin:0 0 4px;font-size:17px}
+.mijlpaal{margin:0 0 6px;padding:4px 10px;border-radius:999px;background:linear-gradient(135deg,#f6d77a,#e0a93b);color:#3b2a10;font-weight:700;text-align:center}
+.tijdkeuze{display:flex;flex-wrap:wrap}
+.tijdkeuze button{width:84px;min-height:46px;margin:0 8px 8px 0;border:1px solid rgba(151,133,108,.45);border-radius:3px;background:#fffdf8;font-size:19px;font-family:inherit;cursor:pointer}
+.tijdkeuze button.active{background:var(--inkt);color:var(--papier)}
 /* ---------- Sannie-Bowl-Dag ---------- */
 .bowl-rij{display:flex;align-items:center;justify-content:center;margin:0 0 14px}
 .bowl-knop{position:relative;flex:0 0 auto;width:132px;height:132px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:grab;-webkit-tap-highlight-color:transparent;-webkit-filter:drop-shadow(0 7px 6px rgba(120,80,10,.35)) drop-shadow(0 0 9px rgba(246,215,122,.75));filter:drop-shadow(0 7px 6px rgba(120,80,10,.35)) drop-shadow(0 0 9px rgba(246,215,122,.75));-webkit-animation:bowlWiebel 2.6s ease-in-out infinite;animation:bowlWiebel 2.6s ease-in-out infinite}
@@ -384,7 +448,7 @@ body.bowl-slepen .dag:not(.bowl-mag){opacity:.45}
 <div class="verbinding" id="verbinding" hidden></div>
 <div class="paraplu-scherm" id="parapluScherm" aria-hidden="true"></div>
 <button type="button" class="paraplu" id="parapluKnop" aria-label="Menu" aria-expanded="false"></button>
-<button type="button" class="thuis-knop" id="thuisKnop" aria-label="Naar Vanavond (start)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11.2 12 4l8.5 7.2"/><path d="M5.8 9.6V20h12.4V9.6"/><path d="M10 20v-5.2h4V20"/></svg></button>
+<button type="button" class="thuis-knop" id="thuisKnop" aria-label="Naar Thuis (start)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11.2 12 4l8.5 7.2"/><path d="M5.8 9.6V20h12.4V9.6"/><path d="M10 20v-5.2h4V20"/></svg></button>
 <div class="modal-backdrop" id="modalBackdrop"><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div>
 <script>
 /* ======================================================================
@@ -481,7 +545,7 @@ svg.innerHTML=`
 return svg;
 }
 
-const APP_VERSION="1.5.0";
+const APP_VERSION="1.6.0";
 // Plak hier de web-app-URL van het Recepten Apps Script (eindigt op /exec):
 const RECEPTEN_URL="https://script.google.com/macros/s/AKfycbxDoDzE2EqPLyzmtx573RPd7PWPYOGITEXFY9zDIcUCjJuRsmNN4Ba7uvyI1Bb1Iz9niA/exec";
 
@@ -1012,12 +1076,110 @@ handjesNaRender(r);
 vorigeRoute=r.v+"/"+r.a;
 }
 
-/* ---------- Vanavond (de muur) ---------- */
+/* ---------- Thuis (de muur) ----------
+   Vandaag groot bovenaan, de week eronder en handige blokjes.
+   Wat het belangrijkst is hangt af van het moment van de dag. */
 const later={};
+function dagdeel(){const u=new Date().getHours();return u<12?"ochtend":u<17?"middag":u<20?"avond":"laat"}
+function naarMin(t){const m=String(t||"").match(/(\d{1,2}):(\d{2})/);return m?Number(m[1])*60+Number(m[2]):18*60+30}
+function alsKlok(n){n=((n%1440)+1440)%1440;return String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0")}
+function eettijd(){return inst.eettijd||"18:30"}
+function eettijdDialoog(){
+const body=el("div",{class:"tijdkeuze"});
+const m=modal("Hoe laat eten jullie?",body,[["Sluiten",()=>m.sluit()]]);
+for(let t=17*60;t<=20*60+30;t+=15){const s=alsKlok(t);body.appendChild(el("button",{type:"button",class:s===eettijd()?"active":"",onclick:()=>{inst.eettijd=s;bewaarInst();m.sluit();render()}},s))}
+}
+
+/* Weer (Open-Meteo, Amsterdam), één keer per uur opgehaald */
+const WEER_KEY="recepten_weer_v1";
+let weerPoging=0;
+function weer(){
+const c=leesJSON(WEER_KEY,null);
+if((!c||Date.now()-c.op>36e5)&&Date.now()-weerPoging>10*6e4)haalWeer();
+return c&&c.data&&c.data.daily?c.data:null;
+}
+async function haalWeer(){
+weerPoging=Date.now();
+try{
+const r=await fetch("https://api.open-meteo.com/v1/forecast?latitude=52.37&longitude=4.90&current_weather=true&daily=weathercode,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Europe%2FAmsterdam&forecast_days=3");
+if(!r.ok)return;
+bewaarJSON(WEER_KEY,{op:Date.now(),data:await r.json()});
+if(route().v==="vanavond"&&!bezig())render();
+}catch(e){}
+}
+function weerIcoon(c){c=Number(c);return c===0?"☀️":c<=2?"🌤️":c===3?"☁️":c<=48?"🌫️":c<=67?"🌧️":c<=77?"❄️":c<=82?"🌦️":"⛈️"}
+function weerHoek(){
+const w=weer();if(!w)return null;
+const nu=w.current_weather,d=w.daily;
+const max=Math.round(d.temperature_2m_max[0]),regen=Number(d.precipitation_probability_max[0])||0;
+const bbq=max>=22&&regen<30;
+return el("div",{class:"weer-hoek",title:"Vandaag "+Math.round(d.temperature_2m_min[0])+"° tot "+max+"°, "+regen+"% kans op regen"},
+el("span",{class:"weer-icoon",text:weerIcoon(nu?nu.weathercode:d.weathercode[0])}),
+el("span",{class:"weer-temp",text:(nu?Math.round(nu.temperature):max)+"°"}),
+el("small",{text:"max "+max+"° · "+(regen>=50?"regen":regen>=25?"kans op een bui":"droog")}),
+bbq?el("small",{class:"bbq",text:"BBQ-weer? 🔥"}):null);
+}
+
+/* Gedicht en briefjes: de gedichten-app bewaart ze op dit apparaat */
+function gedichtVanVandaag(){
+try{const g=JSON.parse(localStorage.getItem("gedichten_vandaag")||"null");if(g&&g.dag===vandaag())return g}catch(e){}
+return null;
+}
+function nieuwsteBriefje(){
+try{
+const c=JSON.parse(localStorage.getItem("gedichten_cache_v1")||"null");
+const nu=Date.now(),ik=eigenaar();
+const lijst=(c&&Array.isArray(c.briefjes)?c.briefjes:[]).filter(b=>b.status==="actief"&&!b.antwoordOp&&(!b.verschijnt||b.verschijnt<=nu)&&(!ik||!b.voor||b.voor==="Ons"||b.voor===ik));
+lijst.sort((a,b)=>Math.max(b.gemaakt||0,b.verschijnt||0)-Math.max(a.gemaakt||0,a.verschijnt||0));
+return lijst[0]||null;
+}catch(e){return null}
+}
+
+/* Kleine berekeningen */
+function laatstGekookt(id){let d="";D.weekmenu.forEach(w=>{if(w.receptId===id&&w.gekookt==="ja"&&w.datum>d)d=w.datum});return d}
+function inDeKast(p){return p.soort==="niveau"?p.niveau!=="op":(Number(p.aantal)||0)>0}
+function suggesties(){
+const tien=plusDagen(vandaag(),-10),gepland={};
+D.weekmenu.forEach(w=>{if(w.receptId&&w.datum>=vandaag())gepland[w.receptId]=1});
+return D.recepten.filter(r=>!isBowl(r)&&!gepland[r.id]).map(r=>{
+let score=Math.random(),reden=[];
+if(isFavoriet(r.id)){score+=3;reden.push("♥ favoriet")}
+const kast=[];(IX.ingr[r.id]||[]).forEach(i=>{const p=productVan(i);if(p&&inDeKast(p)&&kast.indexOf(p.naam)===-1)kast.push(p.naam)});
+if(kast.length){score+=Math.min(3,kast.length);reden.push(kast.slice(0,2).join(" en ").toLowerCase()+" in huis")}
+const l=laatstGekookt(r.id);
+if(l&&l>=tien)score-=5;else if(l&&l<plusDagen(vandaag(),-42)){score+=1;reden.push("lang niet gegeten")}
+if(Number(r.tijd)&&Number(r.tijd)<=30){score+=.5;reden.push("snel")}
+return {r:r,score:score,reden:reden};
+}).sort((a,b)=>b.score-a.score).slice(0,3);
+}
+const VRIES=/zalm|kip|gehakt|vis|garnaal|garnalen|kabeljauw|tonijn|worst|spek|biefstuk|varken|rund|lams|shoarma|kipfilet|diepvries|bevroren/;
+function uitDeVriezer(w){
+const r=w&&IX.recept[w.receptId];if(!r)return [];
+const uit=[];
+[r.id].concat(erbijVan(r.id,w)).forEach(rid=>(IX.ingr[rid]||[]).forEach(i=>{
+const p=productVan(i),af=p?p.afdeling:(i.afdeling||raadAfdeling(i.naam));
+if((af==="Diepvries"||af==="Vlees & vis"||VRIES.test(String(i.naam).toLowerCase()))&&uit.indexOf(i.naam.toLowerCase())===-1)uit.push(i.naam.toLowerCase());
+}));
+return uit;
+}
+function bijnaOp(){return D.producten.filter(p=>p.soort==="niveau"?(p.niveau==="op"||p.niveau==="bijna op"):(Number(p.minimum)||0)>0&&(Number(p.aantal)||0)<(Number(p.minimum)||0))}
+function bowlReeks(){
+let n=0,ma=maandagVan(vandaag());
+if(!bowlInWeek(ma))ma=plusDagen(ma,-7);
+while(bowlInWeek(ma)){n++;ma=plusDagen(ma,-7)}
+return n;
+}
+function samenDezeMaand(){const m=vandaag().slice(0,7);return D.weekmenu.filter(w=>w.kok==="Samen"&&w.gekookt==="ja"&&w.datum.slice(0,7)===m).length}
+
+/* Het scherm */
 function vanavondView(m){
-m.appendChild(el("div",{class:"datum",text:langeDatum(new Date())}));
-m.appendChild(el("h1",{text:"Vanavond"}));
+const deel=dagdeel(),ik=eigenaar();
+const groet={ochtend:"Goedemorgen",middag:"Goedemiddag",avond:"Goedenavond",laat:"Goedenavond"}[deel]+(ik?" "+ik:"");
+m.appendChild(el("div",{class:"thuis-kop"},
+el("div",{class:"thuis-groet"},el("div",{class:"datum",style:"text-align:left;margin:0 0 4px",text:langeDatum(new Date())}),el("h1",{style:"text-align:left;margin:0",text:groet})),
+weerHoek()));
 m.appendChild(ornament());
+
 // Gisteren (of eerder) gepland maar niet afgevinkt? Even vragen.
 D.weekmenu.filter(w=>w.receptId&&IX.recept[w.receptId]&&!w.gekookt&&w.datum<vandaag()&&w.datum>=plusDagen(vandaag(),-3)&&!later[w.id])
 .sort((a,b)=>a.datum<b.datum?1:-1).slice(0,2).forEach(w=>{
@@ -1028,17 +1190,58 @@ el("button",{type:"button",class:"knop hoofd",onclick:()=>afronden(r.id,factorVa
 el("button",{type:"button",class:"knop",onclick:()=>{w.gekookt="nee";post({action:"weekmenu_status",id:w.id,gekookt:"nee"});render();straksLaden()}},"Nee"),
 el("button",{type:"button",class:"knop",onclick:()=>{later[w.id]=true;render()}},"Later")));
 });
+
+const bowlMa=bowlWeek();
+m.appendChild(vandaagKaart(bowlMa));
+// Lopende timers groot, zodat je ze ziet als je langsloopt.
+m.appendChild(el("div",{class:"thuis-timers",id:"thuisTimers"}));
+tekenTimers();
+// Na het eten: morgen alvast in beeld.
+if(deel==="laat"){const k=morgenKaart();if(k)m.appendChild(k)}
+
+// De rest van de week
+m.appendChild(el("h2",{class:"thuis-h2",text:"Deze week"}));
+if(bowlMa)m.appendChild(bowlKnopRij(bowlMa));
+const strook=el("div",{class:"strook"});
+const leeg=[];
+for(let d=1;d<=6;d++){const s=plusDagen(vandaag(),d);strook.appendChild(dagRij(s,bowlMa));if(!weekmenuOp(s))leeg.push(dagNaam(s).toLowerCase())}
+m.appendChild(strook);
+if(leeg.length&&leeg.length<6)m.appendChild(el("p",{class:"uitleg midden",text:"Nog leeg: "+leeg.join(", ").replace(/, ([^,]*)$/," en $1")+"."}));
+m.appendChild(el("p",{class:"midden"},el("button",{type:"button",class:"link",onclick:()=>ga("weekmenu")},"Weekmenu openen")));
+
+// Blokjes, in de volgorde die nu het handigst is
+const blokken={ontdooien:ontdooiBlok(deel),boodschappen:boodschappenBlok(),kast:kastBlok(),cijfer:cijferBlok(),briefje:briefjeBlok(),gedicht:gedichtBlok(),samen:samenBlok()};
+const volgorde={
+ochtend:["ontdooien","briefje","boodschappen","kast","gedicht","cijfer","samen"],
+middag:["boodschappen","ontdooien","kast","briefje","gedicht","cijfer","samen"],
+avond:["ontdooien","cijfer","boodschappen","briefje","kast","gedicht","samen"],
+laat:["cijfer","ontdooien","gedicht","briefje","boodschappen","kast","samen"]}[deel];
+const raster=el("div",{class:"tegels"});
+// Brede blokjes eerst, dan sluiten de halve netjes op elkaar aan.
+const gekozen=volgorde.map(k=>blokken[k]).filter(Boolean);
+gekozen.filter(b=>b.classList.contains("tegel-breed")).concat(gekozen.filter(b=>!b.classList.contains("tegel-breed"))).forEach(b=>raster.appendChild(b));
+m.appendChild(raster);
+
+const geteld=D.producten.map(p=>leesTijd(p.laatstGeteld)).filter(Boolean).sort((a,b)=>a-b)[0];
+if(geteld&&Date.now()-geteld>42*864e5)m.appendChild(el("p",{class:"uitleg midden"},"De kast is al een tijdje niet geteld. ",el("a",{href:"#kast"},"Even tellen?")));
+}
+
+function vandaagKaart(bowlMa){
 const w=weekmenuOp(vandaag());
 const r=w&&IX.recept[w.receptId];
 if(r){
 if(w.personen)gekozenPersonen[r.id]=Number(w.personen);
 const bowlVandaag=isBowl(r);
 if(bowlVandaag){const sl="recepten_bowlfeest_"+vandaag();if(!localStorage.getItem(sl)){try{localStorage.setItem(sl,"1")}catch(e){}setTimeout(()=>bowlFeest(null,"🥑 Het is Sannie-Bowl-Dag! 🥑"),500)}}
-m.appendChild(el("div",{class:"kaart vanavond-kaart"+(bowlVandaag?" bowl-vanavond":"")},el("div",{class:"plakband"}),
+const samen=w.kok==="Samen";
+return el("div",{class:"kaart vanavond-kaart"+(bowlVandaag?" bowl-vanavond":"")+(samen?" samen-vanavond":"")},el("div",{class:"plakband"}),
+el("div",{class:"vanavond-label",text:"Vanavond"}),
 bowlVandaag?el("div",{class:"bowl-vandaag",text:"🥑 Het is Sannie-Bowl-Dag! 🥑"}):null,
+samen&&!bowlVandaag?el("div",{class:"samen-vandaag",text:"♥ Vanavond koken jullie samen ♥"}):null,
 el("span",{class:"chip "+(w.kok||"")},kokTekst(w.kok)),
 el("h2",{},r.titel,kEmbleem(r)),
 el("div",{class:"meta"},[Number(r.tijd)?r.tijd+" minuten":"",personenVoor(r.id)+" personen",ketoPorties(r.id)?ketoPorties(r.id)+" keto":""].filter(Boolean).join(" · ")),
+w.gekookt==="ja"?null:beginRegel(r),
 erbijRij(r.id),
 cijferRegel(r.id,true),
 ketoFilter(r.letop,ketoPorties(r.id))?el("div",{class:"letop"},el("b",{},"Let op: "),ketoFilter(r.letop,ketoPorties(r.id))):null,
@@ -1047,29 +1250,140 @@ el("div",{},
 el("button",{type:"button",class:"knop hoofd",onclick:()=>startKoken(r.id)},"Start koken"),
 el("button",{type:"button",class:"knop",onclick:()=>lijstDialoog(bronnenMetErbij(r.id,factorVanPlan(w),w),{weekIds:[w.id],hoofd:r.id})},w.opLijst?"Op de lijst ✓":"Op de lijst"),
 el("button",{type:"button",class:"knop",onclick:()=>ga("recept/"+r.id)},"Recept"),
-el("button",{type:"button",class:"knop",onclick:()=>planDialoog(vandaag())},"Iets anders"))));
-}else{
-const alleenKok=dagPlan(vandaag());
-m.appendChild(el("div",{class:"kaart vanavond-kaart"},el("div",{class:"plakband"}),
-alleenKok&&alleenKok.kok?el("span",{class:"chip "+alleenKok.kok},kokTekst(alleenKok.kok)):null,
-el("p",{class:"sub",text:alleenKok&&alleenKok.kok?"Nog geen recept gekozen.":"Nog niets gepland voor vanavond."}),
-el("div",{style:"margin-top:14px"},
-el("button",{type:"button",class:"knop hoofd",onclick:()=>planDialoog(vandaag())},"Kies een recept"),
-el("button",{type:"button",class:"knop",onclick:verrasMe},"Verras me"))));
+el("button",{type:"button",class:"knop",onclick:()=>planDialoog(vandaag())},"Iets anders")));
 }
-m.appendChild(el("h2",{text:"Komende dagen"}));
-const strook=el("div",{class:"strook"});
-for(let d=1;d<=3;d++)strook.appendChild(dagRij(plusDagen(vandaag(),d)));
-m.appendChild(strook);
-m.appendChild(el("p",{class:"midden"},el("button",{type:"button",class:"link",onclick:()=>ga("weekmenu")},"Hele week bekijken")));
-// Boodschappen en kast in één regel
-const open=w2=>D.boodschappen.filter(b=>b.winkel===w2&&b.status==="open").length;
-const regel=el("div",{class:"status-regel"},"Boodschappen: ",el("a",{href:"#lijst",onclick:()=>{lijstWinkel="Lidl"}},"Lidl "+open("Lidl"))," · ",el("a",{href:"#lijst",onclick:()=>{lijstWinkel="AH"}},"AH "+open("AH")));
-m.appendChild(regel);
+const alleenKok=dagPlan(vandaag());
+const magBowl=bowlMa&&bowlMagOp(vandaag(),bowlMa);
+const k=el("div",{class:"kaart vanavond-kaart"+(magBowl?" bowl-doel":""),"data-datum":vandaag()},el("div",{class:"plakband"}),
+el("div",{class:"vanavond-label",text:"Vanavond"}),
+alleenKok&&alleenKok.kok?el("span",{class:"chip "+alleenKok.kok},kokTekst(alleenKok.kok)):null,
+el("p",{class:"sub",text:alleenKok&&alleenKok.kok?"Nog geen recept gekozen.":"Nog niets gepland voor vanavond."}));
+const sug=suggesties();
+if(sug.length){
+k.appendChild(el("div",{class:"sug-kop",text:"Misschien iets voor vanavond?"}));
+const rij=el("div",{class:"sug-rij"});
+sug.forEach(x=>rij.appendChild(el("button",{type:"button",class:"sug",onclick:()=>planDialoog(vandaag(),x.r.id)},
+el("b",{text:x.r.titel}),el("small",{text:[Number(x.r.tijd)?x.r.tijd+" min":""].concat(x.reden).filter(Boolean).join(" · ")}))));
+k.appendChild(rij);
+}
+k.appendChild(el("div",{style:"margin-top:14px"},
+el("button",{type:"button",class:"knop hoofd",onclick:()=>planDialoog(vandaag())},"Kies een recept"),
+el("button",{type:"button",class:"knop",onclick:verrasMe},"Verras me")));
+return k;
+}
+function beginRegel(r){
+const tijd=Number(r.tijd)||0,eet=naarMin(eettijd()),start=eet-tijd;
+const nu=new Date(),nuMin=nu.getHours()*60+nu.getMinutes();
+let tekst,klas="begin-regel";
+if(!tijd)tekst="Eten om "+eettijd();
+else if(nuMin>=eet+90)tekst="Eten om "+eettijd();
+else if(nuMin>=start){tekst="Tijd om te beginnen! (eten om "+eettijd()+")";klas+=" nu"}
+else if(start-nuMin<=45){tekst="Over "+(start-nuMin)+" minuten beginnen · eten om "+eettijd();klas+=" bijna"}
+else tekst="Begin om "+alsKlok(start)+" · eten om "+eettijd();
+return el("button",{type:"button",class:klas,title:"Tik om de etenstijd te wijzigen",onclick:eettijdDialoog},"🕰 "+tekst+" ✎");
+}
+function morgenKaart(){
+const s=plusDagen(vandaag(),1),w=weekmenuOp(s),r=w&&IX.recept[w.receptId];
+return el("div",{class:"kaart morgen-kaart",onclick:()=>r?ga("recept/"+r.id):planDialoog(s)},
+el("div",{class:"vanavond-label",text:"Morgen"}),
+r?el("div",{},w.kok?el("span",{class:"chip "+w.kok},kokTekst(w.kok)):null,el("h3",{text:r.titel})):el("p",{class:"sub",text:"Nog niets gepland. Tik om iets te kiezen."}));
+}
+
+/* De blokjes */
+function tegel(icoon,titel,inhoud,extra){
+return el("div",{class:"tegel"+(extra&&extra.klas?" "+extra.klas:""),onclick:extra&&extra.klik?extra.klik:null},
+el("div",{class:"tegel-kop"},el("span",{class:"tegel-icoon",text:icoon}),el("span",{text:titel})),inhoud);
+}
+function ontdooiBlok(deel){
+const KEY="recepten_ontdooid_v1",klaar=leesJSON(KEY,{});
+const rijen=[];
+const vandaagW=weekmenuOp(vandaag()),morgenW=weekmenuOp(plusDagen(vandaag(),1));
+if(vandaagW&&!vandaagW.gekookt&&(deel==="ochtend"||deel==="middag")&&!klaar[vandaagW.id]){const u=uitDeVriezer(vandaagW);if(u.length)rijen.push({w:vandaagW,u:u,wanneer:"vanavond",tip:"Nog in de vriezer? Haal het er nu uit."})}
+if(morgenW&&!morgenW.gekookt&&!klaar[morgenW.id]){const u=uitDeVriezer(morgenW);if(u.length)rijen.push({w:morgenW,u:u,wanneer:"morgen",tip:deel==="ochtend"?"Vanavond uit de vriezer halen.":"Haal het vanavond uit de vriezer."})}
+if(!rijen.length)return null;
+const inhoud=el("div");
+rijen.forEach(x=>{
+const r=IX.recept[x.w.receptId];
+inhoud.appendChild(el("div",{class:"ontdooi-rij"},
+el("div",{},el("b",{text:x.u.join(", ")}),el("small",{text:"voor "+x.wanneer+" ("+r.titel+"). "+x.tip})),
+el("button",{type:"button",class:"mini",onclick:e=>{e.stopPropagation();klaar[x.w.id]=1;bewaarJSON(KEY,klaar);render()}},"✓ ligt eruit")));
+});
+return tegel("🧊","Uit de vriezer",inhoud,{klas:"tegel-breed tegel-ontdooi"});
+}
+function boodschappenBlok(){
+const open=w=>D.boodschappen.filter(b=>b.winkel===w&&b.status==="open").length;
+const l=open("Lidl"),a=open("AH");
+const inp=el("input",{type:"text",placeholder:"Snel iets op de lijst…",autocomplete:"off","aria-label":"Snel iets op de lijst"});
+const zet=()=>{
+const t=inp.value.trim();if(!t)return;
+const it=losItem(t,"Lidl");
+wie(persoon=>{
+post({action:"lijst_toevoegen",persoon:persoon,items:[it]});
+D.boodschappen.push(Object.assign({id:nieuwId("tmp"),status:"open",toegevoegdDoor:persoon,gekochtDoor:"",gekochtOp:""},it,{hoeveelheid:String(it.hoeveelheid)}));
+melding(it.naam+" staat op de lijst.");render();straksLaden(2500);
+});
+};
+inp.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();zet()}});
 const o=actiefOnderweg();
-if(o)m.appendChild(el("div",{class:"onderweg",text:o.persoon+" is onderweg naar de "+o.winkel}));
-const geteld=D.producten.map(p=>leesTijd(p.laatstGeteld)).filter(Boolean).sort((a,b)=>a-b)[0];
-if(geteld&&Date.now()-geteld>42*864e5)m.appendChild(el("p",{class:"uitleg midden"},"De kast is al een tijdje niet geteld. ",el("a",{href:"#kast"},"Even tellen?")));
+return tegel("🛒","Boodschappen",el("div",{},
+el("div",{class:"tegel-getallen"},
+el("a",{href:"#lijst",onclick:()=>{lijstWinkel="Lidl"}},el("b",{text:String(l)}),el("small",{text:"Lidl"})),
+el("a",{href:"#lijst",onclick:()=>{lijstWinkel="AH"}},el("b",{text:String(a)}),el("small",{text:"AH"}))),
+o?el("div",{class:"onderweg",text:o.persoon+" is onderweg naar de "+o.winkel}):null,
+el("div",{class:"toevoegen"},inp,el("button",{type:"button",class:"knop hoofd",onclick:zet},"+"))));
+}
+function kastBlok(){
+const op=bijnaOp();
+const opLijst=p=>D.boodschappen.some(b=>b.status==="open"&&b.productId===p.id);
+const lijst=el("div");
+if(!op.length)lijst.appendChild(el("p",{class:"tegel-rustig",text:"Alles is op voorraad. 👌"}));
+op.slice(0,5).forEach(p=>{
+const al=opLijst(p);
+lijst.appendChild(el("div",{class:"kast-rij"},
+el("span",{text:p.naam}),el("small",{text:p.soort==="niveau"?p.niveau:(Number(p.aantal)||0)+" in huis"}),
+al?el("small",{class:"al",text:"✓ op de lijst"}):el("button",{type:"button",class:"mini",onclick:e=>{e.stopPropagation();
+const it={naam:p.naam,hoeveelheid:1,eenheid:p.verpakking,winkel:p.winkel||"Lidl",afdeling:p.afdeling,productId:p.id};
+wie(persoon=>{post({action:"lijst_toevoegen",persoon:persoon,items:[it]});D.boodschappen.push(Object.assign({id:nieuwId("tmp"),status:"open",toegevoegdDoor:persoon,gekochtDoor:"",gekochtOp:""},it,{hoeveelheid:"1"}));render();straksLaden(2500)})}},"+ lijst")));
+});
+if(op.length>5)lijst.appendChild(el("small",{class:"tegel-rustig",text:"en nog "+(op.length-5)+" meer"}));
+return tegel("🫙","Voorraadkast",lijst,{klik:e=>{if(e.target.tagName!=="BUTTON")ga("kast")}});
+}
+function cijferBlok(){
+const nog=D.weekmenu.filter(w=>w.receptId&&IX.recept[w.receptId]&&w.gekookt==="ja"&&w.datum<=vandaag()&&w.datum>=plusDagen(vandaag(),-3))
+.sort((a,b)=>a.datum<b.datum?1:-1).find(w=>{const c=cijfersVan(w.receptId);return MENSEN.some(p=>{if(!c[p])return true;const t=leesTijd(c[p].datum);return !!t&&t<alsDatum(w.datum)})});
+if(!nog)return null;
+const r=IX.recept[nog.receptId],c=cijfersVan(r.id);
+const wie2=MENSEN.filter(p=>!c[p]);
+return tegel("⭐","Hoe was het?",el("div",{},
+el("p",{},el("b",{text:r.titel}),el("small",{text:" · "+dagNaam(nog.datum).toLowerCase()})),
+el("button",{type:"button",class:"knop hoofd",onclick:e=>{e.stopPropagation();cijferDialoog(r.id,nog.kok==="Samen")}},"Geef een cijfer"),
+wie2.length===1?el("small",{class:"tegel-rustig",text:" nog van "+wie2[0]}):null),{klas:"tegel-cijfer"});
+}
+function briefjeBlok(){
+const b=nieuwsteBriefje();if(!b)return null;
+const dicht=b.envelop&&!b.gelezenOp;
+const tekst=dicht?"Er hangt een dichtgevouwen briefje. Maak het open op de muur.":String(b.tekst||"").trim()||(b.tekening?"(een tekening)":"");
+return tegel("💌","Briefje van "+(b.persoon||"…"),el("div",{},
+el("p",{class:"briefje-citaat",text:tekst.length>160?tekst.slice(0,157)+"…":tekst}),
+el("small",{class:"tegel-rustig",text:"Tik om het op de muur te bekijken"})),{klas:"tegel-briefje",klik:()=>{location.href="../"}});
+}
+function gedichtBlok(){
+const g=gedichtVanVandaag();
+return tegel("📜","Gedicht van vandaag",g?el("div",{},
+el("p",{class:"gedicht-regel",text:g.regel||""}),
+el("small",{class:"tegel-rustig",text:(g.titel||"")+(g.dichter?" · "+g.dichter:"")})):
+el("p",{class:"tegel-rustig",text:"Lees samen het gedicht van vandaag →"}),{klas:"tegel-gedicht",klik:()=>{location.href="../"}});
+}
+function samenBlok(){
+const s=samenDezeMaand(),b=bowlReeks();
+const regels=[];
+if(s)regels.push("♥ Deze maand "+s+" keer samen gekookt");
+if(b>=2)regels.push("🥑 "+b+" weken op rij Sannie-Bowl-Dag");
+const fav=D.recepten.filter(r=>isFavoriet(r.id)).length;
+if(fav)regels.push("⭐ "+fav+" gedeelde "+(fav===1?"favoriet":"favorieten"));
+if(!regels.length)return null;
+const mijl=[5,10,25,52].indexOf(b)!==-1?el("div",{class:"mijlpaal",text:"🎉 "+b+" weken! Wat een traditie."}):null;
+return tegel("✨","Samen",el("div",{},mijl,regels.map(t=>el("p",{class:"samen-regel",text:t}))),{klas:"tegel-samen"});
 }
 function verrasMe(){
 const fav=D.recepten.filter(r=>isFavoriet(r.id));
@@ -1413,6 +1727,8 @@ bewaarJSON(TIMERS_KEY,timers);tekenTimers();
 melding("Timer loopt: "+getal(min)+" min");
 }
 function tekenTimers(){
+const tt=$("thuisTimers");
+if(tt){tt.innerHTML="";timers.forEach(t=>{const rest=Math.max(0,Math.round((t.eind-Date.now())/1000));tt.appendChild(el("button",{type:"button",class:"thuis-timer"+(t.klaar?" klaar":""),onclick:()=>timerKnop(t)},el("small",{text:t.label}),el("b",{text:t.klaar?"klaar!":Math.floor(rest/60)+":"+String(rest%60).padStart(2,"0")})))})}
 const s=$("timerStrook");
 s.innerHTML="";
 s.hidden=!timers.length;
@@ -1571,7 +1887,7 @@ s.k.classList.add("weg");document.body.classList.add("bowl-slepen");
 s.kloon.style.left=(x-s.dx)+"px";s.kloon.style.top=(y-s.dy)+"px";
 const stapel=document.elementsFromPoint?document.elementsFromPoint(x,y):[document.elementFromPoint(x,y)];
 let doel=null;
-for(let n=0;n<stapel.length;n++){const d=stapel[n]&&stapel[n].closest?stapel[n].closest(".dag.bowl-mag"):null;if(d){doel=d;break}}
+for(let n=0;n<stapel.length;n++){const d=stapel[n]&&stapel[n].closest?stapel[n].closest(".dag.bowl-mag,.bowl-doel"):null;if(d){doel=d;break}}
 if(s.doel!==doel){if(s.doel)s.doel.classList.remove("bowl-hover");s.doel=doel;if(doel)doel.classList.add("bowl-hover")}
 if(y>window.innerHeight-70)window.scrollBy(0,14);else if(y<70)window.scrollBy(0,-14);
 }
@@ -2483,7 +2799,7 @@ handjes:'<path d="M12 4v8M9 6v7M15 6v7M6.5 11l2.5 4.5c1 2 2.2 3 4 3h0c2.6 0 4.5-
 instellingen:'<circle cx="12" cy="12" r="3.1"/><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M5.6 18.4l1.6-1.6M16.8 7.2l1.6-1.6"/>',
 gedichten:'<path d="M12 6.6C10 5.1 7 4.6 3.8 5v13.2c3.2-.4 6.2.1 8.2 1.6 2-1.5 5-2 8.2-1.6V5c-3.2-.4-6.2.1-8.2 1.6Z"/><path d="M12 6.6v13.2"/>'
 };
-const WAAIER=[["instellingen","Instellingen"],["kast","Kast"],["weekmenu","Week"],["vanavond","Vanavond"],["recepten","Recepten"],["lijst","Lijst"],["handjes","Handjes"],["gedichten","Gedichten"]];
+const WAAIER=[["instellingen","Instellingen"],["kast","Kast"],["weekmenu","Week"],["vanavond","Thuis"],["recepten","Recepten"],["lijst","Lijst"],["handjes","Handjes"],["gedichten","Gedichten"]];
 const fanKnoppen=WAAIER.map(([k,label])=>{
 const b=el("button",{type:"button",class:"fan-knop","data-kort":label,"data-doel":k,"aria-label":label});
 b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICOON[k]+'</svg>';

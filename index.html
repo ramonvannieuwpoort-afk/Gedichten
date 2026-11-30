@@ -1582,7 +1582,7 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
 /* ---------- Automatisch bijwerken ---------- */
 // Als er een nieuwe versie van de site op GitHub staat, laadt de iPad die vanzelf,
 // maar alleen als er niets open staat (dus nooit midden in het schrijven).
-const APP_VERSION="1.9.1";
+const APP_VERSION="1.9.2";
 let pendingReload=false;
 async function checkForNewVersion(){
 if(location.protocol!=="https:"&&location.hostname!=="localhost")return;
@@ -1952,6 +1952,8 @@ currentIndex=directIndex?direction:volgendeIndex(direction);
 const item=poems[currentIndex];
 titleElement.textContent=item.title||"";
 authorElement.textContent=item.author||"";
+// Voor het Thuis-scherm van de recepten: welk gedicht is het vandaag?
+try{if(currentIndex===getDailyPoemIndex()){const d=new Date();const eerste=String(item.poem||"").replace(/\\n/g,"\n").split(/\r?\n/).map(x=>x.trim()).find(x=>x&&!/^\d+( \(vervolg\))?$/.test(x))||"";localStorage.setItem("gedichten_vandaag",JSON.stringify({id:item.id||"",titel:item.title||"",dichter:item.author||"",regel:eerste,dag:d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}))}}catch(e){}
 poemElement.innerHTML="";
 const decodedPoem=String(item.poem||"").replace(/\\n/g,"\n");
 const paragraphs=decodedPoem.replace(/\r\n?/g,"\n").replace(/^(?:[ \t]*\n)+/,"").trimEnd().split(/\n(?:[ \t]*\n)+/).filter(part=>part.trim());
