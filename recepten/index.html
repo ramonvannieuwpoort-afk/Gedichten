@@ -332,7 +332,6 @@ body.met-handjes .hand{display:block}
 .weer-hoek .weer-icoon{font-size:34px;line-height:1}
 .weer-hoek .weer-temp{font-size:28px;color:var(--inkt)}
 .weer-hoek small{font-size:14px;font-style:italic}
-.weer-hoek .bbq{color:#b0442f;font-style:normal;font-weight:600}
 .vanavond-label{margin:0 0 8px;font-size:13px;letter-spacing:.22em;text-transform:uppercase;color:#a3957f}
 .samen-vanavond{border:2px solid #d98b8b;background:linear-gradient(180deg,#fff1f0,#fffdf8 45%)}
 .samen-vandaag{display:block;margin:0 0 10px;color:#b0442f;font-size:20px;font-style:italic}
@@ -545,7 +544,7 @@ svg.innerHTML=`
 return svg;
 }
 
-const APP_VERSION="1.6.0";
+const APP_VERSION="1.6.1";
 // Plak hier de web-app-URL van het Recepten Apps Script (eindigt op /exec):
 const RECEPTEN_URL="https://script.google.com/macros/s/AKfycbxDoDzE2EqPLyzmtx573RPd7PWPYOGITEXFY9zDIcUCjJuRsmNN4Ba7uvyI1Bb1Iz9niA/exec";
 
@@ -1112,12 +1111,10 @@ function weerHoek(){
 const w=weer();if(!w)return null;
 const nu=w.current_weather,d=w.daily;
 const max=Math.round(d.temperature_2m_max[0]),regen=Number(d.precipitation_probability_max[0])||0;
-const bbq=max>=22&&regen<30;
 return el("div",{class:"weer-hoek",title:"Vandaag "+Math.round(d.temperature_2m_min[0])+"° tot "+max+"°, "+regen+"% kans op regen"},
 el("span",{class:"weer-icoon",text:weerIcoon(nu?nu.weathercode:d.weathercode[0])}),
 el("span",{class:"weer-temp",text:(nu?Math.round(nu.temperature):max)+"°"}),
-el("small",{text:"max "+max+"° · "+(regen>=50?"regen":regen>=25?"kans op een bui":"droog")}),
-bbq?el("small",{class:"bbq",text:"BBQ-weer? 🔥"}):null);
+el("small",{text:"max "+max+"° · "+(regen>=50?"regen":regen>=25?"kans op een bui":"droog")}));
 }
 
 /* Gedicht en briefjes: de gedichten-app bewaart ze op dit apparaat */
@@ -1128,8 +1125,8 @@ return null;
 function nieuwsteBriefje(){
 try{
 const c=JSON.parse(localStorage.getItem("gedichten_cache_v1")||"null");
-const nu=Date.now(),ik=eigenaar();
-const lijst=(c&&Array.isArray(c.briefjes)?c.briefjes:[]).filter(b=>b.status==="actief"&&!b.antwoordOp&&(!b.verschijnt||b.verschijnt<=nu)&&(!ik||!b.voor||b.voor==="Ons"||b.voor===ik));
+const nu=Date.now();
+const lijst=(c&&Array.isArray(c.briefjes)?c.briefjes:[]).filter(b=>b.status==="actief"&&!b.antwoordOp&&(!b.verschijnt||b.verschijnt<=nu)));
 lijst.sort((a,b)=>Math.max(b.gemaakt||0,b.verschijnt||0)-Math.max(a.gemaakt||0,a.verschijnt||0));
 return lijst[0]||null;
 }catch(e){return null}
@@ -1173,8 +1170,9 @@ function samenDezeMaand(){const m=vandaag().slice(0,7);return D.weekmenu.filter(
 
 /* Het scherm */
 function vanavondView(m){
-const deel=dagdeel(),ik=eigenaar();
-const groet={ochtend:"Goedemorgen",middag:"Goedemiddag",avond:"Goedenavond",laat:"Goedenavond"}[deel]+(ik?" "+ik:"");
+// De iPad hangt aan de muur voor jullie allebei: de groet is voor jullie samen.
+const deel=dagdeel();
+const groet={ochtend:"Goedemorgen",middag:"Goedemiddag",avond:"Goedenavond",laat:"Goedenavond"}[deel]+" Sanne & Ramon";
 m.appendChild(el("div",{class:"thuis-kop"},
 el("div",{class:"thuis-groet"},el("div",{class:"datum",style:"text-align:left;margin:0 0 4px",text:langeDatum(new Date())}),el("h1",{style:"text-align:left;margin:0",text:groet})),
 weerHoek()));
