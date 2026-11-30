@@ -544,7 +544,7 @@ svg.innerHTML=`
 return svg;
 }
 
-const APP_VERSION="1.6.1";
+const APP_VERSION="1.6.2";
 // Plak hier de web-app-URL van het Recepten Apps Script (eindigt op /exec):
 const RECEPTEN_URL="https://script.google.com/macros/s/AKfycbxDoDzE2EqPLyzmtx573RPd7PWPYOGITEXFY9zDIcUCjJuRsmNN4Ba7uvyI1Bb1Iz9niA/exec";
 
@@ -1126,7 +1126,7 @@ function nieuwsteBriefje(){
 try{
 const c=JSON.parse(localStorage.getItem("gedichten_cache_v1")||"null");
 const nu=Date.now();
-const lijst=(c&&Array.isArray(c.briefjes)?c.briefjes:[]).filter(b=>b.status==="actief"&&!b.antwoordOp&&(!b.verschijnt||b.verschijnt<=nu)));
+const lijst=(c&&Array.isArray(c.briefjes)?c.briefjes:[]).filter(b=>b.status==="actief"&&!b.antwoordOp&&(!b.verschijnt||b.verschijnt<=nu));
 lijst.sort((a,b)=>Math.max(b.gemaakt||0,b.verschijnt||0)-Math.max(a.gemaakt||0,a.verschijnt||0));
 return lijst[0]||null;
 }catch(e){return null}
