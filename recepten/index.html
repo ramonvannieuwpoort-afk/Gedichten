@@ -320,6 +320,12 @@ body.met-handjes .hand{display:block}
 @keyframes stijg{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:1}100%{transform:translateY(-75vh) scale(1.2);opacity:0}}
 @media(prefers-reduced-motion:reduce){.hartje{display:none}.ingr,.stap{transition:none}}
 
+.kast-twijfel{margin:0 0 12px;padding:10px 12px;border-radius:6px;background:rgba(246,215,122,.14);border:1px dashed #d9a441}
+.kast-twijfel small{display:block;margin:0 0 6px;color:#8a7f70;font-style:italic}
+.kt-rij{display:flex;flex-wrap:wrap;align-items:center;padding:4px 0}
+.kt-naam{margin-right:8px;font-size:18px}
+.kt-rij .mini{margin:3px 6px 3px 0;min-height:38px;padding:4px 12px;border:1px solid rgba(151,133,108,.45);border-radius:3px;background:#fffdf8;font-size:16px;cursor:pointer}
+.kt-rij .kt-nee{color:#8a7f70;font-style:italic}
 /* ---------- Sannie-Bowl-Dag ---------- */
 .bowl-rij{display:flex;align-items:center;justify-content:center;margin:0 0 14px}
 .bowl-knop{position:relative;flex:0 0 auto;width:132px;height:132px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:grab;-webkit-tap-highlight-color:transparent;-webkit-filter:drop-shadow(0 7px 6px rgba(120,80,10,.35)) drop-shadow(0 0 9px rgba(246,215,122,.75));filter:drop-shadow(0 7px 6px rgba(120,80,10,.35)) drop-shadow(0 0 9px rgba(246,215,122,.75));-webkit-animation:bowlWiebel 2.6s ease-in-out infinite;animation:bowlWiebel 2.6s ease-in-out infinite}
@@ -475,7 +481,7 @@ svg.innerHTML=`
 return svg;
 }
 
-const APP_VERSION="1.4.1";
+const APP_VERSION="1.5.0";
 // Plak hier de web-app-URL van het Recepten Apps Script (eindigt op /exec):
 const RECEPTEN_URL="https://script.google.com/macros/s/AKfycbxDoDzE2EqPLyzmtx573RPd7PWPYOGITEXFY9zDIcUCjJuRsmNN4Ba7uvyI1Bb1Iz9niA/exec";
 
@@ -746,7 +752,7 @@ const fh=(Number(w.personen)||basisPersonen(r))/basisPersonen(r);
 [w.receptId].concat(erbijVan(w.receptId,w)).forEach(rid=>{
 const f=rid===w.receptId?fh:erbijFactor(w.receptId,fh,rid);
 effectieveIngredienten(rid,f,ketoPorties(rid,Math.round(f*basisPersonen(IX.recept[rid])))).forEach(e=>{
-const i=e.i,p=IX.product[i.productId];
+const i=e.i,p=productVan(i);
 if(!p||p.soort==="niveau")return;
 const x=res[p.id]=res[p.id]||{som:0,voor:[]};
 x.som+=deelVan(i,e.f,p);
@@ -764,10 +770,61 @@ let t=a+" "+meervoud(p.verpakking,a)+" in de kast";
 if(g)t+=" · "+g+" gepland · "+Math.max(0,a-g)+" vrij";
 return t;
 }
+/* ---------- Ingrediënt ↔ kast ----------
+   Eén plek die bepaalt bij welk kastproduct een ingrediënt hoort, voor de hele app:
+   vaste koppeling → zelfde naam of andere naam → naam die er duidelijk op lijkt.
+   Twijfel? Dan vraagt de boodschappenlijst het één keer en onthoudt het antwoord. */
+const BIJWOORDEN=["vers","verse","gedroogd","gedroogde","licht","lichte","light","donker","donkere","wit","witte","zwart","zwarte","bio","biologisch","biologische","extra","vierge","geroosterd","geroosterde","gebrand","gebrande","ongezouten","gezouten","naturel","fijn","fijne","grof","grove","heel","hele","halfvolle","volle","mager","magere","jonge","oude","diepvries","bevroren","uit","de","het","een","blik","pot","pak","zak","fles","japanse","chinese","italiaanse","griekse"];
+const KAST_NEE_KEY="recepten_kast_nee_v1";
+function kastNorm(t){return String(t||"").toLowerCase().replace(/\([^)]*\)/g," ").replace(/[^a-zà-ÿ0-9 ]+/g," ").replace(/\s+/g," ").trim()}
+function kastStam(w){return w.replace(/'s$/,"").replace(/(en|s)$/,"").replace(/(.)\1$/,"$1")}
+function kastWoorden(t){return kastNorm(t).split(" ").filter(Boolean).map(kastStam)}
+function kastNamen(p){return [p.naam].concat(String(p.synoniemen||"").split(",")).map(x=>x.trim()).filter(Boolean)}
+function kastNee(){return leesJSON(KAST_NEE_KEY,{})}
+// Zelfde naam (of andere naam), ongevoelig voor hoofdletters, meervoud en haakjes.
 function productBijNaam(naam){
-const n=String(naam||"").trim().toLowerCase();
+const n=kastWoorden(naam).join(" ");
 if(!n)return null;
-return D.producten.find(p=>p.naam.toLowerCase()===n||String(p.synoniemen||"").toLowerCase().split(",").map(s=>s.trim()).indexOf(n)!==-1)||null;
+return D.producten.find(p=>kastNamen(p).some(x=>kastWoorden(x).join(" ")===n))||null;
+}
+// Kandidaten die er duidelijk op lijken: "lichte sojasaus" → Sojasaus, "sesamzaad" → Sesamzaad wit.
+function kastKandidaten(naam){
+const iw=kastWoorden(naam);if(!iw.length)return {zeker:[],twijfel:[]};
+const kern=w=>w.filter(x=>BIJWOORDEN.map(kastStam).indexOf(x)===-1);
+const ik=kern(iw);
+const zeker=[],twijfel=[];
+D.producten.forEach(p=>{
+let best=0;
+kastNamen(p).forEach(nm=>{
+const pw=kastWoorden(nm),pk=kern(pw);if(!pw.length)return;
+const binnen=(a,b)=>a.length&&a.every(x=>b.indexOf(x)!==-1);
+if(ik.length&&pk.length&&ik.join(" ")===pk.join(" "))best=Math.max(best,2);       // alleen bijwoorden verschillen
+else if(binnen(pw,iw)||binnen(iw,pw))best=Math.max(best,1);                          // het ene zit in het andere
+});
+if(best===2)zeker.push(p);else if(best===1)twijfel.push(p);
+});
+return {zeker:zeker,twijfel:twijfel};
+}
+// Het kastproduct bij een ingrediënt, of null. Met 'twijfels' verzamel je wat de app moet vragen.
+function productVan(i,twijfels){
+if(i.productId&&IX.product[i.productId])return IX.product[i.productId];
+const p=productBijNaam(i.naam);if(p)return p;
+const sleutel=kastNorm(i.naam);
+if(!sleutel||kastNee()[sleutel])return null;
+const k=kastKandidaten(i.naam);
+if(k.zeker.length===1)return k.zeker[0];
+const opties=k.zeker.length?k.zeker:k.twijfel;
+if(opties.length&&twijfels&&!twijfels[sleutel])twijfels[sleutel]={naam:i.naam,opties:opties.slice(0,4)};
+return null;
+}
+// Antwoord op "bedoel je deze?": als andere naam bij het product bewaren (geldt dan op alle apparaten).
+function kastKoppel(naam,p){
+const sleutel=kastNorm(naam);
+if(!p){const nee=kastNee();nee[sleutel]=1;bewaarJSON(KAST_NEE_KEY,nee);return}
+const syn=String(p.synoniemen||"").split(",").map(x=>x.trim()).filter(Boolean);
+if(syn.map(kastNorm).indexOf(sleutel)===-1)syn.push(String(naam).trim().toLowerCase());
+p.synoniemen=syn.join(", ");
+post({action:"product_opslaan",persoon:eigenaar(),product:{id:p.id,naam:p.naam,synoniemen:p.synoniemen,soort:p.soort,verpakking:p.verpakking,inhoud:p.inhoud,eenheid:p.eenheid,winkel:p.winkel,afdeling:p.afdeling,minimum:p.minimum,aantal:p.aantal,niveau:p.niveau}});
 }
 const AFDELING_WOORDEN=[
 ["Groente & fruit",/ui|knoflook|tomaat|tomaten|paprika|courgette|wortel|prei|spinazie|sla|komkommer|aardappel|citroen|limoen|appel|banaan|peterselie|basilicum|koriander|munt|gember|champignon|broccoli|bloemkool|sjalot|avocado|biet|pompoen|aubergine|lente|selderij|bieslook|dille|tijm|rozemarijn/],
@@ -1100,7 +1157,7 @@ effectieveIngredienten(id,f,kNu).forEach((e,n)=>{
 const i=e.i;
 if(i.groep&&i.groep!==groep){groep=i.groep;links.appendChild(el("div",{class:"groep-kop",text:i.groep}))}
 const s=schaal(i,e.f);
-const prod=IX.product[i.productId];
+const prod=productVan(i);
 const ht=hoeveelheidTekst(s,i.eenheid);
 let bel=(ht?ht+" ":"")+i.naam+(i.eenheid==="naar smaak"?" naar smaak":"")+(e.keto?" (keto)":"");
 if(prod)bel+=" · "+kastTekst(prod,res);
@@ -1245,7 +1302,7 @@ const rijen=[];
 [id].concat(erbij).forEach(rid=>{
 const fr=rid===id?f:erbijFactor(id,f,rid);
 effectieveIngredienten(rid,fr,ketoPorties(rid,Math.round(fr*basisPersonen(IX.recept[rid])))).forEach(e=>{
-const i=e.i,p=IX.product[i.productId];if(!p)return;
+const i=e.i,p=productVan(i);if(!p)return;
 let x=rijen.find(y=>y.p===p);
 if(!x){x={p:p,deel:0};rijen.push(x)}
 x.deel+=deelVan(i,e.f,p);
@@ -1743,10 +1800,10 @@ straksLaden(2500);
 function lijstDialoog(bronnen,opties){
 opties=opties||{};
 const res=reserveringen(bronnen.map(b=>b.weekId).filter(Boolean));
-const prod={},vers={};
+const prod={},vers={},twijfels={};
 bronnen.forEach(b=>{
 effectieveIngredienten(b.receptId,b.f,ketoPorties(b.receptId,Math.round(b.f*basisPersonen(IX.recept[b.receptId])))).forEach(e=>{
-const i=e.i,p=IX.product[i.productId];
+const i=e.i,p=productVan(i,twijfels);
 if(p){const x=prod[p.id]=prod[p.id]||{p:p,som:0,receptId:b.receptId};x.som+=deelVan(i,e.f,p);return}
 const s=schaal(i,e.f);
 const k=i.naam.toLowerCase().trim().replace(/('s|en|s)$/,"")+"|"+(s.e||"");
@@ -1781,6 +1838,18 @@ rijen.push({aan:!meestal&&!al,tekst:(h?h+" ":"")+x.naam,noot:meestal?"meestal in
 });
 rijen.sort((a,b)=>afdelingIndex(a.item.afdeling)-afdelingIndex(b.item.afdeling));
 const body=el("div");
+// Twijfel tussen recept en kast? Eén keer vragen, daarna weet de app het overal.
+const twijfelLijst=Object.keys(twijfels).map(k=>twijfels[k]);
+if(twijfelLijst.length){
+const vak=el("div",{class:"kast-twijfel"},el("b",{text:"Even checken met de kast"}),el("small",{text:"Eén keer kiezen, daarna onthoudt de app het."}));
+twijfelLijst.forEach(t=>{
+const rij=el("div",{class:"kt-rij"},el("span",{class:"kt-naam",text:t.naam+" ="}));
+t.opties.forEach(p=>rij.appendChild(el("button",{type:"button",class:"mini",onclick:()=>{kastKoppel(t.naam,p);m.sluit();lijstDialoog(bronnen,opties)}},p.naam)));
+rij.appendChild(el("button",{type:"button",class:"mini kt-nee",onclick:()=>{kastKoppel(t.naam,null);m.sluit();lijstDialoog(bronnen,opties)}},"iets anders"));
+vak.appendChild(rij);
+});
+body.appendChild(vak);
+}
 // Eén knop voor alles: waar haal je het? (Weekmenu: standaard Lidl. Eén recept: wat je de vorige keer koos.)
 const winkelKnoppen=[];
 let alleWinkel=(opties.weekIds&&opties.weekIds.length>1)?"Lidl":(localStorage.getItem("recepten_winkel_keuze")||"Lidl");
