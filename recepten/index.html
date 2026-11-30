@@ -321,16 +321,17 @@ body.met-handjes .hand{display:block}
 @media(prefers-reduced-motion:reduce){.hartje{display:none}.ingr,.stap{transition:none}}
 
 /* ---------- Sannie-Bowl-Dag ---------- */
-.bowl-rij{display:flex;align-items:center;justify-content:center;margin:4px 0 18px}
-.bowl-knop{position:relative;display:flex;align-items:center;padding:10px 20px 10px 12px;border-radius:999px;background:linear-gradient(135deg,#f6d77a,#e0a93b 55%,#c98a2a);color:#3b2a10;box-shadow:0 6px 18px rgba(150,100,20,.35),inset 0 1px 0 rgba(255,255,255,.6);border:2px solid #fff3cf;touch-action:none;-webkit-user-select:none;user-select:none;cursor:grab;-webkit-tap-highlight-color:transparent;-webkit-animation:bowlWiebel 2.6s ease-in-out infinite;animation:bowlWiebel 2.6s ease-in-out infinite}
-.bowl-knop .bowl-svg{width:64px;height:64px;flex:0 0 auto;margin-right:10px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.2))}
-.bowl-knop .bowl-tekst{display:flex;flex-direction:column;line-height:1.15;text-align:left}
-.bowl-knop .bowl-tekst b{font-size:23px;letter-spacing:.02em}
-.bowl-knop .bowl-tekst span{font-size:16px;font-style:italic}
-.bowl-knop .glinster{position:absolute;color:#fff;font-size:16px;-webkit-animation:glinster 1.8s ease-in-out infinite;animation:glinster 1.8s ease-in-out infinite;pointer-events:none}
-.bowl-knop.weg{opacity:.3;-webkit-animation:none;animation:none}
+.bowl-rij{display:flex;align-items:center;justify-content:center;margin:0 0 14px}
+.bowl-knop{position:relative;flex:0 0 auto;width:132px;height:132px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:grab;-webkit-tap-highlight-color:transparent;-webkit-filter:drop-shadow(0 7px 6px rgba(120,80,10,.35)) drop-shadow(0 0 9px rgba(246,215,122,.75));filter:drop-shadow(0 7px 6px rgba(120,80,10,.35)) drop-shadow(0 0 9px rgba(246,215,122,.75));-webkit-animation:bowlWiebel 2.6s ease-in-out infinite;animation:bowlWiebel 2.6s ease-in-out infinite}
+.bowl-knop .bowl-svg{width:100%;height:100%;display:block;pointer-events:none}
+.bowl-rij .bowl-tekst{display:flex;flex-direction:column;margin-left:14px;line-height:1.1;text-align:left;color:#6b4a14}
+.bowl-rij .bowl-tekst b{font-family:Caveat,cursive;font-size:34px;font-weight:700;color:#b07a1e}
+.bowl-rij .bowl-tekst span{font-size:17px;font-style:italic}
+.bowl-rij .bowl-tekst span:before{content:"\2190  ";font-style:normal}
+.bowl-knop .glinster{position:absolute;color:#e0a93b;font-size:18px;-webkit-animation:glinster 1.8s ease-in-out infinite;animation:glinster 1.8s ease-in-out infinite;pointer-events:none}
+.bowl-knop.weg{opacity:.25;-webkit-animation:none;animation:none}
 .bowl-knop.wiebel{-webkit-animation:bowlSchud .6s ease-in-out 1;animation:bowlSchud .6s ease-in-out 1}
-.bowl-kloon{position:fixed;z-index:25000;margin:0;pointer-events:none;-webkit-animation:none;animation:none;transform:scale(1.08) rotate(-4deg);box-shadow:0 16px 34px rgba(120,80,10,.45)}
+.bowl-kloon{position:fixed;z-index:25000;margin:0;pointer-events:none;-webkit-animation:none;animation:none;-webkit-transform:scale(1.15) rotate(-8deg);transform:scale(1.15) rotate(-8deg);-webkit-filter:drop-shadow(0 18px 14px rgba(120,80,10,.4)) drop-shadow(0 0 12px rgba(246,215,122,.85));filter:drop-shadow(0 18px 14px rgba(120,80,10,.4)) drop-shadow(0 0 12px rgba(246,215,122,.85))}
 @-webkit-keyframes bowlWiebel{0%,100%{transform:rotate(-2deg) scale(1)}50%{transform:rotate(2deg) scale(1.04)}}
 @keyframes bowlWiebel{0%,100%{transform:rotate(-2deg) scale(1)}50%{transform:rotate(2deg) scale(1.04)}}
 @-webkit-keyframes bowlSchud{0%,100%{transform:rotate(0)}20%{transform:rotate(-9deg)}40%{transform:rotate(8deg)}60%{transform:rotate(-6deg)}80%{transform:rotate(4deg)}}
@@ -474,7 +475,7 @@ svg.innerHTML=`
 return svg;
 }
 
-const APP_VERSION="1.4.0";
+const APP_VERSION="1.4.1";
 // Plak hier de web-app-URL van het Recepten Apps Script (eindigt op /exec):
 const RECEPTEN_URL="https://script.google.com/macros/s/AKfycbxDoDzE2EqPLyzmtx573RPd7PWPYOGITEXFY9zDIcUCjJuRsmNN4Ba7uvyI1Bb1Iz9niA/exec";
 
@@ -633,6 +634,7 @@ function bezig(){
 const r=route();
 if(r.v==="bewerk")return true;
 if(modalOpen)return true;
+if(bowlSleep)return true;
 if(Object.keys(kastWachtrij).length)return true;
 const a=document.activeElement;
 return !!(a&&(a.tagName==="INPUT"||a.tagName==="TEXTAREA"));
@@ -1480,38 +1482,41 @@ function bowlMagOp(datum,ma){return datum>=vandaag()&&datum<=plusDagen(vandaag()
 let bowlSleep=null;
 function bowlKnopRij(ma){
 const k=el("div",{class:"bowl-knop",role:"button","aria-label":"Sannie-Bowl: sleep me naar een dag"});
-k.innerHTML=BOWL_SVG+'<div class="bowl-tekst"><b>Sannie-Bowl</b><span>'+(ma===maandagVan(vandaag())?"Sleep mij naar een dag!":"Volgende week: sleep mij!")+'</span></div>'+
-'<span class="glinster" style="left:8px;top:-6px">✦</span><span class="glinster" style="right:14px;top:-8px;-webkit-animation-delay:.7s;animation-delay:.7s">✦</span><span class="glinster" style="right:-4px;bottom:4px;-webkit-animation-delay:1.2s;animation-delay:1.2s">✧</span>';
-k.addEventListener("pointerdown",e=>bowlPak(e,k,ma));
-k.addEventListener("pointermove",bowlBeweeg);
-k.addEventListener("pointerup",bowlLos);
-k.addEventListener("pointercancel",bowlLos);
-return el("div",{class:"bowl-rij"},k);
+k.innerHTML=BOWL_SVG+'<span class="glinster" style="left:6px;top:4px">✦</span><span class="glinster" style="right:2px;top:30px;-webkit-animation-delay:.7s;animation-delay:.7s">✦</span><span class="glinster" style="left:18px;bottom:6px;-webkit-animation-delay:1.2s;animation-delay:1.2s">✧</span>';
+// iOS 14: touch-events blijven bij het element waar je begon, ook als je vinger ver weg is.
+k.addEventListener("touchstart",e=>{if(e.touches.length!==1)return;const t=e.touches[0];bowlPak(e,t.clientX,t.clientY,k,ma,false)},{passive:false});
+k.addEventListener("mousedown",e=>{if(e.button!==0)return;bowlPak(e,e.clientX,e.clientY,k,ma,true)});
+return el("div",{class:"bowl-rij"},k,
+el("div",{class:"bowl-tekst"},el("b",{text:"Sannie-Bowl"}),el("span",{text:ma===maandagVan(vandaag())?"sleep mij naar een dag!":"volgende week: sleep mij!"})));
 }
-function bowlPak(e,k,ma){
-if(e.button!==undefined&&e.button!==0)return;
+function bowlPak(e,x,y,k,ma,muis){
+if(bowlSleep)return;
 e.preventDefault();
 ontgrendelGeluid();
 const r=k.getBoundingClientRect();
-bowlSleep={sx:e.clientX,sy:e.clientY,dx:e.clientX-r.left,dy:e.clientY-r.top,w:r.width,bewogen:false,kloon:null,doel:null,k:k,ma:ma};
-try{k.setPointerCapture(e.pointerId)}catch(x){}
+bowlSleep={sx:x,sy:y,dx:x-r.left,dy:y-r.top,w:r.width,h:r.height,bewogen:false,kloon:null,doel:null,k:k,ma:ma,muis:muis};
 }
-function bowlBeweeg(e){
+// Luisteren op het hele document: zo raak je de bowl nooit kwijt onderweg.
+document.addEventListener("touchmove",e=>{if(!bowlSleep||bowlSleep.muis)return;e.preventDefault();const t=e.touches[0];if(t)bowlBeweeg(t.clientX,t.clientY)},{passive:false});
+document.addEventListener("touchend",()=>{if(bowlSleep&&!bowlSleep.muis)bowlLos()});
+document.addEventListener("touchcancel",()=>{if(bowlSleep&&!bowlSleep.muis)bowlLos()});
+document.addEventListener("mousemove",e=>{if(bowlSleep&&bowlSleep.muis){e.preventDefault();bowlBeweeg(e.clientX,e.clientY)}});
+document.addEventListener("mouseup",()=>{if(bowlSleep&&bowlSleep.muis)bowlLos()});
+function bowlBeweeg(x,y){
 const s=bowlSleep;if(!s)return;
-e.preventDefault();
 if(!s.bewogen){
-if(Math.hypot(e.clientX-s.sx,e.clientY-s.sy)<8)return;
+if(Math.hypot(x-s.sx,y-s.sy)<8)return;
 s.bewogen=true;
-s.kloon=s.k.cloneNode(true);s.kloon.className="bowl-knop bowl-kloon";s.kloon.style.width=s.w+"px";
+s.kloon=s.k.cloneNode(true);s.kloon.className="bowl-knop bowl-kloon";s.kloon.style.width=s.w+"px";s.kloon.style.height=s.h+"px";
 document.body.appendChild(s.kloon);
 s.k.classList.add("weg");document.body.classList.add("bowl-slepen");
 }
-s.kloon.style.left=(e.clientX-s.dx)+"px";s.kloon.style.top=(e.clientY-s.dy)+"px";
-const stapel=document.elementsFromPoint?document.elementsFromPoint(e.clientX,e.clientY):[document.elementFromPoint(e.clientX,e.clientY)];
+s.kloon.style.left=(x-s.dx)+"px";s.kloon.style.top=(y-s.dy)+"px";
+const stapel=document.elementsFromPoint?document.elementsFromPoint(x,y):[document.elementFromPoint(x,y)];
 let doel=null;
 for(let n=0;n<stapel.length;n++){const d=stapel[n]&&stapel[n].closest?stapel[n].closest(".dag.bowl-mag"):null;if(d){doel=d;break}}
 if(s.doel!==doel){if(s.doel)s.doel.classList.remove("bowl-hover");s.doel=doel;if(doel)doel.classList.add("bowl-hover")}
-if(e.clientY>window.innerHeight-70)window.scrollBy(0,14);else if(e.clientY<70)window.scrollBy(0,-14);
+if(y>window.innerHeight-70)window.scrollBy(0,14);else if(y<70)window.scrollBy(0,-14);
 }
 function bowlLos(){
 const s=bowlSleep;if(!s)return;bowlSleep=null;
@@ -1521,7 +1526,7 @@ if(!s.bewogen){s.k.classList.remove("wiebel");void s.k.offsetWidth;s.k.classList
 if(!s.doel){
 const r=s.k.getBoundingClientRect(),kl=s.kloon;
 kl.style.transition="left .35s ease, top .35s ease";kl.style.left=r.left+"px";kl.style.top=r.top+"px";
-setTimeout(()=>{kl.remove();s.k.classList.remove("weg")},380);
+setTimeout(()=>{kl.remove();s.k.classList.remove("weg");if(wachtRender&&!bezig()){wachtRender=false;render()}},380);
 return;
 }
 s.kloon.remove();
