@@ -5,9 +5,10 @@
 // Lettertypes van Google worden ook bewaard, zodat de tekst meteen en offline goed staat.
 // v6: ook de recepten (map recepten/). Elke pagina wordt onder zijn eigen adres bewaard,
 // zodat de gedichten en de recepten elkaar offline niet kunnen vervangen.
+// v9: recepten 1.4.0 (Sannie-Bowl-Dag).
 // v8: kaartjes.js (gedeeld door de muur en het briefje-scherm), net als de pagina's eerst via internet.
 
-const CACHE = 'gedichten-v8';
+const CACHE = 'gedichten-v9';
 const FONT_CACHE = 'gedichten-lettertypes-v1';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './apple-touch-icon.png', './icon-192.png', './icon-512.png',
   './briefje.html', './kaartjes.js', './manifest-briefje.webmanifest', './briefje-icon.png', './briefje-192.png', './briefje-512.png',
