@@ -1,4 +1,6 @@
 // Recepten – Apps Script
+// Versie 1.4: koelkast. Verse boodschappen gaan bij 'klaar' de koelkast in (plek + houdbaar tot),
+//             en wat in de koelkast op is (0) verdwijnt vanzelf.
 // Versie 1.3: wie kookt er los van het recept zetten (voor de niet-koken-bon uit de briefjes).
 // Versie 1.2: recepten verwijderen en terughalen.
 // Versie 1.1: erbij-recepten (jus, saus, bijgerecht koppelen aan een hoofdgerecht).
@@ -8,7 +10,7 @@
 // Eenmalig: zet bij Projectinstellingen → Scripteigenschappen de eigenschap SECRET_TOKEN
 // (dezelfde toegangscode als bij de gedichten) en voer daarna de functie installeer() uit.
 
-const VERSIE = '1.3';
+const VERSIE = '1.4';
 
 // Elk tabblad met zijn kolommen. De kolomnamen in rij 1 zijn precies deze woorden.
 const TABELLEN = {
@@ -17,7 +19,7 @@ const TABELLEN = {
   Stappen: ['receptId', 'nr', 'tekst', 'timer', 'letop'],
   Weekmenu: ['id', 'datum', 'receptId', 'kok', 'personen', 'gekookt', 'opLijst', 'erbij'],
   Boodschappen: ['id', 'naam', 'hoeveelheid', 'eenheid', 'winkel', 'afdeling', 'receptId', 'productId', 'toegevoegdDoor', 'toegevoegdOp', 'status', 'gekochtDoor', 'gekochtOp'],
-  Producten: ['id', 'naam', 'synoniemen', 'soort', 'verpakking', 'inhoud', 'eenheid', 'winkel', 'afdeling', 'minimum', 'aantal', 'niveau', 'laatstGeteld'],
+  Producten: ['id', 'naam', 'synoniemen', 'soort', 'verpakking', 'inhoud', 'eenheid', 'winkel', 'afdeling', 'minimum', 'aantal', 'niveau', 'laatstGeteld', 'plek', 'houdbaarTot'],
   Voorraadlog: ['datum', 'persoon', 'productId', 'product', 'wijziging', 'reden', 'nieuw'],
   Cijfers: ['receptId', 'persoon', 'cijfer', 'datum', 'samen'],
   Geschiedenis: ['receptId', 'versie', 'gewijzigdDoor', 'datum', 'oud']
@@ -91,7 +93,7 @@ function doPost(e) {
       recept_erbij: () => werkBij('Recepten', r => r.id === d.id, { erbij: erbijLijst(d.erbij, false) }),
       lijst_toevoegen: () => lijstToevoegen(JSON.parse(d.items || '[]'), persoon),
       lijst_zet: () => lijstZet(d, persoon),
-      lijst_klaar: () => lijstKlaar(String(d.winkel || ''), JSON.parse(d.inKast || '[]'), persoon),
+      lijst_klaar: () => lijstKlaar(String(d.winkel || ''), JSON.parse(d.inKast || '[]'), persoon, JSON.parse(d.koelkast || '[]')),
       voorraad: () => voorraadWijzig(JSON.parse(d.wijzigingen || '[]'), String(d.reden || 'aangepast'), persoon),
       product_opslaan: () => productOpslaan(JSON.parse(d.product || '{}'), persoon),
       cijfer: () => cijferGeven(d, persoon),
@@ -294,13 +296,17 @@ function lijstZet(d, persoon) {
 }
 
 // Klaar met boodschappen: het gekochte gaat van de lijst, en wat aangevinkt is gaat de kast in.
-function lijstKlaar(winkel, inKast, persoon) {
+function lijstKlaar(winkel, inKast, persoon, koelkast) {
   const lijst = lees('Boodschappen');
   const producten = lees('Producten');
   const wijzigingen = [];
+  koelkast = koelkast || [];
+  let nieuwVers = false;
   lijst.forEach(b => {
     if (b.winkel !== winkel || b.status !== 'gekocht') return;
     b.status = 'weg';
+    // Vers en zonder vast product: de koelkast in.
+    if (!b.productId && koelkast.indexOf(b.id) !== -1) { if (inKoelkast(producten, b, persoon)) nieuwVers = true; return; }
     if (inKast.indexOf(b.id) !== -1 && b.productId) {
       const p = producten.find(x => x.id === b.productId);
       if (!p) return;
@@ -312,6 +318,7 @@ function lijstKlaar(winkel, inKast, persoon) {
     }
   });
   schrijfAlles('Boodschappen', lijst);
+  if (nieuwVers) schrijfAlles('Producten', producten);
   if (wijzigingen.length) voorraadWijzig(wijzigingen, 'gekocht', persoon);
   const props = PropertiesService.getScriptProperties();
   try {
@@ -339,6 +346,7 @@ function voorraadWijzig(wijzigingen, reden, persoon) {
   wijzigingen.forEach(w => {
     const p = producten.find(x => x.id === w.productId);
     if (!p) return;
+    if (w.houdbaarTot !== undefined && /^(\d{4}-\d{2}-\d{2})?$/.test(String(w.houdbaarTot))) p.houdbaarTot = String(w.houdbaarTot);
     if (p.soort === 'niveau') {
       if (NIVEAUS.indexOf(w.niveau) === -1 || w.niveau === p.niveau) return;
       log.push({ datum: nuTekst(), persoon: persoon, productId: p.id, product: p.naam, wijziging: p.niveau + ' → ' + w.niveau, reden: reden, nieuw: w.niveau });
@@ -347,7 +355,7 @@ function voorraadWijzig(wijzigingen, reden, persoon) {
       const oud = Number(p.aantal) || 0;
       let nieuw = w.aantal !== undefined ? Number(w.aantal) : oud + Number(w.delta || 0);
       if (!isFinite(nieuw)) return;
-      nieuw = Math.max(0, Math.min(999, Math.round(nieuw)));
+      nieuw = Math.max(0, Math.min(99999, Math.round(nieuw)));
       if (nieuw === oud) return;
       log.push({ datum: nuTekst(), persoon: persoon, productId: p.id, product: p.naam, wijziging: String(nieuw - oud), reden: reden, nieuw: String(nieuw) });
       p.aantal = String(nieuw);
@@ -358,9 +366,11 @@ function voorraadWijzig(wijzigingen, reden, persoon) {
     // Ook ongewijzigde producten zijn nu geteld.
     wijzigingen.forEach(w => { const p = producten.find(x => x.id === w.productId); if (p) p.laatstGeteld = nuTekst(); });
   }
-  schrijfAlles('Producten', producten);
+  // Wat in de koelkast op is, verdwijnt (verse dingen hebben geen minimum).
+  const over = producten.filter(p => !(p.plek === 'koelkast' && p.soort !== 'niveau' && !(Number(p.aantal) > 0) && !(Number(p.minimum) > 0)));
+  schrijfAlles('Producten', over);
   if (log.length) voegToe('Voorraadlog', log);
-  aanvullen(producten);
+  aanvullen(over);
   return { gewijzigd: log.length };
 }
 
@@ -408,11 +418,15 @@ function productOpslaan(p, persoon) {
     minimum: String(Math.max(0, Number(p.minimum) || 0)),
     aantal: String(Math.max(0, Math.round(Number(p.aantal) || 0))),
     niveau: NIVEAUS.indexOf(p.niveau) !== -1 ? p.niveau : (p.soort === 'niveau' ? 'vol' : ''),
-    laatstGeteld: nuTekst()
+    laatstGeteld: nuTekst(),
+    plek: ['kast', 'koelkast', 'vriezer'].includes(p.plek) ? p.plek : '',
+    houdbaarTot: /^\d{4}-\d{2}-\d{2}$/.test(String(p.houdbaarTot || '')) ? String(p.houdbaarTot) : ''
   };
   const bestaand = producten.find(x => x.id === rij.id);
   if (bestaand) {
     delete rij.aantal; delete rij.niveau; delete rij.laatstGeteld; // voorraad gaat via voorraadWijzig
+    if (p.plek === undefined) delete rij.plek;
+    if (p.houdbaarTot === undefined) delete rij.houdbaarTot;
     Object.assign(bestaand, rij);
   } else {
     producten.push(rij);
@@ -421,6 +435,50 @@ function productOpslaan(p, persoon) {
   schrijfAlles('Producten', producten);
   aanvullen(producten);
   return { id: rij.id };
+}
+
+
+// ---------- Koelkast ----------
+
+// Hoe lang blijft iets ongeveer goed? (dagen) Liever iets te kort dan te lang.
+function houdbaarDagen(naam, afdeling) {
+  const n = String(naam || '').toLowerCase();
+  if (/gehakt|kip|vis|zalm|garnal|tonijn|kabeljauw/.test(n)) return 2;
+  if (/koriander|peterselie|basilicum|dille|munt|bieslook|lente-?ui|bosui|sla|rucola|taug|spinazie|kruiden/.test(n)) return 4;
+  if (/citroen|limoen|wortel|kool|ui\b|uien|knolselderij|biet|appel/.test(n)) return 14;
+  if (afdeling === 'Vlees & vis') return 4;
+  if (afdeling === 'Kaas') return 21;
+  if (afdeling === 'Zuivel & eieren') return /ei\b|eieren/.test(n) ? 21 : 10;
+  if (afdeling === 'Brood') return 4;
+  return 7;
+}
+function datumPlus(dagen) {
+  const d = new Date(); d.setDate(d.getDate() + dagen);
+  return Utilities.formatDate(d, Session.getScriptTimeZone(), 'yyyy-MM-dd');
+}
+// Eén gekocht ding de koelkast in: bij hetzelfde product optellen, anders een nieuw product.
+function inKoelkast(producten, b, persoon) {
+  const naam = String(b.naam || '').trim();
+  if (!naam) return false;
+  const laag = naam.toLowerCase();
+  const eenheid = String(b.eenheid || 'st');
+  const h = Number(b.hoeveelheid) || 1;
+  const tot = datumPlus(houdbaarDagen(naam, b.afdeling));
+  const p = producten.find(x => x.plek === 'koelkast' && (x.naam.toLowerCase() === laag ||
+    String(x.synoniemen || '').toLowerCase().split(',').map(y => y.trim()).indexOf(laag) !== -1));
+  if (p) {
+    p.aantal = String(Math.round((p.verpakking === eenheid ? Number(p.aantal) || 0 : 0) + h));
+    p.verpakking = eenheid; p.houdbaarTot = tot;
+  } else {
+    producten.push({
+      id: nieuwId('p'), naam: naam.charAt(0).toUpperCase() + naam.slice(1), synoniemen: laag, soort: 'telbaar',
+      verpakking: eenheid, inhoud: '', eenheid: '', winkel: b.winkel === 'AH' ? 'AH' : 'Lidl',
+      afdeling: String(b.afdeling || 'Groente & fruit'), minimum: '0', aantal: String(Math.round(h)), niveau: '',
+      laatstGeteld: nuTekst(), plek: 'koelkast', houdbaarTot: tot
+    });
+  }
+  voegToe('Voorraadlog', [{ datum: nuTekst(), persoon: persoon, productId: p ? p.id : '', product: naam, wijziging: '+' + h + ' ' + eenheid, reden: 'gekocht (koelkast)', nieuw: '' }]);
+  return true;
 }
 
 
