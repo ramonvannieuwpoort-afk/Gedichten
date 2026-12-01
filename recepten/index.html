@@ -445,6 +445,68 @@ body.bowl-slepen .dag:not(.bowl-mag){opacity:.45}
 .vanavond-kaart.bowl-vanavond{border:2px solid #e0a93b;background:linear-gradient(180deg,#fff7df,#fffdf8 45%)}
 .bowl-vandaag{display:block;margin:0 0 10px;padding:6px 14px;border-radius:999px;background:linear-gradient(135deg,#f6d77a,#e0a93b);color:#3b2a10;font-weight:700;font-size:20px;text-align:center;letter-spacing:.03em}
 @media(prefers-reduced-motion:reduce){.bowl-knop{-webkit-animation:none;animation:none}.confetti{display:none}}
+
+/* ---------- Stemmen, uitslag en ranglijst ---------- */
+.stem-venster h2{text-align:center}
+.stem-titel{text-align:center;font-style:italic;color:var(--zacht);margin:-6px 0 14px;font-size:20px}
+.stem-kaarten{display:grid;grid-template-columns:1fr 1fr;grid-gap:14px}
+@media(max-width:600px){.stem-kaarten{grid-template-columns:1fr}}
+.stemkaart{position:relative;border-radius:14px;padding:14px 12px 16px;background:#fffdf8;border:1px solid rgba(151,133,108,.35);border-top:6px solid var(--zacht);box-shadow:0 3px 10px rgba(60,40,20,.08);text-align:center}
+.stemkaart.Sanne{border-top-color:var(--sanne)}.stemkaart.Ramon{border-top-color:var(--ramon)}
+.stem-naam{font-family:Caveat,cursive;font-size:32px;line-height:1}
+.stemkaart.Sanne .stem-naam{color:var(--sanne-donker)}.stemkaart.Ramon .stem-naam{color:var(--ramon-donker)}
+.groot-cijfer{font-family:Caveat,cursive;font-size:72px;line-height:1;margin:4px 0 0;color:var(--inkt)}
+.groot-cijfer.leeg{color:#d8cfc0}
+.woordje{font-style:italic;color:var(--zacht);min-height:24px;margin:0 0 8px}
+.rondjes{display:grid;grid-template-columns:repeat(5,1fr);grid-gap:8px;margin:0 0 12px}
+.rondjes button{height:50px;border-radius:25px;border:1px solid rgba(151,133,108,.45);background:#fffdf8;font-family:Caveat,cursive;font-size:30px;line-height:1;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .15s}
+.rondjes button.active{background:var(--accent);border-color:var(--accent);color:#fff;transform:scale(1.12)}
+.stem-bewaar{width:100%;margin:0}
+.stem-bewaar[disabled]{opacity:.45;cursor:default}
+.stemkaart.gestemd{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:200px;background:repeating-linear-gradient(45deg,#f8f2e6,#f8f2e6 12px,#f1e8d8 12px,#f1e8d8 24px)}
+.stem-vink{font-size:46px;line-height:1.1;color:var(--accent)}
+.stem-uitleg{color:var(--zacht);margin:2px 0 6px}
+.stem-geheim{font-size:16px;font-style:italic;color:var(--zacht)}
+.stemkaart.dicht{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:140px}
+.stemkaart.flip{-webkit-animation:stemFlip .7s ease-in-out;animation:stemFlip .7s ease-in-out}
+.stemkaart.onthul{-webkit-animation:stemOnthul .9s ease-out both;animation:stemOnthul .9s ease-out both}
+@-webkit-keyframes stemFlip{0%{transform:perspective(600px) rotateY(0)}50%{transform:perspective(600px) rotateY(90deg)}100%{transform:perspective(600px) rotateY(0)}}
+@keyframes stemFlip{0%{transform:perspective(600px) rotateY(0)}50%{transform:perspective(600px) rotateY(90deg)}100%{transform:perspective(600px) rotateY(0)}}
+@-webkit-keyframes stemOnthul{0%{transform:perspective(600px) rotateY(180deg) scale(.9);opacity:0}60%{transform:perspective(600px) rotateY(-10deg) scale(1.04);opacity:1}100%{transform:perspective(600px) rotateY(0) scale(1);opacity:1}}
+@keyframes stemOnthul{0%{transform:perspective(600px) rotateY(180deg) scale(.9);opacity:0}60%{transform:perspective(600px) rotateY(-10deg) scale(1.04);opacity:1}100%{transform:perspective(600px) rotateY(0) scale(1);opacity:1}}
+.stem-onder{text-align:center;margin:14px 0 0}
+.samen-knop{border:1px solid rgba(194,69,59,.35);background:#fffdf8;color:#a1463c;border-radius:999px;padding:8px 18px;font-size:18px;cursor:pointer}
+.samen-knop.aan{background:#c2453b;border-color:#c2453b;color:#fff}
+.stem-voet{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;margin-top:16px}
+.stem-voet .knop{margin:6px 6px 0}
+.stem-voet .aftel{display:block;width:100%;text-align:center;color:var(--zacht);font-style:italic;margin-top:6px}
+.stil-link{background:none;border:0;color:#a3957f;text-decoration:underline;font-size:16px;cursor:pointer;padding:8px 10px}
+.stil-link.klein{font-size:14px;padding:4px 8px}
+.uitslag-gem{text-align:center;margin:16px 0 6px}
+.gem-getal{display:block;font-family:Caveat,cursive;font-size:64px;line-height:1;color:var(--accent-donker)}
+.gem-oordeel{display:block;font-size:24px;font-weight:600}
+.uitslag-vlag{margin:12px auto 4px;padding:8px 18px;border-radius:999px;text-align:center;font-weight:700;font-size:21px;width:-webkit-fit-content;width:fit-content;max-width:100%;-webkit-animation:bowlPlop .9s ease-out 1;animation:bowlPlop .9s ease-out 1}
+.uitslag-vlag.fav{background:#f7dcd8;color:#a1463c}
+.uitslag-vlag.top{background:linear-gradient(135deg,#f6d77a,#e0a93b);color:#3b2a10}
+.mini-stand{list-style:none;margin:12px auto 0;padding:0;max-width:460px}
+.mini-stand li{display:flex;align-items:baseline;padding:6px 10px;border-bottom:1px dashed var(--lijn)}
+.mini-stand li .plek{width:40px;color:var(--zacht)}.mini-stand li .t{flex:1}.mini-stand li .g{font-family:Caveat,cursive;font-size:24px}
+.mini-stand li.deze{background:rgba(246,215,122,.35);border-radius:8px;font-weight:700}
+.uitslag-laag{text-align:center;margin:12px 0 0}
+.uitslag-rustig{text-align:center;color:var(--zacht);font-style:italic}
+.rang-knop{margin:0 0 12px}
+.rang-lijst{margin:0 0 26px}
+.rang-rij{display:flex;align-items:center;padding:12px 8px;border-bottom:1px solid var(--lijn);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.rang-rij.top{background:linear-gradient(90deg,rgba(246,215,122,.22),transparent)}
+.rang-rij.licht{background:rgba(246,215,122,.55);border-radius:8px;-webkit-animation:bowlPlop 1s ease-out 1;animation:bowlPlop 1s ease-out 1}
+.rang-nr{width:52px;flex:0 0 auto;font-size:24px;color:var(--zacht)}
+.rang-titel{flex:1;font-size:20px}
+.rang-titel small{display:block;color:var(--zacht);font-size:15px;font-style:italic}
+.rang-titel .hart{color:#c2453b}
+.rang-cijfers{text-align:right;flex:0 0 auto;margin-left:10px}
+.rang-cijfers .gem{display:block;font-family:Caveat,cursive;font-size:32px;line-height:1;color:var(--accent-donker)}
+.rang-cijfers small .Sanne{color:var(--sanne-donker)}.rang-cijfers small .Ramon{color:var(--ramon-donker)}
+.rang-lijst.rustig .rang-rij{cursor:default;opacity:.8}
 </style>
 </head>
 <body>
@@ -550,7 +612,7 @@ svg.innerHTML=`
 return svg;
 }
 
-const APP_VERSION="1.7.0";
+const APP_VERSION="1.8.0";
 // Plak hier de web-app-URL van het Recepten Apps Script (eindigt op /exec):
 const RECEPTEN_URL="https://script.google.com/macros/s/AKfycbxDoDzE2EqPLyzmtx573RPd7PWPYOGITEXFY9zDIcUCjJuRsmNN4Ba7uvyI1Bb1Iz9niA/exec";
 
@@ -911,19 +973,6 @@ function raadAfdeling(naam){const n=String(naam||"").toLowerCase();const r=AFDEL
 function afdelingIndex(a){const i=AFDELINGEN.indexOf(a);return i===-1?AFDELINGEN.length:i}
 
 /* ---------- Cijfers en favorieten ---------- */
-function cijfersVan(id){const uit={};D.cijfers.forEach(c=>{if(c.receptId===id&&MENSEN.indexOf(c.persoon)!==-1)uit[c.persoon]=c});return uit}
-function isFavoriet(id){const c=cijfersVan(id);return MENSEN.every(m=>c[m]&&Number(c[m].cijfer)>=7)}
-function cijferRegel(id,midden){
-const c=cijfersVan(id);
-const gegeven=MENSEN.filter(m=>c[m]);
-if(!gegeven.length)return null;
-const regel=el("div",{class:"cijfers"+(midden?" midden":"")});
-gegeven.forEach((m,n)=>{if(n)regel.appendChild(document.createTextNode(" · "));regel.appendChild(el("span",{class:m,title:m+" gaf een "+c[m].cijfer},m.charAt(0)+" "+c[m].cijfer))});
-if(isFavoriet(id))regel.appendChild(el("span",{class:"hart"}," ♥"));
-const nog=MENSEN.filter(m=>!c[m]);
-if(nog.length===1)regel.appendChild(el("span",{class:"wacht"},"  wacht op "+nog[0]));
-return regel;
-}
 
 /* ---------- Erbij: gekoppelde recepten (jus, saus, bijgerecht) ---------- */
 function tagsVan(r){return String(r&&r.tags||"").toLowerCase().split(",").map(t=>t.trim()).filter(Boolean)}
@@ -1066,7 +1115,7 @@ function route(){const h=decodeURIComponent(location.hash.replace(/^#/,""));cons
 function ga(h){if(location.hash==="#"+h)render();else location.hash=h}
 let vorigeRoute="";
 window.addEventListener("hashchange",()=>{if(modalOpen)modalOpen.sluit();render();window.scrollTo(0,0)});
-const SCHERMEN={vanavond:vanavondView,recepten:receptenView,recept:receptView,koken:kookView,weekmenu:weekmenuView,lijst:lijstView,kast:kastView,bewerk:bewerkView,instellingen:instellingenView};
+const SCHERMEN={vanavond:vanavondView,recepten:receptenView,recept:receptView,koken:kookView,weekmenu:weekmenuView,lijst:lijstView,kast:kastView,bewerk:bewerkView,instellingen:instellingenView,ranglijst:ranglijstView};
 function render(){
 const r=route();
 const main=$("inhoud");
@@ -1178,7 +1227,7 @@ function suggesties(){
 const res=reserveringen();
 const tien=plusDagen(vandaag(),-10),gepland={};
 D.weekmenu.forEach(w=>{if(w.receptId&&w.datum>=vandaag())gepland[w.receptId]=1});
-return D.recepten.filter(r=>!isBowl(r)&&!isOpmaker(r)&&!gepland[r.id]).map(r=>{
+return D.recepten.filter(r=>!isBowl(r)&&!isOpmaker(r)&&!isLieverNiet(r)&&!gepland[r.id]).map(r=>{
 let score=Math.random(),reden=[];
 if(isFavoriet(r.id)){score+=3;reden.push("♥ favoriet")}
 const kast=[],gaat=[];(IX.ingr[r.id]||[]).forEach(i=>{const p=productVan(i);if(!p||!inDeKast(p))return;if(inKoelkast(p)&&!res[p.id]&&dagenTot(p.houdbaarTot)<=3){if(gaat.indexOf(p.naam)===-1)gaat.push(p.naam)}else if(kast.indexOf(p.naam)===-1)kast.push(p.naam)});
@@ -1404,17 +1453,6 @@ wie(persoon=>{post({action:"lijst_toevoegen",persoon:persoon,items:[it]});D.bood
 if(op.length>5)lijst.appendChild(el("small",{class:"tegel-rustig",text:"en nog "+(op.length-5)+" meer"}));
 return tegel("🫙","Voorraadkast",lijst,{klik:e=>{if(e.target.tagName!=="BUTTON")ga("kast")}});
 }
-function cijferBlok(){
-const nog=D.weekmenu.filter(w=>w.receptId&&IX.recept[w.receptId]&&w.gekookt==="ja"&&w.datum<=vandaag()&&w.datum>=plusDagen(vandaag(),-3))
-.sort((a,b)=>a.datum<b.datum?1:-1).find(w=>{const c=cijfersVan(w.receptId);return MENSEN.some(p=>{if(!c[p])return true;const t=leesTijd(c[p].datum);return !!t&&t<alsDatum(w.datum)})});
-if(!nog)return null;
-const r=IX.recept[nog.receptId],c=cijfersVan(r.id);
-const wie2=MENSEN.filter(p=>!c[p]);
-return tegel("⭐","Hoe was het?",el("div",{},
-el("p",{},el("b",{text:r.titel}),el("small",{text:" · "+dagNaam(nog.datum).toLowerCase()})),
-el("button",{type:"button",class:"knop hoofd",onclick:e=>{e.stopPropagation();cijferDialoog(r.id,nog.kok==="Samen")}},"Geef een cijfer"),
-wie2.length===1?el("small",{class:"tegel-rustig",text:" nog van "+wie2[0]}):null),{klas:"tegel-cijfer"});
-}
 function briefjeBlok(){
 const b=nieuwsteBriefje();if(!b)return null;
 const dicht=b.envelop&&!b.gelezenOp;
@@ -1458,6 +1496,7 @@ m.appendChild(ornament());
 const zoek=el("input",{type:"search",placeholder:"Zoek een recept of ingrediënt…",value:receptZoek,"aria-label":"Zoeken"});
 zoek.addEventListener("input",()=>{receptZoek=zoek.value;tekenRaster()});
 m.appendChild(el("div",{class:"zoekbalk"},zoek));
+m.appendChild(el("button",{type:"button",class:"knop rang-knop",onclick:()=>ga("ranglijst")},"🏆 Ranglijst"));
 const seg=el("div",{class:"segmented filters"});
 [["alle","Alle"],["fav","♥ Favorieten"],["snel","Snel"],["keto","Keto"]].forEach(([k,label])=>seg.appendChild(el("button",{type:"button",class:receptFilter===k?"active":"",onclick:()=>{receptFilter=k;render()}},label)));
 m.appendChild(seg);
@@ -1471,6 +1510,7 @@ function tekenRaster(){
 raster.innerHTML="";
 const z=receptZoek.trim().toLowerCase();
 D.recepten.filter(r=>{
+if(isLieverNiet(r)&&receptTag!=="liever-niet")return false;
 if(receptFilter==="fav"&&!isFavoriet(r.id))return false;
 if(receptFilter==="snel"&&!(Number(r.tijd)>0&&Number(r.tijd)<=30))return false;
 if(receptFilter==="keto"&&!isKeto(r)&&!isKetoOptie(r))return false;
@@ -1717,49 +1757,218 @@ function pasVoorraadLokaalAan(wz){
 wz.forEach(w=>{const p=IX.product[w.productId];if(!p)return;if(w.niveau)p.niveau=w.niveau;else if(w.aantal!==undefined)p.aantal=String(w.aantal);else p.aantal=String(Math.max(0,(Number(p.aantal)||0)+w.delta))});
 }
 
-function cijferDialoog(id,samen,daarna){
-const volgende=()=>{if(daarna&&daarna.length&&IX.recept[daarna[0]])setTimeout(()=>melding("Ook "+IX.recept[daarna[0]].titel+" een cijfer geven?","Ja",()=>cijferDialoog(daarna[0],samen,daarna.slice(1)),12000),2600)};
+/* ---------- Stemmen, uitslag en ranglijst ----------
+   Blind stemmen: wie als eerste stemt, houdt het cijfer geheim tot de ander ook gestemd heeft.
+   Een "ronde" begint op de dag dat het gerecht gekookt is (of vandaag, als je los een cijfer geeft). */
+const CIJFER_WOORD=["","nooit meer","nooit meer","nooit meer","mwah","mwah","prima","lekker","heel lekker","toppertje","hall of fame"];
+const UITSLAG_KEY="recepten_uitslag_gezien_v1";
+function tijdNu(){const d=new Date(),z=n=>String(n).padStart(2,"0");return z(d.getDate())+"-"+z(d.getMonth()+1)+"-"+d.getFullYear()+" "+z(d.getHours())+":"+z(d.getMinutes())}
+function ymdVan(t){if(/^\d{4}-\d{2}-\d{2}/.test(String(t||"")))return String(t).slice(0,10);const d=leesTijd(t);if(!d)return "";const z=n=>String(n).padStart(2,"0");return d.getFullYear()+"-"+z(d.getMonth()+1)+"-"+z(d.getDate())}
+function rondeStart(id){let d="";D.weekmenu.forEach(w=>{if(w.receptId===id&&w.gekookt==="ja"&&w.datum<=vandaag()&&w.datum>=plusDagen(vandaag(),-2)&&w.datum>d)d=w.datum});return d||vandaag()}
+function rondeStemmen(id){const s=rondeStart(id),uit={};D.cijfers.forEach(c=>{if(c.receptId!==id||MENSEN.indexOf(c.persoon)===-1)return;const y=ymdVan(c.datum);if(y&&y>=s)uit[c.persoon]=c});return uit}
+function rondeOpen(id){const r=rondeStemmen(id);return MENSEN.filter(p=>r[p]).length===1}
+// Zichtbare cijfers: een geheime stem (ronde nog open) telt nog niet mee.
+function cijfersVan(id){
+const geheim=rondeOpen(id)?rondeStemmen(id):null,s=geheim?rondeStart(id):"",uit={};
+D.cijfers.forEach(c=>{if(c.receptId!==id||MENSEN.indexOf(c.persoon)===-1)return;if(geheim&&geheim[c.persoon]&&ymdVan(c.datum)>=s)return;uit[c.persoon]=c});
+return uit;
+}
+function isFavoriet(id){const c=cijfersVan(id);return MENSEN.every(m=>c[m]&&Number(c[m].cijfer)>=7)}
+function cijferRegel(id,midden){
+const c=cijfersVan(id),geheim=rondeOpen(id)?rondeStemmen(id):{};
+const gegeven=MENSEN.filter(m=>c[m]||geheim[m]);
+if(!gegeven.length)return null;
+const regel=el("div",{class:"cijfers"+(midden?" midden":"")});
+gegeven.forEach((m,n)=>{if(n)regel.appendChild(document.createTextNode(" · "));
+regel.appendChild(geheim[m]?el("span",{class:m,title:m+" heeft gestemd; geheim tot iedereen gestemd heeft"},m.charAt(0)+" 🤫"):el("span",{class:m,title:m+" gaf een "+c[m].cijfer},m.charAt(0)+" "+c[m].cijfer))});
+if(isFavoriet(id))regel.appendChild(el("span",{class:"hart"}," ♥"));
+const nog=MENSEN.filter(m=>!c[m]&&!geheim[m]);
+if(nog.length===1)regel.appendChild(el("span",{class:"wacht"},"  wacht op "+nog[0]));
+return regel;
+}
+function isLieverNiet(r){return tagsVan(r).indexOf("liever-niet")!==-1}
+function keerGekookt(id){return D.weekmenu.filter(w=>w.receptId===id&&w.gekookt==="ja").length}
+function ranglijst(bowls){
+return D.recepten.filter(r=>!isLieverNiet(r)&&(bowls?isBowl(r):!isBowl(r))).map(r=>{
+const c=cijfersVan(r.id);if(!MENSEN.every(p=>c[p]))return null;
+return{r:r,c:c,g:MENSEN.reduce((a,p)=>a+Number(c[p].cijfer),0)/MENSEN.length,fav:isFavoriet(r.id),keer:keerGekookt(r.id)};
+}).filter(Boolean).sort((a,b)=>b.g-a.g||b.fav-a.fav||b.keer-a.keer||a.r.titel.localeCompare(b.r.titel,"nl"));
+}
+function oordeelVan(g){return g>=9.5?"Hall of fame!":g>=8.5?"Toppertje!":g>=7.5?"Heel lekker!":g>=6.5?"Lekker!":g>=5.5?"Prima":g>=4.5?"Mwah…":"Nooit meer?"}
+function uitslagGezien(id){return !!leesJSON(UITSLAG_KEY,{})[id+"|"+rondeStart(id)]}
+function zetUitslagGezien(id){const g=leesJSON(UITSLAG_KEY,{});g[id+"|"+rondeStart(id)]=1;bewaarJSON(UITSLAG_KEY,g)}
+
+function cijferBlok(){
+const kand=D.weekmenu.filter(w=>w.receptId&&IX.recept[w.receptId]&&w.gekookt==="ja"&&w.datum<=vandaag()&&w.datum>=plusDagen(vandaag(),-2)).sort((a,b)=>a.datum<b.datum?1:-1);
+for(let k=0;k<kand.length;k++){
+const w=kand[k],r=IX.recept[w.receptId],rs=rondeStemmen(r.id),n=MENSEN.filter(p=>rs[p]).length;
+if(n<2)return tegel("⭐","Hoe was het?",el("div",{},
+el("p",{},el("b",{text:r.titel}),el("small",{text:" · "+dagNaam(w.datum).toLowerCase()})),
+el("button",{type:"button",class:"knop hoofd",onclick:e=>{e.stopPropagation();cijferDialoog(r.id,w.kok==="Samen")}},n?"Stem ook":"Geef een cijfer"),
+el("small",{class:"tegel-rustig",text:" "+MENSEN.map(p=>p+(rs[p]?" ✓":" …")).join(" · ")+(n?" 🤫":"")})),{klas:"tegel-cijfer"});
+if(!uitslagGezien(r.id))return tegel("🎉","De uitslag is binnen!",el("div",{},
+el("p",{},el("b",{text:r.titel})),
+el("button",{type:"button",class:"knop hoofd",onclick:e=>{e.stopPropagation();toonUitslag(r.id,null,{})}},"Bekijk de uitslag")),{klas:"tegel-cijfer"});
+}
+return null;
+}
+
+function cijferDialoog(id,samen,daarna,wijzigen){
 const r=IX.recept[id];if(!r)return;
-const gekozen={};
-const body=el("div");
-const huidig=cijfersVan(id);
-const volgorde=eigenaar()?[eigenaar()].concat(MENSEN.filter(x=>x!==eigenaar())):MENSEN;
-volgorde.forEach(p=>{
-const rij=el("div",{class:"cijfer-rij"},el("div",{class:"wie "+p,text:p+(huidig[p]?" (vorige keer: "+huidig[p].cijfer+")":"")}));
-const knoppen=el("div",{class:"cijferknoppen"});
-for(let c=1;c<=10;c++){
-const b=el("button",{type:"button",onclick:()=>{gekozen[p]=gekozen[p]===c?undefined:c;knoppen.querySelectorAll("button").forEach((x,k)=>x.classList.toggle("active",gekozen[p]===k+1))}},String(c));
-knoppen.appendChild(b);
+// Hebben jullie deze ronde allebei al gestemd? Dan meteen de uitslag (wijzigen kan daar, klein).
+if(!wijzigen){const rs0=rondeStemmen(id);if(MENSEN.every(p=>rs0[p])){toonUitslag(id,daarna,{});return}}
+const ik=eigenaar();
+const st={samen:!!samen,gekozen:{},wijzig:{},bezig:false,gestemdHier:false,open:{},voor:{fav:isFavoriet(id),rang:rangVan(id)}};
+const volgorde=ik?[ik].concat(MENSEN.filter(x=>x!==ik)):MENSEN.slice();
+// Op je eigen telefoon zie je alleen je eigen kaart open; de ander kan er wel bij.
+volgorde.forEach(p=>{st.open[p]=!ik||p===ik});
+if(wijzigen)MENSEN.forEach(p=>{st.wijzig[p]=true;st.open[p]=!ik||p===ik});
+const body=el("div",{class:"stem"});
+const m=modal("Hoe was het?",body,[]);
+m.box.classList.add("stem-venster");
+function teken(flip){
+body.innerHTML="";
+body.appendChild(el("p",{class:"stem-titel",text:r.titel}));
+const rs=rondeStemmen(id);
+const kaarten=el("div",{class:"stem-kaarten"});
+volgorde.forEach(p=>kaarten.appendChild(kaart(p,rs,flip===p)));
+body.appendChild(kaarten);
+body.appendChild(el("div",{class:"stem-onder"},
+el("button",{type:"button",class:"samen-knop"+(st.samen?" aan":""),onclick:()=>{st.samen=!st.samen;teken()}},st.samen?"♥ Samen gekookt":"♡ Samen gekookt?")));
+const voet=el("div",{class:"stem-voet"});
+if(st.gestemdHier)voet.appendChild(el("button",{type:"button",class:"knop hoofd",onclick:()=>{m.sluit();ga("vanavond");volgende()}},"Klaar"));
+else voet.appendChild(el("button",{type:"button",class:"stil-link",onclick:()=>{m.sluit();volgende()}},"nu niet"));
+body.appendChild(voet);
 }
-rij.appendChild(knoppen);
-body.appendChild(rij);
-});
-const samenBox=el("input",{type:"checkbox"});samenBox.checked=!!samen;
-body.appendChild(el("label",{class:"keus"},samenBox,el("div",{class:"tekst2",text:"Samen gekookt"})));
-body.appendChild(el("p",{class:"uitleg",text:"Allebei een 7 of hoger? Dan wordt het een favoriet. Het laatste cijfer telt."}));
-const m=modal("Hoe was de "+r.titel.toLowerCase()+"?",body,[
-["Later",()=>{m.sluit();volgende()}],
-["Bewaren",()=>{
-const gegeven=MENSEN.filter(p=>gekozen[p]);
-gegeven.forEach(p=>{
-post({action:"cijfer",receptId:id,cijfer:gekozen[p],persoon:p,samen:samenBox.checked?"ja":""});
-D.cijfers.push({receptId:id,persoon:p,cijfer:String(gekozen[p]),datum:"",samen:samenBox.checked?"ja":""});
-});
-m.sluit();
-if(samenBox.checked)hartjes();
-if(gegeven.length)melding(isFavoriet(id)?"Bewaard. En het is een favoriet! ♥":"Bewaard.");
-render();straksLaden(2500);
-volgende();
-},"hoofd"]]);
+function kaart(p,rs,flip){
+const ander=MENSEN.find(x=>x!==p);
+if(rs[p]&&!st.wijzig[p]){
+return el("div",{class:"stemkaart gestemd "+p+(flip?" flip":"")},
+el("div",{class:"stem-naam",text:p}),
+el("div",{class:"stem-vink",text:"✓"}),
+el("div",{class:"stem-uitleg",text:"heeft gestemd"}),
+el("div",{class:"stem-geheim",text:"🤫 geheim tot "+ander+" ook stemt"}),
+el("button",{type:"button",class:"stil-link klein",onclick:()=>{st.wijzig[p]=true;st.open[p]=true;teken()}},"wijzigen"));
 }
-function hartjes(){
+if(!st.open[p]){
+return el("div",{class:"stemkaart dicht "+p},
+el("div",{class:"stem-naam",text:p}),
+el("div",{class:"stem-uitleg",text:"Nog niet gestemd. Dat kan op de eigen telefoon of de muur."}),
+el("button",{type:"button",class:"knop",onclick:()=>{st.open[p]=true;teken()}},p+" stemt hier"));
+}
+const g=st.gekozen[p];
+const rondjes=el("div",{class:"rondjes"});
+for(let c=1;c<=10;c++)rondjes.appendChild(el("button",{type:"button",class:g===c?"active":"",onclick:()=>{st.gekozen[p]=c;teken()}},String(c)));
+const bewaar=el("button",{type:"button",class:"knop hoofd stem-bewaar",disabled:g?null:"disabled",onclick:()=>stem(p,bewaar)},g?"Bewaar mijn "+g:"Kies een cijfer");
+return el("div",{class:"stemkaart "+p},
+el("div",{class:"stem-naam",text:p}),
+el("div",{class:"groot-cijfer"+(g?"":" leeg"),text:g?String(g):"?"}),
+el("div",{class:"woordje",text:g?CIJFER_WOORD[g]:"hoe was het?"}),
+rondjes,bewaar);
+}
+function stem(p,knop){
+const c=st.gekozen[p];if(!c||st.bezig)return;
+st.bezig=true;knop.disabled=true;knop.textContent="Bewaren…";
+post({action:"cijfer",receptId:id,cijfer:c,persoon:p,samen:st.samen?"ja":""});
+const dag=vandaag();
+D.cijfers=D.cijfers.filter(x=>!(x.receptId===id&&x.persoon===p&&ymdVan(x.datum)===dag)).concat([{receptId:id,persoon:p,cijfer:String(c),datum:tijdNu(),samen:st.samen?"ja":""}]);
+st.wijzig[p]=false;st.gestemdHier=true;delete st.gekozen[p];
+if(st.samen)hartjes(true);
+straksLaden(4000);
+setTimeout(()=>{
+st.bezig=false;
+const rs=rondeStemmen(id);
+if(MENSEN.every(x=>rs[x]))toonUitslag(id,daarna,st.voor);
+else teken(p);
+},350);
+}
+const volgende=()=>{if(daarna&&daarna.length&&IX.recept[daarna[0]])setTimeout(()=>melding("Ook "+IX.recept[daarna[0]].titel+" een cijfer geven?","Ja",()=>cijferDialoog(daarna[0],st.samen,daarna.slice(1)),12000),600)};
+teken();
+}
+function rangVan(id){const r=IX.recept[id];if(!r)return 0;const l=ranglijst(isBowl(r));const i=l.findIndex(x=>x.r.id===id);return i===-1?0:i+1}
+
+function toonUitslag(id,daarna,voor){
+const r=IX.recept[id];if(!r)return;
+voor=voor||{};
+zetUitslagGezien(id);
+const c=cijfersVan(id),bowl=isBowl(r);
+if(!MENSEN.every(p=>c[p])){render();return}
+const g=MENSEN.reduce((a,p)=>a+Number(c[p].cijfer),0)/MENSEN.length;
+const lijst=ranglijst(bowl),rang=rangVan(id),fav=isFavoriet(id),nieuweFav=fav&&voor.fav===false;
+const body=el("div",{class:"uitslag"});
+body.appendChild(el("p",{class:"stem-titel",text:r.titel}));
+const kaarten=el("div",{class:"stem-kaarten"});
+MENSEN.forEach((p,n)=>{const x=Number(c[p].cijfer);kaarten.appendChild(el("div",{class:"stemkaart onthul "+p,style:"-webkit-animation-delay:"+(n*.25)+"s;animation-delay:"+(n*.25)+"s"},
+el("div",{class:"stem-naam",text:p}),el("div",{class:"groot-cijfer",text:String(x)}),el("div",{class:"woordje",text:CIJFER_WOORD[x]})))});
+body.appendChild(kaarten);
+body.appendChild(el("div",{class:"uitslag-gem"},el("span",{class:"gem-getal",text:getal(Math.round(g*10)/10)}),el("span",{class:"gem-oordeel",text:oordeelVan(g)})));
+let toonStand=false;
+if(nieuweFav){body.appendChild(el("div",{class:"uitslag-vlag fav",text:"♥ Nieuwe favoriet! ♥"}));toonStand=rang>0&&rang<=5;setTimeout(()=>hartjes(true),500)}
+else if(g>=7&&rang>0&&rang<=5){body.appendChild(el("div",{class:"uitslag-vlag top",text:(voor.rang&&voor.rang<=5?"Nu op #":"Binnenkomer op #")+rang+(bowl?" van de bowls!":"!")}));toonStand=true;setTimeout(sterren,500)}
+else if(fav)body.appendChild(el("div",{class:"uitslag-vlag fav",text:"♥ Blijft een favoriet"}));
+if(g<5){
+const vraag=el("div",{class:"uitslag-laag"},el("p",{text:"Deze laten we voortaan liggen?"}),
+el("button",{type:"button",class:"knop",onclick:()=>{post({action:"recept_liever_niet",id:id,aan:"ja"});r.tags=String(r.tags||"").split(",").map(t=>t.trim()).filter(Boolean).concat(["liever-niet"]).join(", ");vraag.innerHTML="";vraag.appendChild(el("p",{text:"Oké, hij komt niet meer in de suggesties. Terughalen kan via de ranglijst."}));straksLaden(3000)}},"Ja, liever niet meer"),
+el("button",{type:"button",class:"knop",onclick:()=>{vraag.innerHTML="";vraag.appendChild(el("p",{text:"Prima, hij blijft gewoon staan."}))}},"Nee, bewaren"));
+body.appendChild(vraag);
+}else if(toonStand){
+const stand=el("ol",{class:"mini-stand"});
+lijst.slice(0,5).forEach((x,n)=>stand.appendChild(el("li",{class:x.r.id===id?"deze":""},el("span",{class:"plek",text:"#"+(n+1)}),el("span",{class:"t",text:x.r.titel}),el("span",{class:"g",text:getal(Math.round(x.g*10)/10)+(x.fav?" ♥":"")}))));
+body.appendChild(stand);
+}else if(rang)body.appendChild(el("p",{class:"uitslag-rustig",text:"Staat op #"+rang+" van "+lijst.length+" in de ranglijst."}));
+const aftel=el("small",{class:"aftel"});
+let rest=15,tik=null;
+const stop=()=>{if(tik){clearInterval(tik);tik=null;aftel.textContent=""}};
+const klaar=()=>{stop();m.sluit();ga("vanavond");volgende()};
+const volgende=()=>{if(daarna&&daarna.length&&IX.recept[daarna[0]])setTimeout(()=>melding("Ook "+IX.recept[daarna[0]].titel+" een cijfer geven?","Ja",()=>cijferDialoog(daarna[0],false,daarna.slice(1)),12000),600)};
+body.appendChild(el("div",{class:"stem-voet"},
+el("button",{type:"button",class:"knop",onclick:()=>{stop();m.sluit();ga("ranglijst/"+id);volgende()}},"🏆 Ranglijst"),
+el("button",{type:"button",class:"knop hoofd",onclick:klaar},"Naar Thuis"),aftel,
+el("button",{type:"button",class:"stil-link klein",onclick:()=>{stop();m.sluit();cijferDialoog(id,false,null,true)}},"cijfer wijzigen")));
+const m=modal("De uitslag!",body,[]);
+m.box.classList.add("stem-venster");
+m.box.addEventListener("pointerdown",stop);
+const zet=()=>{aftel.textContent="Over "+rest+" s terug naar Thuis"};zet();
+tik=setInterval(()=>{if(modalOpen!==m){stop();return}rest--;if(rest<=0)klaar();else zet()},1000);
+}
+function sterren(){
+if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+for(let k=0;k<16;k++){
+const h=el("span",{class:"hartje ster",text:k%3?"✦":"⭐",style:"left:"+(6+Math.random()*88)+"vw;-webkit-animation-delay:"+(k*0.1)+"s;animation-delay:"+(k*0.1)+"s;font-size:"+(18+Math.random()*16)+"px;color:"+(k%2?"#e0a93b":"#b5654a")});
+document.body.appendChild(h);setTimeout(()=>h.remove(),4800);
+}
+}
+
+/* ---------- Ranglijst ---------- */
+function ranglijstView(m,focus){
+const lijst=ranglijst(false),bowls=ranglijst(true),niet=D.recepten.filter(isLieverNiet);
+m.appendChild(el("div",{class:"datum",text:lijst.length+(lijst.length===1?" gerecht":" gerechten")+" met twee cijfers"}));
+m.appendChild(el("h1",{text:"🏆 Ranglijst"}));
+m.appendChild(ornament());
+if(!lijst.length&&!bowls.length)m.appendChild(el("p",{class:"sub",text:"Zodra jullie allebei een gerecht een cijfer geven, komt het hier te staan."}));
+const rij=(x,n)=>el("div",{class:"rang-rij"+(x.r.id===focus?" licht":"")+(n<3?" top":""),"data-id":x.r.id,onclick:()=>ga("recept/"+x.r.id)},
+el("span",{class:"rang-nr",text:n<3?["🥇","🥈","🥉"][n]:"#"+(n+1)}),
+el("span",{class:"rang-titel"},x.r.titel,x.fav?el("span",{class:"hart",text:" ♥"}):null,el("small",{text:(x.keer?x.keer+"× gekookt":"")})),
+el("span",{class:"rang-cijfers"},el("span",{class:"gem",text:getal(Math.round(x.g*10)/10)}),el("small",{},el("span",{class:"Sanne",text:"S "+x.c.Sanne.cijfer}),"  ",el("span",{class:"Ramon",text:"R "+x.c.Ramon.cijfer}))));
+const blok=el("div",{class:"rang-lijst"});lijst.forEach((x,n)=>blok.appendChild(rij(x,n)));m.appendChild(blok);
+if(bowls.length){m.appendChild(el("h2",{text:"🥑 Sannie-Bowls"}));const b=el("div",{class:"rang-lijst"});bowls.forEach((x,n)=>b.appendChild(rij(x,n)));m.appendChild(b)}
+if(niet.length){
+m.appendChild(el("h2",{text:"Liever niet meer"}));
+const b=el("div",{class:"rang-lijst rustig"});
+niet.forEach(r=>b.appendChild(el("div",{class:"rang-rij"},el("span",{class:"rang-titel",text:r.titel}),
+el("button",{type:"button",class:"knop",onclick:e=>{e.stopPropagation();post({action:"recept_liever_niet",id:r.id,aan:""});r.tags=tagsVan(r).filter(t=>t!=="liever-niet").join(", ");render();straksLaden(3000)}},"Terughalen"))));
+m.appendChild(b);
+}
+if(focus)setTimeout(()=>{const x=document.querySelector('.rang-rij[data-id="'+focus+'"]');if(x&&x.scrollIntoView)x.scrollIntoView({block:"center"})},80);
+}
+function hartjes(stil){
 if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
 for(let k=0;k<14;k++){
 const h=el("span",{class:"hartje",text:"♥",style:"left:"+(8+Math.random()*84)+"vw;-webkit-animation-delay:"+(k*0.12)+"s;animation-delay:"+(k*0.12)+"s;font-size:"+(18+Math.random()*18)+"px;color:"+(k%2?"#b88a54":"#7895a3")});
 document.body.appendChild(h);
 setTimeout(()=>h.remove(),4800);
 }
-melding("Samen gekookt ♥");
+if(!stil)melding("Samen gekookt ♥");
 }
 
 /* ---------- Timers ---------- */

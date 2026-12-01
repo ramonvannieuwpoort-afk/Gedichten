@@ -97,6 +97,7 @@ function doPost(e) {
       voorraad: () => voorraadWijzig(JSON.parse(d.wijzigingen || '[]'), String(d.reden || 'aangepast'), persoon),
       product_opslaan: () => productOpslaan(JSON.parse(d.product || '{}'), persoon),
       cijfer: () => cijferGeven(d, persoon),
+      recept_liever_niet: () => lieverNiet(String(d.id || ''), d.aan === 'ja'),
       onderweg: () => onderwegZet(String(d.winkel || ''), persoon)
     };
     if (!acties[actie]) throw new Error('Onbekende actie.');
@@ -488,7 +489,25 @@ function cijferGeven(d, persoon) {
   if (!persoon) throw new Error('Kies Sanne of Ramon.');
   const c = Math.round(Number(d.cijfer));
   if (!(c >= 1 && c <= 10)) throw new Error('Een cijfer is 1 t/m 10.');
-  voegToe('Cijfers', [{ receptId: String(d.receptId || ''), persoon: persoon, cijfer: String(c), datum: nuTekst(), samen: d.samen === 'ja' ? 'ja' : '' }]);
+  const id = String(d.receptId || '');
+  const nu = nuTekst(), dag = nu.slice(0, 10);
+  const rij = { receptId: id, persoon: persoon, cijfer: String(c), datum: nu, samen: d.samen === 'ja' ? 'ja' : '' };
+  // Eén stem per persoon per recept per dag: opnieuw stemmen vervangt de stem van vandaag.
+  const rijen = lees('Cijfers');
+  const zelfde = r => r.receptId === id && r.persoon === persoon && String(r.datum).slice(0, 10) === dag;
+  if (rijen.some(zelfde)) schrijfAlles('Cijfers', rijen.filter(r => !zelfde(r)).concat([rij]));
+  else voegToe('Cijfers', [rij]);
+}
+
+// "Liever niet meer": het recept krijgt de tag liever-niet (of verliest hem weer), zonder nieuwe versie.
+function lieverNiet(id, aan) {
+  const rijen = lees('Recepten');
+  const r = rijen.find(x => x.id === id);
+  if (!r) throw new Error('Recept niet gevonden.');
+  const tags = String(r.tags || '').split(',').map(t => t.trim()).filter(t => t && t.toLowerCase() !== 'liever-niet');
+  if (aan) tags.push('liever-niet');
+  r.tags = tags.join(', ');
+  schrijfAlles('Recepten', rijen);
 }
 
 
