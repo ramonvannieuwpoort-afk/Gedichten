@@ -67,8 +67,10 @@ h2{font-size:26px;font-weight:500;margin:30px 0 10px}
 .letop{position:relative;margin:16px 0;padding:12px 16px 12px 46px;background:linear-gradient(to right,rgba(181,101,74,.15),rgba(181,101,74,.04));border-left:3px solid var(--accent);border-radius:2px;font-size:18px;line-height:1.4;text-align:left}
 .letop:before{content:"!";position:absolute;left:13px;top:11px;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;text-align:center;line-height:22px;font-family:Georgia,serif;font-size:14px}
 .letop b{font-weight:600}
-.melding{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:40000;max-width:min(92vw,560px);padding:10px 16px;border-radius:12px;background:#302c26;color:#f7f4ed;font-size:17px;line-height:1.3;box-shadow:0 6px 20px rgba(35,30,24,.25);display:flex;align-items:center}
+.melding{position:fixed;left:50%;bottom:calc(84px + var(--dock,0px) + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:40000;max-width:min(92vw,560px);padding:10px 16px;border-radius:12px;background:#302c26;color:#f7f4ed;font-size:17px;line-height:1.3;box-shadow:0 6px 20px rgba(35,30,24,.25);display:flex;align-items:center}
 .melding button{margin-left:14px;border:0;background:none;color:#f3c9a8;font-size:17px;text-decoration:underline;cursor:pointer;white-space:nowrap}
+.wachtrij-status{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);z-index:10002;padding:6px 14px;border-radius:999px;border:1px solid #e3b98a;background:#fff4e2;color:#7a4a1c;font:inherit;font-size:15px;box-shadow:0 3px 10px rgba(60,40,20,.15)}
+.wachtrij-status[hidden]{display:none}
 .verbinding{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:10001;padding:5px 12px;border-radius:12px;background:rgba(247,244,237,.94);border:1px solid rgba(151,133,108,.3);color:#8a7f70;font-size:14px;font-style:italic;white-space:nowrap;pointer-events:none}
 
 /* Vanavond */
@@ -100,9 +102,9 @@ h2{font-size:26px;font-weight:500;margin:30px 0 10px}
 @media(max-width:720px){.kolommen{grid-template-columns:minmax(0,1fr);grid-gap:6px;gap:6px}}
 .groep-kop{margin:18px 0 4px;font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:#a3957f}
 .ingr{position:relative;padding:8px 6px;border-bottom:1px solid rgba(213,205,191,.7);font-size:calc(19px * var(--schaal));line-height:1.3;border-radius:2px;transform-origin:left center;transition:background-color 200ms ease,transform 380ms cubic-bezier(.22,1,.36,1)}
-.ingr .h{display:inline-block;min-width:78px;font-weight:600;font-variant-numeric:lining-nums tabular-nums}
+.ingr .h{display:inline-block;min-width:88px;padding-right:10px;box-sizing:border-box;font-weight:600;font-variant-numeric:lining-nums tabular-nums}
 .ingr .noot{color:var(--zacht);font-style:italic;font-size:.88em}
-.ingr .kast{display:block;padding-left:78px;color:#8a7a5f;font-size:14px;font-style:italic}
+.ingr .kast{display:block;padding-left:88px;color:#8a7a5f;font-size:14px;font-style:italic}
 .ingr .kast.weinig{color:#b0442f}
 .stap{position:relative;margin:0 0 12px;padding:10px 12px 10px 48px;font-size:calc(21px * var(--schaal));line-height:1.45;border-radius:3px;transform-origin:left center;transition:transform 380ms cubic-bezier(.22,1,.36,1),background-color 200ms ease}
 .stap .nr{position:absolute;left:8px;top:10px;width:28px;height:28px;border-radius:50%;border:1px solid var(--accent);color:var(--accent);text-align:center;line-height:26px;font-size:16px;font-weight:600}
@@ -118,7 +120,7 @@ h2{font-size:26px;font-weight:500;margin:30px 0 10px}
 /* Koken: één scrollbare pagina */
 body.koken .page{max-width:900px;padding:22px 26px 190px;background:var(--papier)}
 body.koken .paraplu,body.koken .thuis-knop,body.koken .fan-knop{display:none}
-body.koken .melding{bottom:calc(104px + env(safe-area-inset-bottom))}
+body.koken .melding{bottom:calc(104px + var(--dock,0px) + env(safe-area-inset-bottom))}
 .kook-kop{display:flex;align-items:center;justify-content:space-between;margin:0 0 6px}
 .kook-kop .titel{font-size:18px;color:var(--zacht);font-style:italic;flex:1;padding:0 12px;text-align:center}
 .klaarzet{padding:10px 18px 12px}
@@ -553,10 +555,29 @@ body.bowl-slepen .dag:not(.bowl-mag){opacity:.45}
 .ib-stepper .ib-h{width:110px!important;margin:0 8px;text-align:center;font-size:22px}
 .lijst-plak{position:-webkit-sticky;position:sticky;top:0;z-index:5;background:var(--achter);padding:6px 0 2px}
 .dag[data-datum]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
-.dag-kloon{position:fixed;z-index:25000;margin:0;pointer-events:none;background:#fffdf8;border-radius:8px;box-shadow:0 16px 34px rgba(60,40,20,.35);transform:scale(1.03) rotate(-1.5deg);opacity:.96}
-.dag.dag-weg{opacity:.3}
-body.dag-slepen .dag[data-datum]:not(.dag-weg){outline:2px dashed rgba(181,101,74,.45);outline-offset:-3px}
-.dag.dag-doel{background:rgba(181,101,74,.16)!important;outline:2px solid var(--accent)!important;transform:scale(1.02);transition:transform .12s}
+.dag .wat{position:relative;border-radius:10px;-webkit-transition:-webkit-transform .42s cubic-bezier(.3,.7,.4,1),background .2s;transition:transform .42s cubic-bezier(.3,.7,.4,1),background .2s}
+.dag .wat.dag-druk{-webkit-transform:scale(.965);transform:scale(.965);background:rgba(181,101,74,.08)}
+.dag .wat.dag-gat{-webkit-transition:none;transition:none;outline:2px dashed rgba(181,101,74,.45);outline-offset:4px;background:rgba(181,101,74,.05)}
+.dag .wat.dag-gat>*{visibility:hidden}
+.dag .wat.dag-gat{color:transparent}
+.sleep-kaart{position:fixed;z-index:25000;left:0;top:0;margin:0;pointer-events:none;padding:8px 12px;margin:-8px -12px;box-sizing:content-box;background:#fffdf8;border-radius:12px;box-shadow:0 2px 6px rgba(60,40,20,.12);will-change:transform;-webkit-transition:box-shadow .2s;transition:box-shadow .2s}
+.sleep-kaart.opgetild{box-shadow:0 22px 44px rgba(60,40,20,.32),0 4px 10px rgba(60,40,20,.14)}
+.sleep-kaart.landen{-webkit-transition:-webkit-transform .23s cubic-bezier(.2,.9,.3,1.15),box-shadow .23s;transition:transform .23s cubic-bezier(.2,.9,.3,1.15),box-shadow .23s;box-shadow:0 2px 6px rgba(60,40,20,.1)}
+.sleep-kaart.landen.terug{-webkit-transition:-webkit-transform .36s cubic-bezier(.34,1.45,.5,1),box-shadow .3s;transition:transform .36s cubic-bezier(.34,1.45,.5,1),box-shadow .3s}
+.sleep-kaart .wat{font-size:21px;line-height:1.25}
+.sleep-kaart .leeg{color:#b3a795;font-style:italic}
+body.dag-slepen .dag[data-datum]{-webkit-transition:background .15s;transition:background .15s}
+.dag.dag-doel{background:rgba(181,101,74,.13)!important}
+.dag.dag-doel .wat{-webkit-transform:scale(1.02);transform:scale(1.02)}
+.dag.dag-ruil-omhoog .wat{-webkit-transform:translateY(-9px) scale(.97);transform:translateY(-9px) scale(.97);opacity:.6}
+.dag.dag-ruil-omlaag .wat{-webkit-transform:translateY(9px) scale(.97);transform:translateY(9px) scale(.97);opacity:.6}
+.dag .wat.dag-glij{opacity:.6;-webkit-transition:-webkit-transform .23s cubic-bezier(.2,.9,.3,1.1);transition:transform .23s cubic-bezier(.2,.9,.3,1.1)}
+.sleep-hint{position:absolute;z-index:2;left:14px;top:-12px;pointer-events:none;box-shadow:0 3px 8px rgba(60,40,20,.25);padding:3px 11px;border-radius:999px;background:var(--accent);color:#fff;font-size:14px;font-style:normal;letter-spacing:.03em;-webkit-animation:hintIn .18s ease-out;animation:hintIn .18s ease-out}
+@-webkit-keyframes hintIn{from{opacity:0;-webkit-transform:scale(.6)}to{opacity:1;-webkit-transform:none}}
+@keyframes hintIn{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+.dag .wat.dag-land{-webkit-animation:dagLand .55s cubic-bezier(.3,.7,.4,1) both;animation:dagLand .55s cubic-bezier(.3,.7,.4,1) both}
+@-webkit-keyframes dagLand{0%{-webkit-transform:scale(1.06);background:rgba(181,101,74,.22)}35%{-webkit-transform:scale(.98)}65%{-webkit-transform:scale(1.01)}100%{-webkit-transform:none;background:transparent}}
+@keyframes dagLand{0%{transform:scale(1.06);background:rgba(181,101,74,.22)}35%{transform:scale(.98)}65%{transform:scale(1.01)}100%{transform:none;background:transparent}}
 .vn-knoppen .knop{display:block;width:100%;margin:0 0 8px}
 .vanavond-niet .segmented button{font-size:15px}
 .niet-koken-kaart .sub{margin:6px 0 12px}
@@ -599,7 +620,7 @@ body.koken .wekker-dock{bottom:calc(98px + env(safe-area-inset-bottom))}
 .stap-wekker{display:inline-block;margin-top:10px}
 .stap-wekker.loopt{background:var(--inkt);border-color:var(--inkt);font-variant-numeric:tabular-nums}
 .kook-balk .wekker-plus{min-width:58px;font-size:22px}
-@media (max-width:480px){.kook-balk .vorige-tekst{display:none}.kook-balk .vorige{min-width:52px}.kook-balk .balk-tekst{white-space:nowrap}}
+@media (max-width:480px){.kook-balk{padding-left:8px;padding-right:8px}.kook-balk .knop{margin-right:6px}.kook-balk .thuis,.kook-balk .wekker-plus,.kook-balk .vorige{min-width:48px;padding-left:0;padding-right:0}.kook-balk .vorige-tekst{display:none}.kook-balk .balk-tekst{white-space:nowrap;font-size:16px}.kook-balk .volgende{min-width:0;flex:0 0 auto;white-space:nowrap;padding-left:16px;padding-right:16px;font-size:19px}.kook-balk .stap-woord{display:none}}
 .thuis-wekker{display:block;margin:10px auto 0}
 @media(prefers-reduced-motion:reduce){.wekker.klaar{-webkit-animation:none;animation:none}}
 </style>
@@ -707,7 +728,7 @@ svg.innerHTML=`
 return svg;
 }
 
-const APP_VERSION="1.11.0";
+const APP_VERSION="1.12.0";
 // Plak hier de web-app-URL van het Recepten Apps Script (eindigt op /exec):
 const RECEPTEN_URL="https://script.google.com/macros/s/AKfycbxDoDzE2EqPLyzmtx573RPd7PWPYOGITEXFY9zDIcUCjJuRsmNN4Ba7uvyI1Bb1Iz9niA/exec";
 
@@ -825,11 +846,61 @@ s.src=url.toString();
 document.head.appendChild(s);
 });
 }
-async function post(velden){
+/* Opslaan gaat via een wachtrij op dit toestel: valt de wifi weg, dan blijft de wijziging bewaard
+   en gaat hij vanzelf alsnog naar Google zodra er weer verbinding is (in dezelfde volgorde).
+   Elk verzoek heeft een eigen nummer (rid), zodat Google een dubbel verstuurd verzoek maar één keer uitvoert. */
+const WACHTRIJ_KEY="recepten_wachtrij_v1";
+let wachtrij=leesJSON(WACHTRIJ_KEY,[]),wachtrijBezig=null,wachtrijPoging=0,wachtrijTimer=null;
+const mijnVerzoeken=leesJSON("recepten_verzoeken_v1",{});
+function bewaarWachtrij(){bewaarJSON(WACHTRIJ_KEY,wachtrij);tekenWachtrij()}
+function post(velden){
+const v={};Object.keys(velden).forEach(k=>{const x=velden[k];v[k]=typeof x==="object"&&x!==null?JSON.stringify(x):String(x===undefined||x===null?"":x)});
+v.rid=nieuwId("q");
+mijnVerzoeken[v.rid]={actie:v.action,op:Date.now()};
+Object.keys(mijnVerzoeken).forEach(k=>{if(Date.now()-mijnVerzoeken[k].op>3*864e5)delete mijnVerzoeken[k]});
+bewaarJSON("recepten_verzoeken_v1",mijnVerzoeken);
+wachtrij.push(v);bewaarWachtrij();
+const mijn=v.rid;
+return verwerkWachtrij().then(()=>{},()=>{}).then(()=>{if(wachtrij.some(x=>x.rid===mijn))return wachtrijLos(mijn)});
+}
+// Wacht (hooguit een paar seconden) tot een verzoek verstuurd is; daarna gaat de app gewoon verder.
+function wachtrijLos(rid){return new Promise(res=>{const t0=Date.now();const kijk=()=>{if(!wachtrij.some(x=>x.rid===rid)||Date.now()-t0>4000)res();else setTimeout(kijk,250)};kijk()})}
+function verwerkWachtrij(){
+if(wachtrijBezig)return wachtrijBezig;
+if(!wachtrij.length||!ingesteld())return Promise.resolve();
+wachtrijBezig=(async()=>{
+try{
+while(wachtrij.length){
+const v=wachtrij[0];
 const f=new URLSearchParams();
 f.append("token",token());
-Object.keys(velden).forEach(k=>{const v=velden[k];f.append(k,typeof v==="object"?JSON.stringify(v):String(v===undefined||v===null?"":v))});
+Object.keys(v).forEach(k=>f.append(k,v[k]));
 await fetch(RECEPTEN_URL,{method:"POST",mode:"no-cors",body:f});
+wachtrij.shift();bewaarWachtrij();wachtrijPoging=0;
+}
+}catch(e){
+wachtrijPoging++;
+clearTimeout(wachtrijTimer);
+wachtrijTimer=setTimeout(verwerkWachtrij,Math.min(60000,3000*Math.pow(2,Math.min(wachtrijPoging-1,4))));
+}finally{wachtrijBezig=null;tekenWachtrij()}
+})();
+return wachtrijBezig;
+}
+function tekenWachtrij(){
+let b=$("wachtrijStatus");
+if(!b){if(!wachtrij.length)return;b=el("button",{type:"button",class:"wachtrij-status",id:"wachtrijStatus",onclick:()=>{wachtrijPoging=0;verwerkWachtrij();melding(wachtrij.length?"Nog geen verbinding met Google. Je wijzigingen staan veilig op dit toestel en gaan vanzelf mee zodra de wifi er weer is.":"Alles is opgeslagen.")}});document.body.appendChild(b)}
+b.hidden=!wachtrij.length;
+b.textContent="⏳ "+wachtrij.length+(wachtrij.length===1?" wijziging wacht":" wijzigingen wachten")+" op wifi";
+}
+window.addEventListener("online",()=>{wachtrijPoging=0;verwerkWachtrij().then(()=>straksLaden(800))});
+setInterval(()=>{if(wachtrij.length&&!wachtrijBezig&&wachtrijPoging===0)verwerkWachtrij()},20000);
+// Fouten die Google bij het opslaan gaf (voor verzoeken van dit toestel), één keer melden.
+function toonServerFouten(d){
+const gezien=leesJSON("recepten_fouten_gezien_v1",[]);
+const nieuw=(d.fouten||[]).filter(f=>f.rid&&mijnVerzoeken[f.rid]&&gezien.indexOf(f.rid)===-1);
+if(!nieuw.length)return;
+bewaarJSON("recepten_fouten_gezien_v1",gezien.concat(nieuw.map(f=>f.rid)).slice(-40));
+melding("Google kon iets niet opslaan: "+nieuw[nieuw.length-1].fout+(nieuw.length>1?" (en nog "+(nieuw.length-1)+" ander)":""),null,null,9000);
 }
 // Na opslaan: even later opnieuw ophalen, zodat alle apparaten weer hetzelfde zien.
 let naladenTimer=null;
@@ -842,8 +913,10 @@ laatsteLaad=Date.now();
 if(codeVraagOpen)return;
 if(!token()){vraagCode();return}
 try{
+if(wachtrij.length){await verwerkWachtrij();if(wachtrij.length){zetVerbinding(false);return}}
 const d=await jsonp({action:"alles"});
-D=d;indexeer();
+if(wachtrij.length)return;
+D=d;indexeer();toonServerFouten(d);
 bewaarJSON(CACHE_KEY,{data:d,op:Date.now()});
 zetVerbinding(true);
 if(bezig())wachtRender=true;else render();
@@ -867,6 +940,7 @@ const r=route();
 if(r.v==="bewerk")return true;
 if(modalOpen)return true;
 if(bowlSleep)return true;
+if(dagSleep&&dagSleep.actief)return true;
 if(Object.keys(kastWachtrij).length)return true;
 const a=document.activeElement;
 return !!(a&&(a.tagName==="INPUT"||a.tagName==="TEXTAREA"));
@@ -992,7 +1066,7 @@ return res;
 function kastTekst(p,res){
 if(p.soort==="niveau")return "in de kast: "+(p.niveau||"?");
 const a=Number(p.aantal)||0,g=res&&res[p.id]?res[p.id].aantal:0;
-let t=a+" "+meervoud(p.verpakking,a)+" in de kast";
+let t=a>0?a+" "+meervoud(p.verpakking,a)+" in de kast":"niet in huis";
 if(g)t+=" · "+g+" gepland · "+Math.max(0,a-g)+" vrij";
 return t;
 }
@@ -1793,7 +1867,7 @@ const balk=el("div",{class:"kook-balk"},
 el("button",{type:"button",class:"knop thuis","aria-label":"Naar Vanavond",onclick:()=>ga("vanavond")},"⌂"),
 el("button",{type:"button",class:"knop wekker-plus","aria-label":"Wekker zetten",onclick:nieuweWekkerDialoog},"⏱"),
 el("button",{type:"button",class:"knop vorige","aria-label":"Vorige stap",disabled:i<=0,onclick:vorige},"←",el("span",{class:"vorige-tekst",text:" Vorige"})),
-el("div",{class:"balk-tekst"},i<n?"Stap "+(i+1)+" van "+n:"Klaar",erbij.length?el("small",{text:IX.recept[rid].titel}):null),
+el("div",{class:"balk-tekst"},i<n?el("span",{},el("span",{class:"stap-woord",text:"Stap "}),(i+1)+" van "+n):"Klaar",erbij.length?el("small",{text:IX.recept[rid].titel}):null),
 allesKlaar?el("button",{type:"button",class:"knop hoofd volgende",onclick:()=>afronden(id,fHoofd,planVoorKoken(id),erbij)},"Afronden"):
 el("button",{type:"button",class:"knop hoofd volgende",disabled:i>=n,onclick:volgende},"Volgende →"));
 m.appendChild(balk);
@@ -2161,6 +2235,9 @@ const ids=timers.map(t=>t.id);
 Array.from(dock.children).forEach(c=>{if(ids.indexOf(c.getAttribute("data-id"))===-1)c.remove()});
 dock.hidden=!timers.length;
 dock.className="wekker-dock n"+Math.min(timers.length,4);
+// Meldingen schuiven boven de wekkers uit.
+const dh=dock.hidden?0:dock.offsetHeight+10;
+if(dh!==tekenTimers.dh){tekenTimers.dh=dh;document.body.style.setProperty("--dock",dh+"px")}
 timers.forEach(t=>{
 let w=dock.querySelector('[data-id="'+t.id+'"]');
 if(!w){
@@ -2310,8 +2387,9 @@ function isBowl(r){return tagsVan(r).indexOf("sannie-bowl")!==-1}
 function maandagVan(s){const d=alsDatum(s);return plusDagen(s,-((d.getDay()+6)%7))}
 function bowlInWeek(ma){return D.weekmenu.find(w=>w.receptId&&IX.recept[w.receptId]&&isBowl(IX.recept[w.receptId])&&maandagVan(w.datum)===ma)||null}
 // De eerste week (in de 7 dagen die je ziet) die nog geen Sannie-Bowl-Dag heeft.
-function bowlWeek(){for(let d=0;d<7;d++){const ma=maandagVan(plusDagen(vandaag(),d));if(!bowlInWeek(ma))return ma}return null}
-function bowlMagOp(datum,ma){return datum>=vandaag()&&datum<=plusDagen(vandaag(),6)&&maandagVan(datum)===ma}
+// De eerste week (binnen de komende 7 dagen) zonder bowl waarin nog een dag over is waarop jullie koken.
+function bowlWeek(){for(let d=0;d<7;d++){const ma=maandagVan(plusDagen(vandaag(),d));if(bowlInWeek(ma))continue;for(let e=0;e<7;e++){if(bowlMagOp(plusDagen(vandaag(),e),ma))return ma}}return null}
+function bowlMagOp(datum,ma){if(datum<vandaag()||datum>plusDagen(vandaag(),6)||maandagVan(datum)!==ma||dagStatus(datum)!=="koken")return false;const w=weekmenuOp(datum);return !(w&&w.gekookt==="ja")}
 
 let bowlSleep=null;
 function bowlKnopRij(ma){
@@ -2875,52 +2953,120 @@ schuifRecepten(terug.map(o=>({w:D.weekmenu.find(x=>x.id===o.id),naar:o.van})).fi
 render();straksLaden(2500);
 },waarsch.length?12000:8000);
 }
+// Geluidjes bij het slepen (de iPad heeft geen trilfunctie, dus geluid geeft het "gevoel").
+function sleepGeluid(soort){
+if(!geluid)return;
+try{
+const t0=geluid.currentTime;
+const toon=(f1,f2,start,duur,vol,type)=>{const o=geluid.createOscillator(),g=geluid.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f1,t0+start);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+start+duur);g.gain.setValueAtTime(0.0001,t0+start);g.gain.exponentialRampToValueAtTime(vol,t0+start+0.012);g.gain.exponentialRampToValueAtTime(0.0001,t0+start+duur);o.connect(g);g.connect(geluid.destination);o.start(t0+start);o.stop(t0+start+duur+0.02)};
+if(soort==="op")toon(420,820,0,0.11,0.16,"triangle");
+else if(soort==="tik")toon(1300,0,0,0.035,0.05,"sine");
+else if(soort==="neer"){toon(300,150,0,0.13,0.22,"triangle");toon(620,0,0.06,0.09,0.07,"sine")}
+else if(soort==="ruil"){toon(520,0,0,0.08,0.11,"triangle");toon(780,0,0.08,0.11,0.11,"triangle")}
+else if(soort==="terug")toon(500,260,0,0.16,0.08,"sine");
+}catch(x){}
+}
 function dagPak(e,datum,dagEl){
 if(e.button!==undefined&&e.button!==0)return;
+if(dagSleep)return;
 const w=weekmenuOp(datum);if(!w||w.gekookt==="ja")return;
-const s={datum:datum,w:w,el:dagEl,sx:e.clientX,sy:e.clientY,x:e.clientX,y:e.clientY,actief:false,doel:null,kloon:null,pid:e.pointerId};
+const wat=dagEl.querySelector(".wat");if(!wat)return;
+ontgrendelGeluid();
+const s={datum:datum,w:w,el:dagEl,wat:wat,sx:e.clientX,sy:e.clientY,x:e.clientX,y:e.clientY,actief:false,doel:null,kloon:null,pid:e.pointerId};
+wat.classList.add("dag-druk");
 s.timer=setTimeout(()=>dagStartSleep(s),420);
 dagSleep=s;
 }
 function dagStartSleep(s){
 if(dagSleep!==s)return;
 s.actief=true;dagKlikNegeren=true;
-const r=s.el.getBoundingClientRect();s.dx=s.x-r.left;s.dy=s.y-r.top;
-s.kloon=s.el.cloneNode(true);s.kloon.classList.add("dag-kloon");
-s.kloon.style.width=r.width+"px";s.kloon.style.left=r.left+"px";s.kloon.style.top=r.top+"px";
-document.body.appendChild(s.kloon);
-s.el.classList.add("dag-weg");document.body.classList.add("dag-slepen");
+s.wat.classList.remove("dag-druk");
+const r=s.wat.getBoundingClientRect();
+s.r0=r;s.dx=s.x-r.left;s.dy=s.y-r.top;s.px=r.left;s.py=r.top;s.vx=0;s.hoek=0;
+const k=el("div",{class:"sleep-kaart"});
+k.appendChild(s.wat.cloneNode(true));
+k.style.width=r.width+"px";k.style.left="0px";k.style.top="0px";
+k.style.webkitTransform=k.style.transform="translate3d("+r.left+"px,"+r.top+"px,0)";
+document.body.appendChild(k);s.kloon=k;
+void k.offsetWidth;k.classList.add("opgetild");
+s.wat.classList.add("dag-gat");document.body.classList.add("dag-slepen");
 try{s.el.setPointerCapture(s.pid)}catch(x){}
 try{if(navigator.vibrate)navigator.vibrate(15)}catch(x){}
+sleepGeluid("op");
+const stap=()=>{
+if(dagSleep!==s||!s.actief)return;
+const tx=s.x-s.dx,ty=s.y-s.dy;
+const nx=s.px+(tx-s.px)*0.38,ny=s.py+(ty-s.py)*0.38;
+s.vx=s.vx*0.7+(nx-s.px)*0.3;
+s.hoek=Math.max(-7,Math.min(7,-2+s.vx*0.45));
+s.px=nx;s.py=ny;
+s.kloon.style.webkitTransform=s.kloon.style.transform="translate3d("+nx.toFixed(1)+"px,"+ny.toFixed(1)+"px,0) rotate("+s.hoek.toFixed(2)+"deg) scale(1.05)";
+if(s.y>window.innerHeight-80)window.scrollBy(0,Math.ceil((s.y-window.innerHeight+80)/5));
+else if(s.y<80)window.scrollBy(0,-Math.ceil((80-s.y)/5));
+if(s.scrolde!==window.pageYOffset){s.scrolde=window.pageYOffset;zoekDoel(s)}
+s.raf=requestAnimationFrame(stap);
+};
+s.raf=requestAnimationFrame(stap);
+}
+function zoekDoel(s){
+const stapel=document.elementsFromPoint?document.elementsFromPoint(s.x,s.y):[document.elementFromPoint(s.x,s.y)];
+let doel=null;
+for(let n=0;n<stapel.length;n++){const d=stapel[n]&&stapel[n].closest?stapel[n].closest(".dag[data-datum]"):null;if(d&&d!==s.el){doel=d;break}}
+if(s.doel===doel)return;
+if(s.doel){s.doel.classList.remove("dag-doel","dag-ruil-omhoog","dag-ruil-omlaag");const b=s.doel.querySelector(".sleep-hint");if(b)b.remove()}
+s.doel=doel;
+if(!doel)return;
+const naar=doel.getAttribute("data-datum"),b=weekmenuOp(naar);
+if(b&&b.gekookt==="ja"){s.doel=null;return}
+doel.classList.add("dag-doel");
+if(b)doel.classList.add(naar<s.datum?"dag-ruil-omlaag":"dag-ruil-omhoog");
+doel.appendChild(el("span",{class:"sleep-hint",text:b?"⇅ ruilen":"↓ hierheen"}));
+sleepGeluid("tik");
 }
 function dagBeweeg(e){
 const s=dagSleep;if(!s)return;
 s.x=e.clientX;s.y=e.clientY;
-if(!s.actief){if(Math.hypot(e.clientX-s.sx,e.clientY-s.sy)>10){clearTimeout(s.timer);dagSleep=null}return}
+if(!s.actief){if(Math.hypot(e.clientX-s.sx,e.clientY-s.sy)>10){clearTimeout(s.timer);s.wat.classList.remove("dag-druk");dagSleep=null}return}
 e.preventDefault();
-s.kloon.style.left=(e.clientX-s.dx)+"px";s.kloon.style.top=(e.clientY-s.dy)+"px";
-const stapel=document.elementsFromPoint?document.elementsFromPoint(e.clientX,e.clientY):[document.elementFromPoint(e.clientX,e.clientY)];
-let doel=null;
-for(let n=0;n<stapel.length;n++){const d=stapel[n]&&stapel[n].closest?stapel[n].closest(".dag[data-datum]"):null;if(d&&d!==s.el&&!d.classList.contains("dag-kloon")){doel=d;break}}
-if(s.doel!==doel){if(s.doel)s.doel.classList.remove("dag-doel");s.doel=doel;if(doel)doel.classList.add("dag-doel")}
-if(e.clientY>window.innerHeight-70)window.scrollBy(0,14);else if(e.clientY<70)window.scrollBy(0,-14);
+zoekDoel(s);
+}
+function dagOpruimen(s){
+cancelAnimationFrame(s.raf);
+document.body.classList.remove("dag-slepen");
+if(s.doel){s.doel.classList.remove("dag-doel","dag-ruil-omhoog","dag-ruil-omlaag");const b=s.doel.querySelector(".sleep-hint");if(b)b.remove()}
+setTimeout(()=>{dagKlikNegeren=false},80);
 }
 function dagLos(){
-const s=dagSleep;if(!s)return;dagSleep=null;clearTimeout(s.timer);
-if(!s.actief)return;
-document.body.classList.remove("dag-slepen");
-if(s.doel)s.doel.classList.remove("dag-doel");
-if(s.kloon)s.kloon.remove();
-s.el.classList.remove("dag-weg");
-setTimeout(()=>{dagKlikNegeren=false},80);
-if(!s.doel)return;
-const naar=s.doel.getAttribute("data-datum");
-if(!naar||naar===s.datum)return;
-const b=weekmenuOp(naar);
-if(b&&b.gekookt==="ja"){melding("Op "+dagNaam(naar).toLowerCase()+" is al gekookt.");return}
+const s=dagSleep;if(!s)return;clearTimeout(s.timer);
+s.wat.classList.remove("dag-druk");
+if(!s.actief){dagSleep=null;return}
+s.actief=false;
+const naar=s.doel&&s.doel.getAttribute("data-datum");
+const b=naar?weekmenuOp(naar):null;
+const k=s.kloon;
+const vlieg=(r,fn,soort)=>{
+k.classList.add("landen");if(soort==="terug")k.classList.add("terug");
+k.style.webkitTransform=k.style.transform="translate3d("+r.left+"px,"+r.top+"px,0) rotate(0deg) scale(1)";
+setTimeout(fn,soort==="terug"?360:230);
+};
+if(!naar||naar===s.datum||(b&&b.gekookt==="ja")){
+dagOpruimen(s);sleepGeluid("terug");
+vlieg(s.wat.getBoundingClientRect(),()=>{k.remove();s.wat.classList.remove("dag-gat");dagSleep=null;if(wachtRender&&!bezig()){wachtRender=false;render()}},"terug");
+return;
+}
+const doelWat=s.doel.querySelector(".wat");
+const rd=doelWat.getBoundingClientRect();
+// Het andere recept glijdt alvast naar de plek die vrijkomt.
+if(b){const ro=s.wat.getBoundingClientRect();doelWat.classList.add("dag-glij");doelWat.style.webkitTransform=doelWat.style.transform="translate3d("+(ro.left-rd.left)+"px,"+(ro.top-rd.top)+"px,0)"}
+dagOpruimen(s);
+vlieg(rd,()=>{
+k.remove();dagSleep=null;
 const moves=[{w:s.w,naar:naar}];
 if(b)moves.push({w:b,naar:s.datum});
+sleepGeluid(b?"ruil":"neer");
 verschuif(moves);
+[naar].concat(b?[s.datum]:[]).forEach((d,i)=>{const x=document.querySelector('.dag[data-datum="'+d+'"] .wat');if(x){x.classList.remove("dag-land");void x.offsetWidth;x.style.webkitAnimationDelay=x.style.animationDelay=(i*0.06)+"s";x.classList.add("dag-land")}});
+},"neer");
 }
 
 // "Vanavond niet": wat doen jullie vanavond, en waar gaat het recept heen?
@@ -3875,6 +4021,7 @@ const c=leesJSON(CACHE_KEY,null);
 if(c&&c.data){D=c.data;indexeer()}
 tekenTimers();
 render();
+tekenWachtrij();
 laad();
 controleerVersie();
 })();

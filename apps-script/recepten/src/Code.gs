@@ -10,7 +10,7 @@
 // Eenmalig: zet bij Projectinstellingen → Scripteigenschappen de eigenschap SECRET_TOKEN
 // (dezelfde toegangscode als bij de gedichten) en voer daarna de functie installeer() uit.
 
-const VERSIE = '1.7';
+const VERSIE = '1.8';
 
 // Elk tabblad met zijn kolommen. De kolomnamen in rij 1 zijn precies deze woorden.
 const TABELLEN = {
@@ -39,7 +39,11 @@ function doGet(e) {
   if (!/^[a-zA-Z_$][0-9a-zA-Z_$]*$/.test(callback)) return tekst('Ongeldige callback.');
   try {
     if (!geldigeCode(p.token)) return jsonp(callback, { success: false, error: 'Ongeldige toegangscode.' });
-    if (p.action === 'alles') return jsonp(callback, alles());
+    if (p.action === 'alles') {
+      const uit = jsonp(callback, alles());
+      try { backupAlsNodig(); } catch (x) { console.error(x); }
+      return uit;
+    }
     if (p.action === 'geschiedenis') return jsonp(callback, geschiedenisVan(String(p.id || '')));
     return jsonp(callback, { success: false, error: 'Onbekende actie.' });
   } catch (err) {
@@ -64,7 +68,9 @@ function alles() {
     cijfers: lees('Cijfers'),
     vast: lees('Vast'),
     dagen: lees('Dagen'),
-    onderweg: onderweg
+    onderweg: onderweg,
+    fouten: recenteFouten(),
+    backupOp: props.getProperty('BACKUP_DATUM') || ''
   };
 }
 
@@ -109,10 +115,16 @@ function doPost(e) {
       vast_check: () => vastCheck(d)
     };
     if (!acties[actie]) throw new Error('Onbekende actie.');
+    // Komt hetzelfde verzoek twee keer binnen (opnieuw verstuurd na wegvallende wifi)? Dan maar één keer uitvoeren.
+    const rid = String(d.rid || '').slice(0, 40);
+    const cache = rid ? CacheService.getScriptCache() : null;
+    if (cache && cache.get('rid_' + rid)) return json({ success: true, dubbel: true });
     const uit = metSlot(acties[actie]);
+    if (cache) cache.put('rid_' + rid, '1', 21600);
     return json(Object.assign({ success: true }, uit || {}));
   } catch (err) {
     console.error(err);
+    try { foutBewaren(e, err); } catch (x) {}
     return json({ success: false, error: err.message });
   }
 }
@@ -784,14 +796,18 @@ function voegToe(naam, objs) {
 }
 
 function schrijfAlles(naam, objs) {
+  // Eerst de nieuwe inhoud schrijven en pas daarna de rijen die over zijn leegmaken.
+  // Breekt het halverwege af, dan staat er nooit een leeg tabblad.
   const s = blad(naam);
   const breed = TABELLEN[naam].length;
   const last = s.getLastRow();
-  if (last >= 2) s.getRange(2, 1, last - 1, breed).clearContent();
-  if (!objs.length) return;
-  const r = s.getRange(2, 1, objs.length, breed);
-  r.setNumberFormat('@');
-  r.setValues(objs.map(o => naarRij(naam, o)));
+  if (objs.length) {
+    const r = s.getRange(2, 1, objs.length, breed);
+    r.setNumberFormat('@');
+    r.setValues(objs.map(o => naarRij(naam, o)));
+  }
+  const over = last - 1 - objs.length;
+  if (over > 0) s.getRange(objs.length + 2, 1, over, breed).clearContent();
 }
 
 function werkBij(naam, wie, wijzigingen) {
@@ -823,6 +839,45 @@ function alsTekst(v) {
 function nuTekst() { return Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'dd-MM-yyyy HH:mm'); }
 function nieuwId(prefix) { return prefix + Utilities.getUuid().replace(/-/g, '').slice(0, 11); }
 function rond(n) { return Math.round(n * 100) / 100; }
+
+// De laatste fouten bij het opslaan, zodat de app kan laten zien dat iets niet is gelukt.
+function foutBewaren(e, err) {
+  const d = (e && e.parameter) || {};
+  const props = PropertiesService.getScriptProperties();
+  let lijst = [];
+  try { lijst = JSON.parse(props.getProperty('FOUTEN') || '[]'); } catch (x) {}
+  lijst.push({ rid: String(d.rid || ''), actie: String(d.action || ''), fout: String(err && err.message || err).slice(0, 200), op: Date.now() });
+  props.setProperty('FOUTEN', JSON.stringify(lijst.slice(-15)));
+}
+function recenteFouten() {
+  try {
+    const lijst = JSON.parse(PropertiesService.getScriptProperties().getProperty('FOUTEN') || '[]');
+    return lijst.filter(f => Date.now() - f.op < 3 * 864e5);
+  } catch (x) { return []; }
+}
+
+// Eens per week een kopie van alle tabbladen, verborgen in hetzelfde bestand (bak_Recepten enz.).
+// Samen met de versiegeschiedenis van Google Sheets is er dan altijd een recente kopie.
+function backupAlsNodig() {
+  const props = PropertiesService.getScriptProperties();
+  const laatst = Number(props.getProperty('BACKUP_OP') || 0);
+  if (Date.now() - laatst < 7 * 864e5) return;
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(5000)) return;
+  try {
+    const bestand = ss();
+    Object.keys(TABELLEN).forEach(naam => {
+      const bron = bestand.getSheetByName(naam);
+      if (!bron) return;
+      const oud = bestand.getSheetByName('bak_' + naam);
+      if (oud) bestand.deleteSheet(oud);
+      const kopie = bron.copyTo(bestand).setName('bak_' + naam);
+      kopie.hideSheet();
+    });
+    props.setProperty('BACKUP_OP', String(Date.now()));
+    props.setProperty('BACKUP_DATUM', nuTekst());
+  } finally { lock.releaseLock(); }
+}
 
 let slotVast = false;
 function metSlot(fn) {

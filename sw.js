@@ -8,7 +8,7 @@
 // v9: recepten 1.4.0 (Sannie-Bowl-Dag).
 // v8: kaartjes.js (gedeeld door de muur en het briefje-scherm), net als de pagina's eerst via internet.
 
-const CACHE = 'gedichten-v20';
+const CACHE = 'gedichten-v21';
 const FONT_CACHE = 'gedichten-lettertypes-v1';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './apple-touch-icon.png', './icon-192.png', './icon-512.png',
   './briefje.html', './kaartjes.js', './manifest-briefje.webmanifest', './briefje-icon.png', './briefje-192.png', './briefje-512.png',

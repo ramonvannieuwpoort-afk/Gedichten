@@ -1,0 +1,43 @@
+name: Recepten-tests
+
+# Bij elke wijziging aan de recepten-app of het Apps Script: alle schermen en de belangrijkste
+# functies doorlopen in een echte browser, met een nagebootste Google-koppeling.
+on:
+  push:
+    branches: [main]
+    paths: ["recepten/**", "apps-script/recepten/src/**", "tests/recepten/**", "sw.js"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rooktest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Playwright installeren
+        run: |
+          pip install playwright==1.49.1
+          python -m playwright install --with-deps chromium
+
+      - name: Testserver starten
+        run: |
+          node tests/recepten/server.js > server.log 2>&1 &
+          sleep 2
+
+      - name: Rooktest
+        run: python tests/recepten/rooktest.py
+
+      - name: Serverlog bij een fout
+        if: failure()
+        run: cat server.log
