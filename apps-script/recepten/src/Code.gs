@@ -10,7 +10,7 @@
 // Eenmalig: zet bij Projectinstellingen → Scripteigenschappen de eigenschap SECRET_TOKEN
 // (dezelfde toegangscode als bij de gedichten) en voer daarna de functie installeer() uit.
 
-const VERSIE = '1.5';
+const VERSIE = '1.5.1';
 
 // Elk tabblad met zijn kolommen. De kolomnamen in rij 1 zijn precies deze woorden.
 const TABELLEN = {
@@ -300,6 +300,7 @@ function lijstZet(d, persoon) {
   }
   if (d.winkel === 'Lidl' || d.winkel === 'AH') w.winkel = d.winkel;
   if (d.hoeveelheid !== undefined && d.hoeveelheid !== '') w.hoeveelheid = String(Number(d.hoeveelheid) || 0);
+  if (d.naam !== undefined && String(d.naam).trim()) w.naam = String(d.naam).trim().slice(0, 80);
   werkBij('Boodschappen', b => b.id === d.id, w);
 }
 

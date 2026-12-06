@@ -544,6 +544,14 @@ body.bowl-slepen .dag:not(.bowl-mag){opacity:.45}
 .dag .meta.dagstatus{color:#a3957f;font-style:italic}
 .wb-knoppen{display:flex;flex-wrap:wrap;justify-content:center;margin:12px 0 0}.wb-knoppen .knop{margin:4px 6px}
 .wb-thuis{margin-top:10px;width:100%}
+.afdeling.in-kar{margin-top:30px;color:var(--accent)}
+.item-bewerk .veld{display:block;margin:0 0 14px}
+.item-bewerk .veld>span{display:block;font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:#a3957f;margin:0 0 4px}
+.item-bewerk input[type=text]{width:100%;box-sizing:border-box;min-height:48px;padding:8px 12px;font-size:20px;font-family:inherit;color:var(--inkt);border:1px solid rgba(151,133,108,.45);border-radius:3px;background:#fffdf8}
+.ib-stepper{display:flex;align-items:center}
+.ib-stepper .mini{min-width:52px;min-height:48px;font-size:22px;border:1px solid rgba(151,133,108,.45);border-radius:3px;background:#fffdf8;cursor:pointer}
+.ib-stepper .ib-h{width:110px!important;margin:0 8px;text-align:center;font-size:22px}
+.lijst-plak{position:-webkit-sticky;position:sticky;top:0;z-index:5;background:var(--achter);padding:6px 0 2px}
 </style>
 </head>
 <body>
@@ -649,7 +657,7 @@ svg.innerHTML=`
 return svg;
 }
 
-const APP_VERSION="1.9.0";
+const APP_VERSION="1.9.1";
 // Plak hier de web-app-URL van het Recepten Apps Script (eindigt op /exec):
 const RECEPTEN_URL="https://script.google.com/macros/s/AKfycbxDoDzE2EqPLyzmtx573RPd7PWPYOGITEXFY9zDIcUCjJuRsmNN4Ba7uvyI1Bb1Iz9niA/exec";
 
@@ -2579,15 +2587,18 @@ render();straksLaden();
 });
 };
 invoer.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();voegToe()}});
-m.appendChild(el("div",{class:"toevoegen"},invoer,el("button",{type:"button",class:"knop hoofd",onclick:voegToe},"+")));
+m.appendChild(el("div",{class:"lijst-plak"},el("div",{class:"toevoegen"},invoer,el("button",{type:"button",class:"knop hoofd",onclick:voegToe},"+"))));
 const items=D.boodschappen.filter(b=>b.winkel===lijstWinkel&&b.status!=="weg")
 .sort((a,b)=>(afdelingIndex(a.afdeling)-afdelingIndex(b.afdeling))||a.naam.localeCompare(b.naam,"nl"));
 if(!items.length)m.appendChild(el("p",{class:"sub",style:"margin-top:24px",text:"Niets op de lijst voor de "+lijstWinkel+"."}));
 let afd=null;
-items.forEach(b=>{
+const nogTeHalen=items.filter(b=>b.status!=="gekocht"),inKar=items.filter(b=>b.status==="gekocht");
+if(items.length&&!nogTeHalen.length)m.appendChild(el("p",{class:"sub",style:"margin-top:18px",text:"Alles ligt in de kar! 🎉"}));
+nogTeHalen.forEach(b=>{
 if(b.afdeling!==afd){afd=b.afdeling;m.appendChild(el("div",{class:"afdeling",text:afd||"Overig"}))}
 m.appendChild(itemRij(b));
 });
+if(inKar.length){m.appendChild(el("div",{class:"afdeling in-kar",text:"In de kar ("+inKar.length+")"}));inKar.forEach(b=>m.appendChild(itemRij(b)))}
 const gekocht=items.filter(b=>b.status==="gekocht").length;
 const ik=eigenaar();
 const knoppen=el("div",{class:"acties"});
@@ -2610,8 +2621,38 @@ render();
 return el("div",{class:"item"+(b.status==="gekocht"?" gekocht":"")},
 el("button",{type:"button",class:"vink","aria-label":"Afvinken",onclick:wissel}),
 el("div",{class:"wat",onclick:wissel},h+b.naam,el("span",{class:"waarom"},el("span",{class:"stip "+(b.toegevoegdDoor||"")}),waar.join(" · ")||(b.toegevoegdDoor?"door "+b.toegevoegdDoor:""))),
-el("button",{type:"button",class:"mini",onclick:()=>{b.winkel=b.winkel==="AH"?"Lidl":"AH";post({action:"lijst_zet",id:b.id,winkel:b.winkel});melding(b.naam+" staat nu op de "+b.winkel+"-lijst.");render()}},"→ "+(b.winkel==="AH"?"Lidl":"AH")),
-el("button",{type:"button",class:"mini","aria-label":"Van de lijst halen",onclick:()=>{b.status="weg";post({action:"lijst_zet",id:b.id,status:"weg"});melding(b.naam+" is van de lijst.","Ongedaan",()=>{b.status="open";post({action:"lijst_zet",id:b.id,status:"open"});render()});render()}},"×"));
+el("button",{type:"button",class:"mini","aria-label":"Aanpassen",onclick:()=>itemAanpassen(b)},"✎"));
+}
+// Eén regel aanpassen: naam, hoeveelheid, winkel of weghalen.
+function itemAanpassen(b){
+const body=el("div",{class:"item-bewerk"});
+const naam=el("input",{type:"text",value:b.naam,autocomplete:"off","aria-label":"Naam"});
+let h=Number(b.hoeveelheid)||0;
+const hEl=el("input",{type:"text",inputmode:"decimal",class:"ib-h",value:h?getal(h):"","aria-label":"Hoeveelheid"});
+const leesH=()=>{const x=Number(String(hEl.value).replace(",","."));return isNaN(x)?0:x};
+const stap=d=>{h=Math.max(0,Math.round((leesH()+d)*100)/100);hEl.value=h?getal(h):""};
+const stapGrootte=()=>{const e=b.eenheid;return e==="g"?100:e==="ml"?100:1};
+let winkel=b.winkel;
+const seg=el("div",{class:"segmented"});
+const tekenSeg=()=>{seg.innerHTML="";["Lidl","AH"].forEach(w=>seg.appendChild(el("button",{type:"button",class:winkel===w?"active":"",onclick:()=>{winkel=w;tekenSeg()}},w)))};
+tekenSeg();
+body.appendChild(el("label",{class:"veld"},el("span",{text:"Wat"}),naam));
+body.appendChild(el("div",{class:"veld"},el("span",{text:"Hoeveel"+(b.eenheid&&b.eenheid!=="st"?" ("+b.eenheid+")":"")}),
+el("div",{class:"ib-stepper"},el("button",{type:"button",class:"mini",onclick:()=>stap(-stapGrootte())},"−"),hEl,el("button",{type:"button",class:"mini",onclick:()=>stap(stapGrootte())},"+"))));
+body.appendChild(el("div",{class:"veld"},el("span",{text:"Waar"}),seg));
+const m=modal("Aanpassen",body,[
+["Van de lijst",()=>{m.sluit();b.status="weg";post({action:"lijst_zet",id:b.id,status:"weg"});melding(b.naam+" is van de lijst.","Ongedaan",()=>{b.status="open";post({action:"lijst_zet",id:b.id,status:"open"});render()});render()}],
+["Bewaren",()=>{
+const n=naam.value.trim();if(!n){melding("Geef het een naam.");return}
+const nh=leesH();
+const w={action:"lijst_zet",id:b.id};
+if(n!==b.naam){w.naam=n;b.naam=n}
+if(nh!==(Number(b.hoeveelheid)||0)){w.hoeveelheid=String(nh);b.hoeveelheid=String(nh)}
+if(winkel!==b.winkel){w.winkel=winkel;b.winkel=winkel}
+m.sluit();
+if(Object.keys(w).length>2){post(w);melding(winkel!==lijstWinkel?b.naam+" staat nu op de "+winkel+"-lijst.":"Aangepast.")}
+render();straksLaden(2500);
+},"hoofd"]]);
 }
 function klaarMetWinkel(){
 const gekocht=D.boodschappen.filter(b=>b.winkel===lijstWinkel&&b.status==="gekocht");
