@@ -10,7 +10,7 @@
 // Eenmalig: zet bij Projectinstellingen → Scripteigenschappen de eigenschap SECRET_TOKEN
 // (dezelfde toegangscode als bij de gedichten) en voer daarna de functie installeer() uit.
 
-const VERSIE = '1.4';
+const VERSIE = '1.5';
 
 // Elk tabblad met zijn kolommen. De kolomnamen in rij 1 zijn precies deze woorden.
 const TABELLEN = {
@@ -22,7 +22,9 @@ const TABELLEN = {
   Producten: ['id', 'naam', 'synoniemen', 'soort', 'verpakking', 'inhoud', 'eenheid', 'winkel', 'afdeling', 'minimum', 'aantal', 'niveau', 'laatstGeteld', 'plek', 'houdbaarTot'],
   Voorraadlog: ['datum', 'persoon', 'productId', 'product', 'wijziging', 'reden', 'nieuw'],
   Cijfers: ['receptId', 'persoon', 'cijfer', 'datum', 'samen'],
-  Geschiedenis: ['receptId', 'versie', 'gewijzigdDoor', 'datum', 'oud']
+  Geschiedenis: ['receptId', 'versie', 'gewijzigdDoor', 'datum', 'oud'],
+  Vast: ['id', 'naam', 'synoniemen', 'hoeveelheid', 'eenheid', 'winkel', 'afdeling', 'productId', 'schaal', 'elkeWeken', 'plek', 'dekt', 'laatstGekocht', 'check', 'gecheckt', 'actief'],
+  Dagen: ['datum', 'status']
 };
 const PERSONEN = ['Sanne', 'Ramon'];
 const NIVEAUS = ['vol', 'half', 'bijna op', 'op'];
@@ -60,6 +62,8 @@ function alles() {
     boodschappen: lees('Boodschappen').filter(b => b.status !== 'weg'),
     producten: lees('Producten'),
     cijfers: lees('Cijfers'),
+    vast: lees('Vast'),
+    dagen: lees('Dagen'),
     onderweg: onderweg
   };
 }
@@ -98,7 +102,10 @@ function doPost(e) {
       product_opslaan: () => productOpslaan(JSON.parse(d.product || '{}'), persoon),
       cijfer: () => cijferGeven(d, persoon),
       recept_liever_niet: () => lieverNiet(String(d.id || ''), d.aan === 'ja'),
-      onderweg: () => onderwegZet(String(d.winkel || ''), persoon)
+      onderweg: () => onderwegZet(String(d.winkel || ''), persoon),
+      dag_zet: () => dagZet(d),
+      vast_zet: () => vastZet(JSON.parse(d.item || '{}'), d.weg === 'ja'),
+      vast_check: () => vastCheck(d)
     };
     if (!acties[actie]) throw new Error('Onbekende actie.');
     const uit = metSlot(acties[actie]);
@@ -303,9 +310,11 @@ function lijstKlaar(winkel, inKast, persoon, koelkast) {
   const wijzigingen = [];
   koelkast = koelkast || [];
   let nieuwVers = false;
+  const gekocht = [];
   lijst.forEach(b => {
     if (b.winkel !== winkel || b.status !== 'gekocht') return;
     b.status = 'weg';
+    gekocht.push(b);
     // Vers en zonder vast product: de koelkast in.
     if (!b.productId && koelkast.indexOf(b.id) !== -1) { if (inKoelkast(producten, b, persoon)) nieuwVers = true; return; }
     if (inKast.indexOf(b.id) !== -1 && b.productId) {
@@ -320,6 +329,7 @@ function lijstKlaar(winkel, inKast, persoon, koelkast) {
   });
   schrijfAlles('Boodschappen', lijst);
   if (nieuwVers) schrijfAlles('Producten', producten);
+  vastGekocht(gekocht);
   if (wijzigingen.length) voorraadWijzig(wijzigingen, 'gekocht', persoon);
   const props = PropertiesService.getScriptProperties();
   try {
@@ -497,6 +507,61 @@ function cijferGeven(d, persoon) {
   const zelfde = r => r.receptId === id && r.persoon === persoon && String(r.datum).slice(0, 10) === dag;
   if (rijen.some(zelfde)) schrijfAlles('Cijfers', rijen.filter(r => !zelfde(r)).concat([rij]));
   else voegToe('Cijfers', [rij]);
+}
+
+// ---------- Weekboodschappen: vaste basis en dagen ----------
+
+// Hoe ziet een dag eruit? Koken (standaard, geen rij), eten mee (mee), uit eten (uit) of niet thuis (weg).
+function dagZet(d) {
+  const datum = String(d.datum || '');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(datum)) throw new Error('Ongeldige datum.');
+  const status = ['mee', 'uit', 'weg'].indexOf(d.status) !== -1 ? d.status : '';
+  const grens = Utilities.formatDate(new Date(Date.now() - 14 * 864e5), Session.getScriptTimeZone(), 'yyyy-MM-dd');
+  const rijen = lees('Dagen').filter(r => r.datum !== datum && r.datum >= grens);
+  if (status) rijen.push({ datum: datum, status: status });
+  schrijfAlles('Dagen', rijen);
+}
+
+// Vaste boodschappen: toevoegen, aanpassen of (weg = 'ja') verwijderen.
+function vastZet(v, weg) {
+  const rijen = lees('Vast');
+  const id = /^v[a-z0-9]{6,24}$/.test(String(v.id || '')) ? String(v.id) : nieuwId('v');
+  const i = rijen.findIndex(r => r.id === id);
+  if (weg) { if (i !== -1) { rijen.splice(i, 1); schrijfAlles('Vast', rijen); } return { id: id }; }
+  const naam = String(v.naam || '').trim();
+  if (!naam) throw new Error('Geef het een naam.');
+  const oud = i !== -1 ? rijen[i] : { laatstGekocht: '', check: '', gecheckt: '' };
+  const rij = Object.assign({}, oud, {
+    id: id, naam: naam, synoniemen: String(v.synoniemen || ''),
+    hoeveelheid: String(Math.max(0, Number(v.hoeveelheid) || 1)), eenheid: String(v.eenheid || ''),
+    winkel: v.winkel === 'AH' ? 'AH' : 'Lidl', afdeling: String(v.afdeling || 'Overig'), productId: String(v.productId || ''),
+    schaal: v.schaal === 'dag' ? 'dag' : 'week', elkeWeken: String(Math.max(1, Math.round(Number(v.elkeWeken) || 1))),
+    plek: String(v.plek || ''), dekt: v.dekt === 'ja' ? 'ja' : '', actief: v.actief === 'nee' ? 'nee' : 'ja'
+  });
+  if (i !== -1) rijen[i] = rij; else rijen.push(rij);
+  schrijfAlles('Vast', rijen);
+  return { id: id };
+}
+
+// Controlerondje: "nodig" of "genoeg" geldt een paar dagen, tot de volgende boodschappen.
+function vastCheck(d) {
+  const check = d.status === 'nodig' || d.status === 'genoeg' ? d.status : '';
+  werkBij('Vast', r => r.id === d.id, { check: check, gecheckt: check ? nuTekst() : '' });
+}
+
+// Na "Klaar met de winkel": wat gekocht is, krijgt een nieuwe 'laatst gekocht' (zo leert de app het ritme).
+function vastGekocht(gekocht) {
+  if (!gekocht.length) return;
+  const vast = lees('Vast');
+  const norm = t => String(t || '').toLowerCase().trim();
+  let gewijzigd = false;
+  vast.forEach(v => {
+    const namen = [v.naam].concat(String(v.synoniemen || '').split(',')).map(norm).filter(Boolean);
+    if (gekocht.some(b => (v.productId && b.productId === v.productId) || namen.indexOf(norm(b.naam)) !== -1)) {
+      v.laatstGekocht = nuTekst(); v.check = ''; v.gecheckt = ''; gewijzigd = true;
+    }
+  });
+  if (gewijzigd) schrijfAlles('Vast', vast);
 }
 
 // "Liever niet meer": het recept krijgt de tag liever-niet (of verliest hem weer), zonder nieuwe versie.
