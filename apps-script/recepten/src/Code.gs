@@ -10,13 +10,13 @@
 // Eenmalig: zet bij Projectinstellingen → Scripteigenschappen de eigenschap SECRET_TOKEN
 // (dezelfde toegangscode als bij de gedichten) en voer daarna de functie installeer() uit.
 
-const VERSIE = '1.6';
+const VERSIE = '1.7';
 
 // Elk tabblad met zijn kolommen. De kolomnamen in rij 1 zijn precies deze woorden.
 const TABELLEN = {
   Recepten: ['id', 'titel', 'personen', 'tijd', 'tags', 'bron', 'letop', 'toegevoegdDoor', 'toegevoegdOp', 'versie', 'gewijzigdOp', 'gewijzigdDoor', 'erbij'],
   Ingredienten: ['receptId', 'volgorde', 'groep', 'hoeveelheid', 'eenheid', 'naam', 'notitie', 'schalen', 'productId', 'afdeling', 'winkel'],
-  Stappen: ['receptId', 'nr', 'tekst', 'timer', 'letop'],
+  Stappen: ['receptId', 'nr', 'tekst', 'timer', 'letop', 'timerNaam'],
   Weekmenu: ['id', 'datum', 'receptId', 'kok', 'personen', 'gekookt', 'opLijst', 'erbij'],
   Boodschappen: ['id', 'naam', 'hoeveelheid', 'eenheid', 'winkel', 'afdeling', 'receptId', 'productId', 'toegevoegdDoor', 'toegevoegdOp', 'status', 'gekochtDoor', 'gekochtOp'],
   Producten: ['id', 'naam', 'synoniemen', 'soort', 'verpakking', 'inhoud', 'eenheid', 'winkel', 'afdeling', 'minimum', 'aantal', 'niveau', 'laatstGeteld', 'plek', 'houdbaarTot'],
@@ -165,7 +165,8 @@ function vervangDelen(id, ingredienten, stappen) {
   })).filter(i => i.naam);
   const st = stappen.map((s, n) => ({
     receptId: id, nr: String(n + 1), tekst: String(s.tekst || '').trim(),
-    timer: s.timer ? String(Number(s.timer) || '') : '', letop: String(s.letop || '')
+    timer: s.timer ? String(Number(s.timer) || '') : '', letop: String(s.letop || ''),
+    timerNaam: s.timer ? String(s.timerNaam || '').trim().slice(0, 40) : ''
   })).filter(s => s.tekst);
   schrijfAlles('Ingredienten', lees('Ingredienten').filter(i => i.receptId !== id).concat(ingr));
   schrijfAlles('Stappen', lees('Stappen').filter(s => s.receptId !== id).concat(st));

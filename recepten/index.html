@@ -561,11 +561,52 @@ body.dag-slepen .dag[data-datum]:not(.dag-weg){outline:2px dashed rgba(181,101,7
 .vanavond-niet .segmented button{font-size:15px}
 .niet-koken-kaart .sub{margin:6px 0 12px}
 .schuif-tip{text-align:center;color:var(--zacht);font-style:italic;font-size:15px;margin:-6px 0 12px}
+/* ---------- Kookwekkers ---------- */
+.wekker-dock{position:fixed;right:14px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:12000;display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:flex-end;max-width:calc(100vw - 28px);pointer-events:none}
+body.koken .wekker-dock{bottom:calc(98px + env(safe-area-inset-bottom))}
+.wekker{--d:170px;position:relative;width:var(--d);margin:0 0 0 10px;padding:0;border:0;background:none;cursor:pointer;pointer-events:auto;-webkit-tap-highlight-color:transparent;text-align:center}
+.wekker-dock.n2 .wekker{--d:138px}.wekker-dock.n3 .wekker{--d:112px}.wekker-dock.n4 .wekker{--d:96px}
+@media(max-width:600px){.wekker{--d:150px}.wekker-dock.n2 .wekker{--d:124px}.wekker-dock.n3 .wekker{--d:100px}.wekker-dock.n4 .wekker{--d:82px;margin-left:6px}}
+.wekker svg{display:block;width:var(--d);height:var(--d);filter:drop-shadow(0 6px 12px rgba(55,40,25,.28))}
+.wk-vlak{fill:#fffdf8;stroke:#e4dccd;stroke-width:1.5}
+.wk-streep{stroke:#cfc5b4;stroke-width:1.6;stroke-linecap:round}
+.wk-baan{fill:none;stroke:#efe8dc;stroke-width:7}
+.wk-ring{fill:none;stroke:var(--accent);stroke-width:7;stroke-linecap:round;transition:stroke-dashoffset 1s linear,stroke .4s}
+.wk-tijd{position:absolute;left:0;right:0;top:calc(var(--d)*.5);transform:translateY(-55%);font-size:calc(var(--d)*.2);font-weight:700;color:var(--inkt);font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.wk-naam{display:block;max-width:calc(var(--d) + 20px);margin:6px auto 0;padding:3px 10px;border-radius:999px;background:var(--inkt);color:var(--papier);font-size:calc(9px + var(--d)*.05);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 3px 8px rgba(35,30,24,.2)}
+.wekker.bijna .wk-ring{stroke:#e08a2e}
+.wekker.bijna .wk-tijd{color:#b3631b}
+.wekker.pauze .wk-ring{stroke:#b9ae9c}
+.wekker.pauze .wk-tijd{color:#8b8172}
+.wekker.klaar .wk-vlak{fill:#fbe3df;stroke:#c2453b}
+.wekker.klaar .wk-ring{stroke:#c2453b}
+.wekker.klaar .wk-tijd{color:#a1342b;font-size:calc(var(--d)*.16)}
+.wekker.klaar .wk-naam{background:#c2453b}
+.wekker.klaar{-webkit-animation:wekkerAlarm 1.2s ease-in-out infinite;animation:wekkerAlarm 1.2s ease-in-out infinite}
+@-webkit-keyframes wekkerAlarm{0%,100%{transform:rotate(0) scale(1)}10%{transform:rotate(-9deg) scale(1.06)}20%{transform:rotate(8deg) scale(1.06)}30%{transform:rotate(-6deg) scale(1.04)}40%{transform:rotate(4deg) scale(1.02)}50%{transform:rotate(0) scale(1)}}
+@keyframes wekkerAlarm{0%,100%{transform:rotate(0) scale(1)}10%{transform:rotate(-9deg) scale(1.06)}20%{transform:rotate(8deg) scale(1.06)}30%{transform:rotate(-6deg) scale(1.04)}40%{transform:rotate(4deg) scale(1.02)}50%{transform:rotate(0) scale(1)}}
+.wekker.nieuw{-webkit-animation:wekkerIn .45s ease-out;animation:wekkerIn .45s ease-out}
+@-webkit-keyframes wekkerIn{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+@keyframes wekkerIn{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+.wekker-dialoog .wd-tijd{text-align:center;font-size:56px;font-weight:700;font-variant-numeric:tabular-nums;margin:0 0 10px}
+.wekker-dialoog .veld{display:block;margin:0 0 12px}
+.wekker-dialoog .veld>span{display:block;font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:#a3957f;margin:0 0 4px}
+.wekker-dialoog input.tekst{width:100%;box-sizing:border-box;min-height:48px;font-size:20px}
+.wd-knoppen{display:flex;flex-wrap:wrap;justify-content:center}.wd-knoppen .knop{margin:4px}
+.wd-keuzes{display:flex;flex-wrap:wrap;margin:0 0 12px}
+.wd-keuzes .mini{margin:0 8px 8px 0;min-height:44px;padding:4px 14px;border:1px solid rgba(151,133,108,.45);border-radius:3px;background:#fffdf8;font-size:17px;cursor:pointer}
+.wd-keuzes .mini.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.stap-wekker{display:inline-block;margin-top:10px}
+.stap-wekker.loopt{background:var(--inkt);border-color:var(--inkt);font-variant-numeric:tabular-nums}
+.kook-balk .wekker-plus{min-width:58px;font-size:22px}
+@media (max-width:480px){.kook-balk .vorige-tekst{display:none}.kook-balk .vorige{min-width:52px}.kook-balk .balk-tekst{white-space:nowrap}}
+.thuis-wekker{display:block;margin:10px auto 0}
+@media(prefers-reduced-motion:reduce){.wekker.klaar{-webkit-animation:none;animation:none}}
 </style>
 </head>
 <body>
 <div class="page" id="page"><main id="inhoud"></main></div>
-<div class="timer-strook" id="timerStrook" hidden></div>
+<div class="wekker-dock" id="wekkerDock" hidden></div>
 <div class="verbinding" id="verbinding" hidden></div>
 <div class="paraplu-scherm" id="parapluScherm" aria-hidden="true"></div>
 <button type="button" class="paraplu" id="parapluKnop" aria-label="Menu" aria-expanded="false"></button>
@@ -666,7 +707,7 @@ svg.innerHTML=`
 return svg;
 }
 
-const APP_VERSION="1.10.0";
+const APP_VERSION="1.11.0";
 // Plak hier de web-app-URL van het Recepten Apps Script (eindigt op /exec):
 const RECEPTEN_URL="https://script.google.com/macros/s/AKfycbxDoDzE2EqPLyzmtx573RPd7PWPYOGITEXFY9zDIcUCjJuRsmNN4Ba7uvyI1Bb1Iz9niA/exec";
 
@@ -1336,7 +1377,7 @@ el("button",{type:"button",class:"knop",onclick:()=>{later[w.id]=true;render()}}
 const bowlMa=bowlWeek();
 m.appendChild(vandaagKaart(bowlMa));
 // Lopende timers groot, zodat je ze ziet als je langsloopt.
-m.appendChild(el("div",{class:"thuis-timers",id:"thuisTimers"}));
+m.appendChild(el("p",{class:"midden"},el("button",{type:"button",class:"link thuis-wekker",onclick:nieuweWekkerDialoog},"⏱ Wekker zetten")));
 tekenTimers();
 // Na het eten: morgen alvast in beeld.
 if(deel==="laat"){const k=morgenKaart();if(k)m.appendChild(k)}
@@ -1731,10 +1772,10 @@ if(ketoFilter(s.letop,kR)&&k>=huidig)blok.appendChild(el("div",{class:"kstap-let
 if(isHuidig){
 const ingr=stapIngredienten(rid,s,f);
 if(ingr.length)blok.appendChild(el("div",{class:"kook-ingr"},ingr.map(x=>el("div",{},x.h?el("b",{text:x.h+" "}):null,x.naam))));
-if(s.timer)blok.appendChild(el("button",{type:"button",class:"knop hoofd",onclick:e=>{e.stopPropagation();startTimer(r.titel.split(" ").slice(0,2).join(" ")+" · stap "+(k+1),Number(s.timer))}},"⏱ Timer "+getal(Number(s.timer))+" min"));
+if(s.timer){const bron=rid+":"+k,basis="⏱ "+getal(Number(s.timer))+" min · "+stapWekkerNaam(s);blok.appendChild(el("button",{type:"button",class:"knop hoofd stap-wekker","data-wekker-bron":bron,"data-basis":basis,onclick:e=>{e.stopPropagation();const t=wekkerVoorBron(bron);if(t)wekkerTik(t);else startTimer(stapWekkerNaam(s),Number(s.timer),bron)}},basis))}
 const volg=st[k+1];
 if(volg&&ketoFilter(volg.letop,kR))blok.appendChild(el("div",{class:"letop vooruit"},el("b",{},"Straks bij stap "+(k+2)+": "),ketoFilter(volg.letop,kR)));
-}else if(s.timer&&k>huidig)blok.appendChild(el("span",{class:"stap-timer",text:" ⏱ "+getal(Number(s.timer))+" min"}));
+}else if(s.timer&&k>huidig)blok.appendChild(el("span",{class:"stap-timer",text:" ⏱ "+getal(Number(s.timer))+" min · "+stapWekkerNaam(s)}));
 m.appendChild(blok);
 });
 if(huidig>=st.length)m.appendChild(el("p",{class:"uitleg midden",text:r.titel+" is klaar ✓"}));
@@ -1750,7 +1791,8 @@ bewaarKook();render();
 const vorige=()=>{kook.stap[rid]=Math.max(0,i-1);bewaarKook();render()};
 const balk=el("div",{class:"kook-balk"},
 el("button",{type:"button",class:"knop thuis","aria-label":"Naar Vanavond",onclick:()=>ga("vanavond")},"⌂"),
-el("button",{type:"button",class:"knop",disabled:i<=0,onclick:vorige},"← Vorige"),
+el("button",{type:"button",class:"knop wekker-plus","aria-label":"Wekker zetten",onclick:nieuweWekkerDialoog},"⏱"),
+el("button",{type:"button",class:"knop vorige","aria-label":"Vorige stap",disabled:i<=0,onclick:vorige},"←",el("span",{class:"vorige-tekst",text:" Vorige"})),
 el("div",{class:"balk-tekst"},i<n?"Stap "+(i+1)+" van "+n:"Klaar",erbij.length?el("small",{text:IX.recept[rid].titel}):null),
 allesKlaar?el("button",{type:"button",class:"knop hoofd volgende",onclick:()=>afronden(id,fHoofd,planVoorKoken(id),erbij)},"Afronden"):
 el("button",{type:"button",class:"knop hoofd volgende",disabled:i>=n,onclick:volgende},"Volgende →"));
@@ -2050,37 +2092,124 @@ function piep(){
 if(!geluid)return;
 try{[0,.35,.7].forEach(t=>{const o=geluid.createOscillator(),g=geluid.createGain(),s=geluid.currentTime+t;o.frequency.value=880;g.gain.setValueAtTime(0.0001,s);g.gain.exponentialRampToValueAtTime(0.4,s+0.02);g.gain.exponentialRampToValueAtTime(0.0001,s+0.3);o.connect(g);g.connect(geluid.destination);o.start(s);o.stop(s+0.32)})}catch(e){}
 }
-function startTimer(label,min){
-ontgrendelGeluid();
-timers.push({id:nieuwId("t"),label:label,eind:Date.now()+min*60000,klaar:false});
-bewaarJSON(TIMERS_KEY,timers);tekenTimers();
-melding("Timer loopt: "+getal(min)+" min");
+/* ---------- Kookwekkers ----------
+   Alleen in beeld als er een loopt. 1 wekker = groot, tot 4 naast elkaar (kleiner).
+   Ring loopt leeg, laatste minuut oranje, klaar = rood, schudt en belt tot je tikt. */
+const MAX_WEKKERS=4;
+function wekkerNaamUitStap(tekst){
+const w=String(tekst||"").replace(/[.:,;(].*$/,"").replace(/\s+(tot|en|volgens|zodat|terwijl|totdat)\s.*$/i,"").trim().split(/\s+/).slice(0,4).join(" ");
+return w?w.charAt(0).toUpperCase()+w.slice(1):"Wekker";
 }
+function stapWekkerNaam(s){return String(s.timerNaam||"").trim()||wekkerNaamUitStap(s.tekst)}
+function wekkerRest(t){return t.pauze!=null?t.pauze:Math.max(0,t.eind-Date.now())}
+function wekkerTijd(ms){const s=Math.ceil(ms/1000);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
+function bewaarWekkers(){bewaarJSON(TIMERS_KEY,timers)}
+function startTimer(label,min,bron){
+ontgrendelGeluid();
+if(timers.filter(t=>!t.klaar).length>=MAX_WEKKERS){melding("Er lopen al "+MAX_WEKKERS+" wekkers. Zet er eerst een uit.");return null}
+const t={id:nieuwId("t"),label:label||"Wekker "+(timers.length+1),eind:Date.now()+min*60000,duur:min*60000,klaar:false,pauze:null,bron:bron||""};
+timers.push(t);bewaarWekkers();tekenTimers();
+return t;
+}
+function wekkerVoorBron(bron){return bron?timers.find(t=>t.bron===bron):null}
+function wekkerUit(t){timers=timers.filter(x=>x!==t);bewaarWekkers();tekenTimers()}
+function wekkerTik(t){
+if(t.klaar){
+wekkerUit(t);
+melding(t.label+" staat uit.","+1 min",()=>{const n=startTimer(t.label,1,t.bron);if(n)tekenTimers()});
+return;
+}
+wekkerDialoog(t);
+}
+function wekkerDialoog(t){
+const body=el("div",{class:"wekker-dialoog"});
+const naam=el("input",{type:"text",class:"tekst",value:t.label,"aria-label":"Naam van de wekker"});
+naam.addEventListener("input",()=>{t.label=naam.value.trim()||t.label;bewaarWekkers();tekenTimers()});
+const tijd=el("div",{class:"wd-tijd",text:wekkerTijd(wekkerRest(t))});
+const opfris=setInterval(()=>{if(!document.body.contains(tijd)){clearInterval(opfris);return}tijd.textContent=wekkerTijd(wekkerRest(t))},500);
+const erbij=min=>{if(t.pauze!=null)t.pauze+=min*60000;else t.eind+=min*60000;t.duur+=min*60000;bewaarWekkers();tekenTimers()};
+body.appendChild(tijd);
+body.appendChild(el("label",{class:"veld"},el("span",{text:"Naam"}),naam));
+body.appendChild(el("div",{class:"wd-knoppen"},
+el("button",{type:"button",class:"knop",onclick:()=>erbij(1)},"+1 min"),
+el("button",{type:"button",class:"knop",onclick:()=>erbij(5)},"+5 min"),
+el("button",{type:"button",class:"knop",onclick:()=>{if(t.pauze!=null){t.eind=Date.now()+t.pauze;t.pauze=null}else t.pauze=Math.max(0,t.eind-Date.now());bewaarWekkers();tekenTimers();m.sluit()}},t.pauze!=null?"▶ Verder":"‖ Pauze")));
+const m=modal("Kookwekker",body,[["Uitzetten",()=>{m.sluit();wekkerUit(t)}],["Laten lopen",()=>m.sluit(),"hoofd"]]);
+}
+function nieuweWekkerDialoog(){
+let min=10;
+const body=el("div",{class:"wekker-dialoog"});
+const keuzes=el("div",{class:"wd-keuzes"});
+const invoer=el("input",{type:"text",class:"tekst",inputmode:"decimal",value:"10","aria-label":"Minuten"});
+const teken=()=>{keuzes.innerHTML="";[1,3,5,8,10,12,15,20,30].forEach(n=>keuzes.appendChild(el("button",{type:"button",class:"mini"+(min===n?" active":""),onclick:()=>{min=n;invoer.value=String(n);teken()}},n+" min")))};
+teken();
+invoer.addEventListener("input",()=>{const x=Number(String(invoer.value).replace(",","."));if(x>0){min=x;teken()}});
+const naam=el("input",{type:"text",class:"tekst",placeholder:"Naam (mag leeg), bijv. thee","aria-label":"Naam"});
+body.appendChild(keuzes);
+body.appendChild(el("label",{class:"veld"},el("span",{text:"Minuten"}),invoer));
+body.appendChild(el("label",{class:"veld"},el("span",{text:"Naam"}),naam));
+const m=modal("Wekker zetten",body,[["Annuleren",()=>m.sluit()],["Start",()=>{if(!(min>0)){melding("Kies hoeveel minuten.");return}m.sluit();startTimer(naam.value.trim()||"Wekker "+(timers.length+1),min,"")},"hoofd"]]);
+}
+// De dock: één element per wekker, wordt elke seconde bijgewerkt (niet opnieuw opgebouwd, dan haperen de animaties niet).
+const WEKKER_SVG='<svg viewBox="0 0 100 100" aria-hidden="true"><circle class="wk-vlak" cx="50" cy="50" r="46"/>'+
+Array.from({length:12},(_,k)=>{const a=k*Math.PI/6,x1=50+40*Math.sin(a),y1=50-40*Math.cos(a),x2=50+43*Math.sin(a),y2=50-43*Math.cos(a);return '<line class="wk-streep" x1="'+x1.toFixed(1)+'" y1="'+y1.toFixed(1)+'" x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+'"/>'}).join("")+
+'<circle class="wk-baan" cx="50" cy="50" r="35"/><circle class="wk-ring" cx="50" cy="50" r="35" pathLength="100" transform="rotate(-90 50 50)"/></svg>';
 function tekenTimers(){
-const tt=$("thuisTimers");
-if(tt){tt.innerHTML="";timers.forEach(t=>{const rest=Math.max(0,Math.round((t.eind-Date.now())/1000));tt.appendChild(el("button",{type:"button",class:"thuis-timer"+(t.klaar?" klaar":""),onclick:()=>timerKnop(t)},el("small",{text:t.label}),el("b",{text:t.klaar?"klaar!":Math.floor(rest/60)+":"+String(rest%60).padStart(2,"0")})))})}
-const s=$("timerStrook");
-s.innerHTML="";
-s.hidden=!timers.length;
+const dock=$("wekkerDock");if(!dock)return;
+const nu=Date.now();
+const ids=timers.map(t=>t.id);
+Array.from(dock.children).forEach(c=>{if(ids.indexOf(c.getAttribute("data-id"))===-1)c.remove()});
+dock.hidden=!timers.length;
+dock.className="wekker-dock n"+Math.min(timers.length,4);
 timers.forEach(t=>{
-const rest=Math.max(0,Math.round((t.eind-Date.now())/1000));
-const tijd=Math.floor(rest/60)+":"+String(rest%60).padStart(2,"0");
-s.appendChild(el("button",{type:"button",class:"timer"+(t.klaar?" klaar":""),onclick:()=>timerKnop(t)},t.label+" · "+(t.klaar?"klaar!":tijd)));
+let w=dock.querySelector('[data-id="'+t.id+'"]');
+if(!w){
+w=el("button",{type:"button",class:"wekker","data-id":t.id,onclick:()=>wekkerTik(t)});
+w.innerHTML=WEKKER_SVG+'<span class="wk-tijd"></span><span class="wk-naam"></span>';
+w.classList.add("nieuw");setTimeout(()=>w.classList.remove("nieuw"),500);
+dock.appendChild(w);
+}
+const rest=wekkerRest(t),frac=t.duur?Math.max(0,Math.min(1,rest/t.duur)):0;
+w.querySelector(".wk-ring").style.strokeDashoffset=String(100-frac*100);
+w.querySelector(".wk-ring").style.strokeDasharray="100 100";
+w.querySelector(".wk-tijd").textContent=t.klaar?"Klaar!":(t.pauze!=null?"‖ ":"")+wekkerTijd(rest);
+w.querySelector(".wk-naam").textContent=t.label;
+w.classList.toggle("klaar",!!t.klaar);
+w.classList.toggle("bijna",!t.klaar&&t.pauze==null&&rest<=60000);
+w.classList.toggle("pauze",t.pauze!=null);
+});
+// Knoppen in de stappen tonen hun lopende wekker.
+document.querySelectorAll("[data-wekker-bron]").forEach(b=>{
+const t=wekkerVoorBron(b.getAttribute("data-wekker-bron"));
+const basis=b.getAttribute("data-basis");
+b.textContent=t?(t.klaar?"⏰ "+t.label+": klaar!":"⏱ "+wekkerTijd(wekkerRest(t))+" · "+t.label):basis;
+b.classList.toggle("loopt",!!t);
 });
 }
-function timerKnop(t){
-if(t.klaar){timers=timers.filter(x=>x!==t);bewaarJSON(TIMERS_KEY,timers);tekenTimers();return}
-const m=modal(t.label,null,[
-["Stoppen",()=>{timers=timers.filter(x=>x!==t);bewaarJSON(TIMERS_KEY,timers);tekenTimers();m.sluit()}],
-["+1 min",()=>{t.eind+=60000;bewaarJSON(TIMERS_KEY,timers);tekenTimers();m.sluit()}],
-["Laten lopen",()=>m.sluit(),"hoofd"]]);
+function wekkerBel(){
+if(!geluid)return;
+try{
+[0,0.55].forEach(t0=>{
+[[1318.5,0.32],[1975.5,0.16],[2637,0.08]].forEach(([f,v])=>{
+const o=geluid.createOscillator(),g=geluid.createGain(),s=geluid.currentTime+t0;
+o.type="sine";o.frequency.value=f;
+g.gain.setValueAtTime(0.0001,s);g.gain.exponentialRampToValueAtTime(v,s+0.01);g.gain.exponentialRampToValueAtTime(0.0001,s+1.1);
+o.connect(g);g.connect(geluid.destination);o.start(s);o.stop(s+1.15);
+});
+});
+}catch(e){}
+}
+function wekkerKlik(){
+if(!geluid)return;
+try{const o=geluid.createOscillator(),g=geluid.createGain(),s=geluid.currentTime;o.type="square";o.frequency.value=1800;g.gain.setValueAtTime(0.0001,s);g.gain.exponentialRampToValueAtTime(0.05,s+0.003);g.gain.exponentialRampToValueAtTime(0.0001,s+0.04);o.connect(g);g.connect(geluid.destination);o.start(s);o.stop(s+0.05)}catch(e){}
 }
 setInterval(()=>{
 if(!timers.length)return;
 const nu=Date.now();let veranderd=false;
-timers.forEach(t=>{if(!t.klaar&&nu>=t.eind){t.klaar=true;veranderd=true}});
-if(veranderd)bewaarJSON(TIMERS_KEY,timers);
-if(timers.some(t=>t.klaar)&&nu-laatstePiep>4000){piep();laatstePiep=nu}
+timers.forEach(t=>{if(t.duur==null)t.duur=Math.max(60000,t.eind-nu);if(!t.klaar&&t.pauze==null&&nu>=t.eind){t.klaar=true;veranderd=true}});
+if(veranderd){bewaarWekkers();laatstePiep=0}
+if(timers.some(t=>t.klaar)){if(nu-laatstePiep>3000){wekkerBel();laatstePiep=nu}}
+else if(timers.some(t=>!t.klaar&&t.pauze==null&&t.eind-nu<=10000&&t.eind-nu>0))wekkerKlik();
 tekenTimers();
 },1000);
 
@@ -3216,8 +3345,9 @@ stapLijst.innerHTML="";
 c.stappen.forEach((s,n)=>{
 const t=el("textarea",{class:"tekst",placeholder:"Stap "+(n+1)});t.value=s.tekst||"";t.addEventListener("input",()=>{s.tekst=t.value});
 const tm=el("input",{class:"tekst",inputmode:"decimal",placeholder:"timer (min)"});tm.value=s.timer||"";tm.addEventListener("input",()=>{s.timer=tm.value});
+const tn=el("input",{class:"tekst",placeholder:"naam van de wekker (optioneel)"});tn.value=s.timerNaam||"";tn.addEventListener("input",()=>{s.timerNaam=tn.value});
 const lo=el("input",{class:"tekst",placeholder:"let op bij deze stap (optioneel)"});lo.value=s.letop||"";lo.addEventListener("input",()=>{s.letop=lo.value});
-stapLijst.appendChild(el("div",{class:"stap-rij"},el("div",{},t,el("div",{class:"extra",style:"margin-top:6px"},tm,lo)),
+stapLijst.appendChild(el("div",{class:"stap-rij"},el("div",{},t,el("div",{class:"extra",style:"margin-top:6px"},tm,tn,lo)),
 el("button",{type:"button",class:"weg-knop","aria-label":"Stap weghalen",onclick:()=>{c.stappen.splice(n,1);tekenStappen()}},"×")));
 });
 };
@@ -3236,7 +3366,7 @@ const p=productBijNaam(i.naam);
 const h=String(i.hoeveelheid===undefined?"":i.hoeveelheid).replace(",",".").trim();
 return{hoeveelheid:h,eenheid:i.eenheid||"",naam:String(i.naam).trim(),notitie:String(i.notitie||"").trim(),groep:String(i.groep||"").trim(),schalen:i.schalen==="nee"?"nee":"ja",productId:p?p.id:"",afdeling:p?p.afdeling:(i.afdeling||raadAfdeling(i.naam)),winkel:i.winkel||""};
 }),
-stappen:c.stappen.filter(s=>String(s.tekst||"").trim()).map(s=>({tekst:String(s.tekst).trim(),timer:String(s.timer||"").replace(",",".").trim(),letop:String(s.letop||"").trim()}))};
+stappen:c.stappen.filter(s=>String(s.tekst||"").trim()).map(s=>({tekst:String(s.tekst).trim(),timer:String(s.timer||"").replace(",",".").trim(),timerNaam:String(s.timer?s.timerNaam||"":"").trim(),letop:String(s.letop||"").trim()}))};
 }
 function verschillen(oud,nieuw){
 const uit=[];
@@ -3406,11 +3536,11 @@ c.ingredienten.push(leesIngredient(r,groep));return;
 const laatste=c.stappen[c.stappen.length-1];
 m=r.match(/^let op\s*:\s*(.+)$/i);
 if(m&&laatste){laatste.letop=m[1].trim();return}
-m=r.match(/^(?:timer|⏱)\s*:?\s*(\d+(?:[.,]\d+)?)/i);
-if(m&&laatste){laatste.timer=m[1].replace(",",".");return}
+m=r.match(/^(?:timer|⏱)\s*:?\s*(\d+(?:[.,]\d+)?)\s*(?:min(?:uten|\.)?)?\s*(.*)$/i);
+if(m&&laatste){laatste.timer=m[1].replace(",",".");if(m[2])laatste.timerNaam=m[2].replace(/^[·:\-–]\s*/,"").trim();return}
 const s={tekst:r.replace(/^(stap\s*)?\d+\s*[.):]\s*/i,""),timer:"",letop:""};
 m=s.tekst.match(/\[\s*let op\s*:\s*([^\]]+)\]/i);if(m){s.letop=m[1].trim();s.tekst=s.tekst.replace(m[0],"").trim()}
-m=s.tekst.match(/[\[(]\s*(?:⏱|timer)\s*:?\s*(\d+(?:[.,]\d+)?)\s*(?:min(?:uten|\.)?)?\s*[\])]/i);if(m){s.timer=m[1].replace(",",".");s.tekst=s.tekst.replace(m[0],"").trim()}
+m=s.tekst.match(/[\[(]\s*(?:⏱|timer)\s*:?\s*(\d+(?:[.,]\d+)?)\s*(?:min(?:uten|\.)?)?\s*([^\])]*)[\])]/i);if(m){s.timer=m[1].replace(",",".");if(m[2].trim())s.timerNaam=m[2].replace(/^[·:\-–]\s*/,"").trim();s.tekst=s.tekst.replace(m[0],"").trim()}
 c.stappen.push(s);
 });
 return c;
