@@ -10,7 +10,7 @@
 // Eenmalig: zet bij Projectinstellingen → Scripteigenschappen de eigenschap SECRET_TOKEN
 // (dezelfde toegangscode als bij de gedichten) en voer daarna de functie installeer() uit.
 
-const VERSIE = '1.5.1';
+const VERSIE = '1.6';
 
 // Elk tabblad met zijn kolommen. De kolomnamen in rij 1 zijn precies deze woorden.
 const TABELLEN = {
@@ -91,6 +91,7 @@ function doPost(e) {
       recept_herstel: () => receptHerstel(String(d.id || ''), persoon),
       weekmenu_zet: () => weekmenuZet(d),
       weekmenu_kok: () => weekmenuKok(d),
+      weekmenu_schuif: () => weekmenuSchuif(JSON.parse(d.moves || '[]')),
       weekmenu_weg: () => verwijderRijen('Weekmenu', r => r.id === d.id),
       weekmenu_status: () => werkBij('Weekmenu', r => r.id === d.id, pick(d, ['gekookt', 'opLijst'])),
       weekmenu_erbij: () => werkBij('Weekmenu', r => r.id === d.id, { erbij: erbijLijst(d.erbij, true) }),
@@ -236,6 +237,27 @@ function weekmenuZet(d) {
   const rest = lees('Weekmenu').filter(w => w.datum !== rij.datum && w.id !== rij.id);
   schrijfAlles('Weekmenu', rest.concat([rij]));
   return { id: rij.id };
+}
+
+// Recepten verschuiven of ruilen (alle verplaatsingen tegelijk). Het recept verhuist met personen en
+// erbij; de kok blijft bij de dag. Een dag die leeg achterblijft, houdt zijn kok.
+function weekmenuSchuif(moves) {
+  const alles = lees('Weekmenu');
+  const kokOp = {};
+  alles.forEach(w => { if (w.kok) kokOp[w.datum] = w.kok; });
+  const zetten = [];
+  moves.forEach(m => {
+    const w = alles.find(x => x.id === m.id && x.receptId);
+    if (w && /^\d{4}-\d{2}-\d{2}$/.test(String(m.naar || ''))) zetten.push({ w: w, van: w.datum, naar: String(m.naar) });
+  });
+  if (!zetten.length) return;
+  const ids = zetten.map(z => z.w.id), doelen = zetten.map(z => z.naar);
+  const rest = alles.filter(x => ids.indexOf(x.id) !== -1 || doelen.indexOf(x.datum) === -1);
+  zetten.forEach(z => { z.w.datum = z.naar; z.w.kok = kokOp[z.naar] || ''; });
+  zetten.forEach(z => {
+    if (doelen.indexOf(z.van) === -1 && kokOp[z.van]) rest.push({ id: nieuwId('w'), datum: z.van, receptId: '', kok: kokOp[z.van], personen: '2', gekookt: '', opLijst: '', erbij: '' });
+  });
+  schrijfAlles('Weekmenu', rest);
 }
 
 // Alleen de kok van een dag zetten (bijv. via een ingewisselde bon). Het recept blijft staan;
