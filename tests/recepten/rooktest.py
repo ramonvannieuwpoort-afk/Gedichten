@@ -65,7 +65,20 @@ async def functies(br):
     await pg.evaluate("modalOpen&&modalOpen.sluit()");await pg.wait_for_timeout(300)
     # boodschappen doen
     await pg.goto(B+"#vanavond");await pg.wait_for_timeout(600)
-    check(await pg.locator(".bs-blok").count()==1,"boodschappenknop op het startscherm")
+    check(await pg.locator(".lijst-overzicht").count()==1,"iPad: lijst-overzicht op het startscherm")
+    await pg.evaluate("isTelefoon=()=>true;render()");await pg.wait_for_timeout(300)
+    check(await pg.locator(".winkel-knop").count()==2,"telefoon: knoppen Lidl en AH")
+    await pg.locator(".winkel-knop.ah").click();await pg.wait_for_timeout(500)
+    check(await pg.evaluate("route().v==='lijst'&&lijstWinkel==='AH'"),"AH-knop opent meteen de AH-lijst")
+    sk=pg.locator(".slim-knop")
+    if await sk.count() and await pg.locator("button.slim-knop").count():
+        ah0=await pg.evaluate("D.boodschappen.filter(b=>b.winkel==='AH'&&b.status==='open').length")
+        await sk.click();await pg.wait_for_timeout(300)
+        await pg.locator("#modal button",has_text="Zet erop").click();await pg.wait_for_timeout(400)
+        na=await pg.evaluate("D.boodschappen.filter(b=>b.winkel==='AH'&&b.status==='open').length")
+        check(na>ah0,"slimme knop zet wat het menu mist op de AH-lijst")
+    else: check(await sk.count()<=1,"slimme knop: niets te doen of menu compleet")
+    await pg.evaluate("isTelefoon=()=>false;lijstWinkel='Lidl'");await pg.goto(B+"#vanavond");await pg.wait_for_timeout(400)
     # een vers ding dat bijna over datum is, zodat er zeker iets te checken valt
     await pg.evaluate("""async()=>{await post({action:'product_opslaan',persoon:'Ramon',product:JSON.stringify({naam:'Checktest bieten',soort:'telbaar',verpakking:'pak',aantal:1,plek:'koelkast',houdbaarTot:plusDagen(vandaag(),1)})});await laad(true);const q=D.producten.find(x=>x.naam==='Checktest bieten');if(q)q.laatstGeteld='01-01-2026 10:00'}""")
     await pg.evaluate("startBoodschappen()");await pg.wait_for_timeout(600)

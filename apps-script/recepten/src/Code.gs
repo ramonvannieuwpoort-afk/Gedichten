@@ -10,7 +10,7 @@
 // Eenmalig: zet bij Projectinstellingen → Scripteigenschappen de eigenschap SECRET_TOKEN
 // (dezelfde toegangscode als bij de gedichten) en voer daarna de functie installeer() uit.
 
-const VERSIE = '1.12';
+const VERSIE = '1.13';
 
 // Elk tabblad met zijn kolommen. De kolomnamen in rij 1 zijn precies deze woorden.
 const TABELLEN = {
@@ -54,6 +54,7 @@ function doGet(e) {
 }
 
 function alles() {
+  const alleBood = lees('Boodschappen');
   const props = PropertiesService.getScriptProperties();
   let onderweg = null;
   try { onderweg = JSON.parse(props.getProperty('ONDERWEG') || 'null'); } catch (e) {}
@@ -65,7 +66,9 @@ function alles() {
     ingredienten: lees('Ingredienten'),
     stappen: lees('Stappen'),
     weekmenu: lees('Weekmenu'),
-    boodschappen: lees('Boodschappen').filter(b => b.status !== 'weg'),
+    boodschappen: alleBood.filter(b => b.status !== 'weg'),
+    laatsteLidl: laatsteWinkelRonde(alleBood, 'Lidl'),
+    vaak: { Lidl: vaakGekocht(alleBood, 'Lidl'), AH: vaakGekocht(alleBood, 'AH') },
     producten: lees('Producten'),
     cijfers: lees('Cijfers'),
     vast: lees('Vast'),
@@ -408,6 +411,28 @@ function onderwegZet(winkel, persoon) {
 // wijzigingen: [{productId, delta}] of [{productId, aantal}] (tellen) of [{productId, niveau}]
 // Bij tellen en checken telt ook een bevestiging ("klopt nog") als bekeken.
 const GETELD_REDENEN = ['geteld', 'check', 'controlerondje'];
+// Wanneer was de laatste ronde bij een winkel? (laatste keer dat er iets in de kar ging)
+function laatsteWinkelRonde(lijst, winkel) {
+  let m = 0;
+  lijst.forEach(b => { if (b.winkel === winkel && b.gekochtOp) { const t = Number(b.gekochtOp) || 0; if (t > m) m = t; } });
+  return m;
+}
+// Wat koop je vaak bij een winkel? Voor de snelknopjes onder de lijst.
+function vaakGekocht(lijst, winkel) {
+  const tel = {};
+  lijst.forEach(b => {
+    if (b.winkel !== winkel || !b.gekochtOp) return;
+    const naam = String(b.naam || '').trim();
+    const k = naam.toLowerCase().replace(/\s*\(.*\)\s*$/, '');
+    if (!k) return;
+    const x = tel[k] = tel[k] || { naam: naam.replace(/\s*\(.*\)\s*$/, ''), productId: '', afdeling: '', n: 0, laatst: 0 };
+    x.n++; const t = Number(b.gekochtOp) || 0;
+    if (t >= x.laatst) { x.laatst = t; x.productId = b.productId || x.productId; x.afdeling = b.afdeling || x.afdeling; }
+  });
+  return Object.keys(tel).map(k => tel[k]).sort((a, b) => b.n - a.n || b.laatst - a.laatst).slice(0, 16)
+    .map(x => ({ naam: x.naam, productId: x.productId, afdeling: x.afdeling, n: x.n }));
+}
+
 function voorraadWijzig(wijzigingen, reden, persoon) {
   const producten = lees('Producten');
   const log = [];
