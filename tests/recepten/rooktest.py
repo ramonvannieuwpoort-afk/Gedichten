@@ -66,9 +66,20 @@ async def functies(br):
     # boodschappen doen
     await pg.goto(B+"#vanavond");await pg.wait_for_timeout(600)
     check(await pg.locator(".bs-blok").count()==1,"boodschappenknop op het startscherm")
+    # een vers ding dat bijna over datum is, zodat er zeker iets te checken valt
+    await pg.evaluate("""async()=>{await post({action:'product_opslaan',persoon:'Ramon',product:JSON.stringify({naam:'Checktest bieten',soort:'telbaar',verpakking:'pak',aantal:1,plek:'koelkast',houdbaarTot:plusDagen(vandaag(),1)})});await laad(true);const q=D.producten.find(x=>x.naam==='Checktest bieten');if(q)q.laatstGeteld='01-01-2026 10:00'}""")
     await pg.evaluate("startBoodschappen()");await pg.wait_for_timeout(600)
+    vers=pg.locator(".check-item",has_text="Checktest bieten")
+    if await vers.count():
+        await vers.locator("button",has_text="Nog goed").click();await pg.wait_for_timeout(300)
+        await pg.evaluate("laad(true)");await pg.wait_for_timeout(1500);await pg.evaluate("render()");await pg.wait_for_timeout(300)
+        check(await pg.locator(".check-item.bekeken",has_text="Checktest bieten").locator("button.active",has_text="Nog goed").count()==1,"check: antwoord blijft staan na verversen")
+    else: check(False,"check: vers ding staat in het check-scherm")
     if await pg.locator(".check-klaar").count():await pg.locator(".check-klaar").click();await pg.wait_for_timeout(600)
     check(await pg.evaluate("wbStap")==3 and await pg.locator(".wb-zet").count()==1,"check leidt naar de lijst")
+    await pg.evaluate("startBoodschappen()");await pg.wait_for_timeout(500)
+    check(await pg.evaluate("route().v!=='weekboodschappen'||wbStap===3"),"tweede keer boodschappen: geen check opnieuw")
+    check(await pg.evaluate("!checkItems().some(x=>x.naam==='Checktest bieten')"),"check: 'nog goed' wordt niet opnieuw gevraagd")
     # boodschappenlijst (To Do-stijl, winkelacties, winkelstand)
     await pg.goto(B+"#lijst");await pg.wait_for_timeout(500)
     await pg.locator(".todo-toevoegen input").fill("2 citroenen");await pg.keyboard.press("Enter");await pg.wait_for_timeout(300)

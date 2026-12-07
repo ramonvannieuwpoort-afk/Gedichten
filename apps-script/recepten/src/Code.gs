@@ -10,7 +10,7 @@
 // Eenmalig: zet bij Projectinstellingen → Scripteigenschappen de eigenschap SECRET_TOKEN
 // (dezelfde toegangscode als bij de gedichten) en voer daarna de functie installeer() uit.
 
-const VERSIE = '1.11';
+const VERSIE = '1.12';
 
 // Elk tabblad met zijn kolommen. De kolomnamen in rij 1 zijn precies deze woorden.
 const TABELLEN = {
@@ -406,6 +406,8 @@ function onderwegZet(winkel, persoon) {
 // ---------- Voorraad ----------
 
 // wijzigingen: [{productId, delta}] of [{productId, aantal}] (tellen) of [{productId, niveau}]
+// Bij tellen en checken telt ook een bevestiging ("klopt nog") als bekeken.
+const GETELD_REDENEN = ['geteld', 'check', 'controlerondje'];
 function voorraadWijzig(wijzigingen, reden, persoon) {
   const producten = lees('Producten');
   const log = [];
@@ -426,9 +428,9 @@ function voorraadWijzig(wijzigingen, reden, persoon) {
       log.push({ datum: nuTekst(), persoon: persoon, productId: p.id, product: p.naam, wijziging: String(nieuw - oud), reden: reden, nieuw: String(nieuw) });
       p.aantal = String(nieuw);
     }
-    if (reden === 'geteld') p.laatstGeteld = nuTekst();
+    if (GETELD_REDENEN.indexOf(reden) !== -1) p.laatstGeteld = nuTekst();
   });
-  if (reden === 'geteld') {
+  if (GETELD_REDENEN.indexOf(reden) !== -1) {
     // Ook ongewijzigde producten zijn nu geteld.
     wijzigingen.forEach(w => { const p = producten.find(x => x.id === w.productId); if (p) p.laatstGeteld = nuTekst(); });
   }
