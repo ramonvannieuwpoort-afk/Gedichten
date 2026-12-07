@@ -933,7 +933,7 @@ svg.innerHTML=`
 return svg;
 }
 
-const APP_VERSION="1.17.0";
+const APP_VERSION="1.17.1";
 // Plak hier de web-app-URL van het Recepten Apps Script (eindigt op /exec):
 const RECEPTEN_URL="https://script.google.com/macros/s/AKfycbxDoDzE2EqPLyzmtx573RPd7PWPYOGITEXFY9zDIcUCjJuRsmNN4Ba7uvyI1Bb1Iz9niA/exec";
 
@@ -3067,7 +3067,35 @@ if(a==="Brood")return 1.5;
 if(a==="Conserven"||a==="Wereldkeuken"||a==="Sauzen & kruiden"||a==="Broodbeleg"||a==="Bakken")return 16.6;
 return 16.8;
 }
-function routeSort(winkel){return (x,y)=>winkel==="Lidl"?(lidlRang(x)-lidlRang(y))||x.naam.localeCompare(y.naam,"nl"):(afdelingIndex(x.afdeling)-afdelingIndex(y.afdeling))||x.naam.localeCompare(y.naam,"nl")}
+function ahRang(b){
+const n=String(b.naam||"").toLowerCase(),a=b.afdeling||"";
+if(/diepvries|visstick|frikandel|kibbeling|edamame|bevroren/.test(n)||a==="Diepvries")return 21;
+if(/toilet|wc-|keukenpapier|vochtig|reinig|afwas|wasmiddel|spons|schoonmaak|zeep|vaatwas|afvalzak|borstel/.test(n)||a==="Huishouden")return 20;
+if(/chocola/.test(n))return 19;
+if(/kokosmelk|kokosroom/.test(n))return 5;
+if(/snoep|drop|winegum/.test(n))return 18;
+if(/amandel|noot|noten|pinda|cashew|walnoot|pijnboom|chips|zoutje/.test(n)||a==="Noten & zaden")return 17;
+if(/\bwijn\b/.test(n))return 16;
+if(/\bbier\b/.test(n))return 14;
+if(/siroop|limo|frisdrank|red bull|cola|water|sap\b|tomatensap/.test(n)||a==="Dranken")return 15;
+if(/koffie|ncc|espresso|\bthee\b/.test(n)||a==="Koffie & thee")return 13;
+if(/muesli|granola|cruesli|ontbijt|havermout/.test(n))return 12;
+if(a==="Brood"||/\bbrood\b|bolletje/.test(n))return 11;
+if(/boter|\beieren\b|\bei\b/.test(n))return 10;
+if(/kaas|gouda|grana|parmez|halloumi|feta|mozzarella/.test(n)||a==="Kaas")return 9.5;
+if(/yoghurt|kwark|melk|room|cottage|zuivel|haver/.test(n)||a==="Zuivel & eieren"||a==="Plantaardig")return 9;
+if(/zalm|\bvis\b|garnaal|tonijn|kabeljauw|makreel/.test(n))return 7;
+if(/kip|gehakt|rund|varken|lam\b|biefstuk|lappen|vlees|spek|rookworst|salami|chorizo|\bham\b|bacon|knakworst/.test(n)||a==="Vlees & vis")return 6;
+if(/\bui\b|uien|sjalot|knoflook/.test(n))return 1;
+if(/koriander|peterselie|basilicum|munt|bieslook|dille|tijm vers|verse kruiden/.test(n))return 2;
+if(/appel|citroen|limoen|banaan|druif|peer|mandarijn|sinaas|avocado|aardbei|framboos|blauwe bes/.test(n))return 4;
+if(a==="Groente & fruit"||/kool|paksoi|spinazie|\bsla\b|komkommer|tomaat|tomaten(?!blok)|paprika|courgette|aubergine|wortel|prei|champignon|broccoli|selderij|taug|radijs|rucola|bonen|sperzie|pompoen|bieten|lente-?ui|bosui|rode peper|gember|aardappel|kriel/.test(n))return 3;
+if(/soja|sambal|ketjap|vissaus|kokosmelk|curry|garam|wok|oester|sesam|rijstazijn|gochujang|miso|kardemom|steranijs|kurkuma/.test(n)||a==="Wereldkeuken")return 5;
+if(/pasta|spaghetti|penne|tortilla|wrap|passata|tomatenblok|tomatenpuree|pesto|taco|salsa|rijst/.test(n)||a==="Pasta & rijst"||a==="Conserven")return 8;
+if(a==="Sauzen & kruiden"||a==="Bakken"||a==="Broodbeleg")return 8.5;
+return 22;
+}
+function routeSort(winkel){return (x,y)=>(winkel==="Lidl"?(lidlRang(x)-lidlRang(y)):(ahRang(x)-ahRang(y)))||x.naam.localeCompare(y.naam,"nl")}
 function lijstHoeveelheid(b){
 const h=Number(b.hoeveelheid)||0;if(!h)return "";
 const e=b.eenheid||"";
