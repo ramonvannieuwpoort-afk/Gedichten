@@ -10,7 +10,7 @@
 // Eenmalig: zet bij Projectinstellingen → Scripteigenschappen de eigenschap SECRET_TOKEN
 // (dezelfde toegangscode als bij de gedichten) en voer daarna de functie installeer() uit.
 
-const VERSIE = '1.10';
+const VERSIE = '1.11';
 
 // Elk tabblad met zijn kolommen. De kolomnamen in rij 1 zijn precies deze woorden.
 const TABELLEN = {
@@ -25,7 +25,8 @@ const TABELLEN = {
   Geschiedenis: ['receptId', 'versie', 'gewijzigdDoor', 'datum', 'oud'],
   Vast: ['id', 'naam', 'synoniemen', 'hoeveelheid', 'eenheid', 'winkel', 'afdeling', 'productId', 'schaal', 'elkeWeken', 'plek', 'dekt', 'laatstGekocht', 'check', 'gecheckt', 'actief'],
   Dagen: ['datum', 'status'],
-  Parkeer: ['id', 'receptId', 'op']
+  Parkeer: ['id', 'receptId', 'op'],
+  Bonnen: ['bonId', 'datum', 'tijd', 'winkel', 'artikel', 'aantal', 'eenheid', 'stukprijs', 'bedrag', 'korting', 'productId', 'bonTotaal']
 };
 const PERSONEN = ['Sanne', 'Ramon'];
 const NIVEAUS = ['vol', 'half', 'bijna op', 'op'];
@@ -106,7 +107,7 @@ function doPost(e) {
       recept_erbij: () => werkBij('Recepten', r => r.id === d.id, { erbij: erbijLijst(d.erbij, false) }),
       lijst_toevoegen: () => lijstToevoegen(JSON.parse(d.items || '[]'), persoon),
       lijst_zet: () => lijstZet(d, persoon),
-      lijst_klaar: () => lijstKlaar(String(d.winkel || ''), JSON.parse(d.inKast || '[]'), persoon, JSON.parse(d.koelkast || '[]')),
+      lijst_klaar: () => lijstKlaar(String(d.winkel || ''), JSON.parse(d.inKast || '[]'), persoon, JSON.parse(d.koelkast || '[]'), JSON.parse(d.deltas || '{}')),
       voorraad: () => voorraadWijzig(JSON.parse(d.wijzigingen || '[]'), String(d.reden || 'aangepast'), persoon),
       product_opslaan: () => productOpslaan(JSON.parse(d.product || '{}'), persoon),
       cijfer: () => cijferGeven(d, persoon),
@@ -331,7 +332,7 @@ function lijstToevoegen(items, persoon) {
       return;
     }
     nieuw.push({
-      id: nieuwId('b'), naam: naam, hoeveelheid: hoeveelheid ? String(rond(hoeveelheid)) : '', eenheid: eenheid,
+      id: /^b[a-z0-9]{6,30}$/.test(String(it.id || '')) && !lijst.some(b => b.id === it.id) ? String(it.id) : nieuwId('b'), naam: naam, hoeveelheid: hoeveelheid ? String(rond(hoeveelheid)) : '', eenheid: eenheid,
       winkel: winkel, afdeling: String(it.afdeling || 'Overig'), receptId: String(it.receptId || ''),
       productId: String(it.productId || ''), toegevoegdDoor: persoon || String(it.door || ''),
       toegevoegdOp: String(Date.now()), status: 'open', gekochtDoor: '', gekochtOp: ''
@@ -356,7 +357,8 @@ function lijstZet(d, persoon) {
 }
 
 // Klaar met boodschappen: het gekochte gaat van de lijst, en wat aangevinkt is gaat de kast in.
-function lijstKlaar(winkel, inKast, persoon, koelkast) {
+function lijstKlaar(winkel, inKast, persoon, koelkast, deltas) {
+  deltas = deltas || {};
   const lijst = lees('Boodschappen');
   const producten = lees('Producten');
   const wijzigingen = [];
@@ -374,7 +376,8 @@ function lijstKlaar(winkel, inKast, persoon, koelkast) {
       if (!p) return;
       if (p.soort === 'niveau') wijzigingen.push({ productId: p.id, niveau: 'vol' });
       else {
-        const n = (b.eenheid === p.verpakking || !b.eenheid) ? (Number(b.hoeveelheid) || 1) : 1;
+        // De app rekent zelf om (bijv. 2 zakken boerenkool = 1000 g); anders: hoeveelheid als de eenheid klopt.
+        const n = Number(deltas[b.id]) > 0 ? Number(deltas[b.id]) : (b.eenheid === p.verpakking || !b.eenheid) ? (Number(b.hoeveelheid) || 1) : 1;
         wijzigingen.push({ productId: p.id, delta: n });
       }
     }
@@ -445,7 +448,8 @@ function aanvullen(producten) {
   let opgeruimd = false;
   producten.forEach(p => {
     let tekort = 0;
-    if (p.soort === 'niveau') tekort = (p.niveau === 'bijna op' || p.niveau === 'op') ? 1 : 0;
+    // Kruiden, sauzen en andere 'niveau'-dingen alleen op de lijst als ze echt op zijn.
+    if (p.soort === 'niveau') tekort = p.niveau === 'op' ? 1 : 0;
     else {
       const min = Number(p.minimum) || 0;
       const aantal = Number(p.aantal) || 0;

@@ -796,6 +796,38 @@ body.hub-slepen,body.hub-slepen *{-webkit-user-select:none!important;user-select
 .kies-dialoog input{width:100%;box-sizing:border-box;margin-bottom:8px}
 .kies-lijst{max-height:320px;overflow-y:auto;-webkit-overflow-scrolling:touch}
 @media (max-width:600px){.hub-actie.verplaats .actie-tekst{display:none}.hub-actie{height:40px;min-width:40px}.pak-label{font-size:14px;padding:6px 10px}.pak-balk{font-size:14px;left:8px;right:8px;-webkit-transform:none;transform:none}.pak-label.bron .lang{display:none}.pak-label.bron .kort{display:inline}}
+.todo-kop{margin:4px 0 10px}
+.todo-titel{text-align:left!important;font-size:38px!important;margin:0 0 10px!important;color:var(--accent-donker)}
+.todo-winkel{width:100%}.todo-winkel button{flex:1}
+.todo-lijst{margin:8px 0 0}
+.todo-rij{display:flex;align-items:center;margin:0 0 6px;padding:12px 14px;background:#fffdf8;border:1px solid rgba(213,205,191,.8);border-radius:14px;-webkit-transition:opacity .3s,-webkit-transform .35s;transition:opacity .3s,transform .35s}
+.todo-rij.wegglijden{opacity:0;-webkit-transform:translateX(30px);transform:translateX(30px)}
+.todo-vink{flex:0 0 auto;position:relative;width:34px;height:34px;margin-right:16px;border:2px solid #b3a795;border-radius:50%;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.todo-vink:before{content:"";position:absolute;left:-10px;top:-10px;right:-10px;bottom:-10px}
+.todo-rij.gekocht .todo-vink{background:var(--accent);border-color:var(--accent)}
+.todo-rij.gekocht .todo-vink:after{content:"";position:absolute;left:10px;top:4px;width:8px;height:15px;border:solid #fff;border-width:0 3px 3px 0;-webkit-transform:rotate(45deg);transform:rotate(45deg)}
+.todo-tekst{flex:1;min-width:0;cursor:pointer}
+.todo-naam{display:block;font-size:20px;line-height:1.25}
+.todo-sub{display:block;font-size:14px;color:var(--zacht);font-style:italic;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.todo-rij.gekocht .todo-naam{text-decoration:line-through;color:#a39886}
+.todo-leeg{color:var(--zacht);font-style:italic;text-align:center;margin:20px 0}
+.todo-toevoegen{display:flex;align-items:center;margin:6px 0 14px;padding:6px 6px 6px 16px;background:#fffdf8;border:1px dashed rgba(181,101,74,.45);border-radius:14px}
+.todo-plus{font-size:28px;color:var(--accent);margin-right:12px;line-height:1}
+.todo-toevoegen input{flex:1;min-width:0;border:none;background:none;font:inherit;font-size:19px;padding:8px 0;outline:none}
+.todo-toevoegen .knop{margin:0 0 0 8px;padding:8px 14px;font-size:16px}
+.todo-blok-kop{display:inline-block;margin:10px 0 6px;padding:7px 14px;border:none;border-radius:10px;background:#efe9dd;color:var(--accent-donker);font:inherit;font-size:17px;cursor:pointer}
+.todo-blok-kop.ander{background:#e9f2f6;color:#2f5f6d}
+.todo-lijst.ander .todo-rij{background:#f6fafb}
+.todo-acties{margin-top:16px}
+.todo-acties-dialoog .knop.groot{display:block;width:100%;margin:0 0 10px;padding:14px;font-size:19px;text-align:left}
+.todo-acties-dialoog .knop.stil{background:none}
+.hub-chip.restjes{background:linear-gradient(135deg,#eef8e6,#c9e9b0);border-color:#7cbf4f;color:#2f5a12}
+body.hub-slepen-restjes .hub-dag.sleep-doel{background:rgba(124,191,79,.2)!important}
+.over-strook{display:flex;align-items:center;flex-wrap:wrap;margin:10px 0 0;padding:10px 14px;border-radius:14px;background:#f1f8ea;border:1px solid #cfe6bd}
+.over-label{font-weight:600;color:#2f5a12;margin-right:10px}
+.over-tekst{flex:1;min-width:200px;font-size:15px;color:#4a5a3c}
+.over-strook .klein-knop{margin:4px 0 4px 10px;padding:6px 14px;font-size:15px}
+.rest-over{font-size:16px;line-height:1.4;background:#f1f8ea;border-radius:10px;padding:8px 12px}
 </style>
 </head>
 <body>
@@ -901,7 +933,7 @@ svg.innerHTML=`
 return svg;
 }
 
-const APP_VERSION="1.16.0";
+const APP_VERSION="1.17.0";
 // Plak hier de web-app-URL van het Recepten Apps Script (eindigt op /exec):
 const RECEPTEN_URL="https://script.google.com/macros/s/AKfycbxDoDzE2EqPLyzmtx573RPd7PWPYOGITEXFY9zDIcUCjJuRsmNN4Ba7uvyI1Bb1Iz9niA/exec";
 
@@ -1027,6 +1059,8 @@ let wachtrij=leesJSON(WACHTRIJ_KEY,[]),wachtrijBezig=null,wachtrijPoging=0,wacht
 const mijnVerzoeken=leesJSON("recepten_verzoeken_v1",{});
 function bewaarWachtrij(){bewaarJSON(WACHTRIJ_KEY,wachtrij);tekenWachtrij()}
 function post(velden){
+// Nieuwe boodschappen krijgen hier al hun vaste nummer, zodat afvinken ook werkt voordat Google ze heeft gezien.
+if(velden.action==="lijst_toevoegen"&&Array.isArray(velden.items))velden.items.forEach(it=>{if(it&&!it.id)it.id=nieuwId("b")});
 const v={};Object.keys(velden).forEach(k=>{const x=velden[k];v[k]=typeof x==="object"&&x!==null?JSON.stringify(x):String(x===undefined||x===null?"":x)});
 v.rid=nieuwId("q");
 mijnVerzoeken[v.rid]={actie:v.action,op:Date.now()};
@@ -1080,8 +1114,10 @@ let naladenTimer=null;
 function straksLaden(ms){clearTimeout(naladenTimer);naladenTimer=setTimeout(()=>laad(),ms||1600)}
 
 let laatsteLaad=0,wachtRender=false;
-async function laad(){
+async function laad(forceer){
 if(!ingesteld())return;
+// Winkelstand: zolang de boodschappenlijst open staat niets binnenhalen, dan springt er niets terug.
+if(!forceer&&route().v==="lijst"&&D&&D.boodschappen&&D.boodschappen.length){if(wachtrij.length)verwerkWachtrij();return}
 laatsteLaad=Date.now();
 if(codeVraagOpen)return;
 if(!token()){vraagCode();return}
@@ -1462,6 +1498,8 @@ const SCHERMEN={vanavond:vanavondView,recepten:receptenView,recept:receptView,ko
 function render(){
 const r=route();
 {const pb=document.getElementById("pakBalk");if(pb)pb.remove();if(pak&&r.v!=="vanavond"&&r.v!=="weekmenu")pak=null}
+if(render.vorige==="lijst"&&r.v!=="lijst")setTimeout(()=>laad(),300);
+render.vorige=r.v;
 const main=$("inhoud");
 if(!ingesteld()){main.innerHTML="";main.appendChild(el("div",{class:"kaart midden"},el("h2",{text:"Bijna klaar"}),el("p",{text:"Plak de web-app-URL van het Recepten-script bovenin dit bestand, bij RECEPTEN_URL."})));return}
 document.body.classList.toggle("koken",r.v==="koken");
@@ -2838,6 +2876,14 @@ straksLaden(2500);
 
 /* ---------- Op de boodschappenlijst ---------- */
 // bronnen: [{receptId, f, weekId?}]. Rekent met de kast en met wat al gepland is.
+
+// Verse dingen: zelfde ding = één regel ("gesneden boerenkool" en "Boerenkool" zijn hetzelfde).
+const VERS_WEG=/\b(grof|fijn|gesneden|gewassen|verse?|geraspte?|biologische?|bio|los|losse)\b/g;
+function versNorm(n){return String(n||"").toLowerCase().replace(/\(.*?\)/g,"").replace(VERS_WEG,"").replace(/\s+/g," ").trim().replace(/('s|en|s)$/,"")}
+function versNaam(n){const t=String(n||"").replace(/\(.*?\)/g,"").replace(new RegExp(VERS_WEG.source,"gi"),"").replace(/\s+/g," ").trim();return t?t.charAt(0).toUpperCase()+t.slice(1):n}
+// Gangbare verpakkingen (± gewicht) van verse dingen, om naar hele stuks of zakken af te ronden.
+const VERS_PAKKEN=[[/^boerenkool/,"zak",500],[/^(rode|witte|spits|savooie)\s?kool/,"stuk",1000],[/^broccoli/,"stuk",450],[/^bloemkool/,"stuk",700],[/champignon/,"bakje",250],[/(snoep|cherry|snack)tomaat|snoeptomaten/,"bakje",250],[/^taug/,"zak",200],[/^paksoi/,"stuk",200],[/^courgette/,"stuk",300],[/^aubergine/,"stuk",300],[/^wortel/,"zak",1000],[/^prei/,"stuk",250],[/^komkommer/,"stuk",400],[/^(runder)?gehakt/,"pak",500],[/^kipdij/,"pak",1000],[/^spekreepje|^spekje/,"bakje",150],[/^rucola/,"zak",75],[/^spinazie/,"zak",300]];
+function versPak(naam){const n=versNorm(naam);const x=VERS_PAKKEN.find(v=>v[0].test(n));return x?[x[1],x[2]]:null}
 function lijstRijen(bronnen){
 const res=reserveringen(bronnen.map(b=>b.weekId).filter(Boolean));
 const prod={},vers={},twijfels={};
@@ -2846,8 +2892,9 @@ effectieveIngredienten(b.receptId,b.f,ketoPorties(b.receptId,Math.round(b.f*basi
 const i=e.i,p=productVan(i,twijfels);
 if(p){const x=prod[p.id]=prod[p.id]||{p:p,som:0,receptId:b.receptId};x.som+=deelVan(i,e.f,p);return}
 const s=schaal(i,e.f);
-const k=i.naam.toLowerCase().trim().replace(/('s|en|s)$/,"")+"|"+(s.e||"");
-const x=vers[k]=vers[k]||{naam:i.naam,e:s.e,h:0,leeg:s.h===null,eenheid:i.eenheid,afdeling:i.afdeling||raadAfdeling(i.naam),winkel:i.winkel,receptId:b.receptId,keto:e.keto};
+const k=versNorm(i.naam)+"|"+(s.e||"");
+const x=vers[k]=vers[k]||{naam:versNaam(i.naam),e:s.e,h:0,leeg:s.h===null,eenheid:i.eenheid,afdeling:i.afdeling||raadAfdeling(i.naam),winkel:i.winkel,receptId:b.receptId,keto:e.keto};
+if(x.receptId.split(",").indexOf(b.receptId)===-1)x.receptId+=","+b.receptId;
 if(x.keto&&!e.keto)x.keto=false;
 if(s.h!==null)x.h+=s.h;
 });
@@ -2865,16 +2912,27 @@ const tekort=Math.max(0,nodig-vrij);
 aan=tekort>0;aantal=tekort||nodig;
 tekst=aantal+" "+meervoud(p.verpakking,aantal)+" "+p.naam;
 noot=(Number(p.aantal)||0)+" in de kast"+(res[p.id]?", "+res[p.id].aantal+" al gepland":"")+(aan?"":": genoeg");
+var eenheid=p.verpakking;
+const pk=(p.verpakking==="g"||p.verpakking==="ml")?versPak(p.naam):null;
+if(pk&&aantal>0){const n=Math.max(1,Math.ceil(aantal/pk[1]-0.08));noot+=" · nodig ±"+Math.round(aantal)+" "+p.verpakking;aantal=n;eenheid=pk[0];tekst=n+" "+meervoud(pk[0],n)+" "+p.naam}
+else if(p.verpakking==="st"&&aantal>0)aantal=Math.ceil(aantal-1e-9);
 }
 if(opLijst(p.id)){aan=false;noot+=" · staat al op de lijst"}
-rijen.push({aan:aan,tekst:tekst,noot:noot,item:{naam:p.naam,hoeveelheid:aantal,eenheid:p.verpakking,winkel:p.winkel||"Lidl",afdeling:p.afdeling,productId:p.id,receptId:x.receptId}});
+rijen.push({aan:aan,tekst:tekst,noot:noot,item:{naam:p.naam,hoeveelheid:aantal,eenheid:p.soort==="niveau"?p.verpakking:eenheid,winkel:p.winkel||"Lidl",afdeling:p.afdeling,productId:p.id,receptId:x.receptId}});
 });
 Object.keys(vers).forEach(k=>{
 const x=vers[k];
 const meestal=x.eenheid==="naar smaak"||x.eenheid==="snufje"||((x.eenheid==="tl"||x.eenheid==="el")&&x.afdeling==="Sauzen & kruiden");
 const al=opLijst("",x.naam);
-const h=x.leeg?"":(x.eenheid==="st"||x.eenheid===""?getal(x.h):getal(x.h)+" "+meervoud(x.e,x.h));
-rijen.push({aan:!meestal&&!al,tekst:(h?h+" ":"")+x.naam,noot:meestal?"meestal in huis: vink aan als het op is":al?"staat al op de lijst":x.keto?"voor de keto-portie":"",item:{naam:x.naam,hoeveelheid:x.leeg?"":x.h,eenheid:x.eenheid==="naar smaak"?"":x.e,winkel:x.winkel||"Lidl",afdeling:x.afdeling,receptId:x.receptId}});
+// Altijd hele verpakkingen: geen ½ komkommer, maar 1; 650 g boerenkool wordt 2 zakken.
+let noot2="";
+if(!x.leeg){
+const pak=versPak(x.naam);
+if((x.e==="st"||!x.e)&&x.h>0){const n=Math.ceil(x.h-1e-9);if(n!==x.h)noot2="nodig: "+getal(Math.round(x.h*10)/10);x.h=n}
+else if(pak&&(x.e==="g"||x.e==="ml")&&x.h>0){const n=Math.ceil(x.h/pak[1]-0.08);noot2="nodig ±"+Math.round(x.h)+" "+x.e+", "+pak[0]+" ±"+pak[1]+" "+x.e;x.h=Math.max(1,n);x.e=pak[0]}
+}
+const h=x.leeg?"":(x.e==="st"||x.e===""?getal(x.h):getal(x.h)+" "+meervoud(x.e,x.h));
+rijen.push({aan:!meestal&&!al,tekst:(h?h+" ":"")+x.naam,noot:meestal?"meestal in huis: vink aan als het op is":al?"staat al op de lijst":[x.keto?"voor de keto-portie":"",noot2].filter(Boolean).join(" · "),item:{naam:x.naam,hoeveelheid:x.leeg?"":x.h,eenheid:x.eenheid==="naar smaak"?"":x.e,winkel:x.winkel||"Lidl",afdeling:x.afdeling,receptId:x.receptId}});
 });
 return{rijen:rijen,twijfels:twijfels};
 }
@@ -2976,64 +3034,130 @@ return{naam:p?p.naam:naam,hoeveelheid:h||(p?1:""),eenheid:e||(p?p.verpakking:"")
 }
 let lijstWinkel="Lidl";
 function actiefOnderweg(){const o=D.onderweg;return o&&o.winkel&&Date.now()-Number(o.sinds||0)<4*36e5?o:null}
+/* ---------- De boodschappenlijst (zoals To Do) ----------
+   Eén rustige kolom: rondje, naam, klein de hoeveelheid en waarvoor. Op volgorde van de looproute.
+   Alles verandert meteen op het toestel; Google krijgt het via de wachtrij zodra er bereik is.
+   Zolang de lijst open staat, haalt de app niets nieuws binnen (geen terugspringen in de winkel). */
+let lijstKarOpen=false,lijstAndereOpen=false;
+// De looproute door de Lidl aan de August Allebéplein.
+function lidlRang(b){
+const n=String(b.naam||"").toLowerCase(),a=b.afdeling||"";
+if(/knakworst/.test(n))return 18;
+if(/augurk/.test(n))return 17;
+if(/\beieren\b|\bei\b|kipster/.test(n))return 19;
+if(/toilet|wc-|keukenpapier|vochtig/.test(n))return 15;
+if(/reinig|afwas|wasmiddel|spons|schoonmaak|zeep|vaatwas|afvalzak|borstel/.test(n)||a==="Huishouden")return 16;
+if(/kokosmelk/.test(n))return 16.6;
+if(/amandel|noot|noten|pinda|cashew|walnoot|pijnboom/.test(n)||a==="Noten & zaden")return 14;
+if(/siroop|limo|frisdrank|red bull|cola|water|sap\b|tomatensap/.test(n)||a==="Dranken")return 13;
+if(/diepvries|visstick|frikandel|kibbeling|edamame|bevroren/.test(n)||a==="Diepvries")return 12;
+if(/haver|amandelmelk|sojamelk|plantaardig/.test(n)||a==="Plantaardig")return 11;
+if(/yoghurt|kwark|melk|room|boter|cottage|zuivel/.test(n)||a==="Zuivel & eieren")return 10;
+if(/kaas|gouda|grana|parmez|halloumi|feta|mozzarella|danish/.test(n)||a==="Kaas")return 9;
+if(/spek|rookworst|salami|chorizo|\bham\b|bacon/.test(n))return 8;
+if(/koffie|ncc|espresso|\bthee\b/.test(n)||a==="Koffie & thee")return 7;
+if(/kip|gehakt|rund|varken|lam\b|zalm|\bvis\b|biefstuk|lappen|vlees/.test(n)||a==="Vlees & vis")return 6;
+if(/aardappel|kriel/.test(n))return 4;
+if(/lente-?ui|bosui/.test(n))return 5;
+if(/\bui\b|uien|sjalot|knoflook|rode peper|pepers?\b|gember/.test(n))return 3;
+if(a==="Groente & fruit"||/kool|paksoi|spinazie|\bsla\b|komkommer|tomaat|tomaten|paprika|courgette|aubergine|wortel|prei|champignon|broccoli|avocado|appel|citroen|limoen|banaan|selderij|taug|radijs|peterselie|koriander|basilicum|rucola|bonen|sperzie|mais|druif|peer|mandarijn|sinaas|pompoen|bieten|munt|bieslook|dille/.test(n))return 5;
+if(a==="Sauzen & kruiden"&&/kruid|poeder|gemalen|komijn|kurkuma|oregano|kaneel|nootmuskaat|garam|kerrie|laurier|peper|zout|chilivlok|piment|tijm|rozemarijn/.test(n))return 2;
+if(/rijst|pasta|spaghetti|penne|macaroni|tagliatelle|noedel|tortilla|wrap|couscous|bulgur|gnocchi/.test(n)||a==="Pasta & rijst")return 1;
+if(a==="Brood")return 1.5;
+if(a==="Conserven"||a==="Wereldkeuken"||a==="Sauzen & kruiden"||a==="Broodbeleg"||a==="Bakken")return 16.6;
+return 16.8;
+}
+function routeSort(winkel){return (x,y)=>winkel==="Lidl"?(lidlRang(x)-lidlRang(y))||x.naam.localeCompare(y.naam,"nl"):(afdelingIndex(x.afdeling)-afdelingIndex(y.afdeling))||x.naam.localeCompare(y.naam,"nl")}
+function lijstHoeveelheid(b){
+const h=Number(b.hoeveelheid)||0;if(!h)return "";
+const e=b.eenheid||"";
+if(!e||e==="st")return getal(Math.ceil(h-1e-9));
+return getal(Math.round(h*100)/100)+" "+meervoud(e,h);
+}
+function lijstWaarom(b){
+const w=[];
+String(b.receptId||"").split(",").filter(Boolean).forEach(id=>{if(IX.recept[id])w.push(IX.recept[id].titel.replace(/:.*$/,"").replace(/ met .*/,"").toLowerCase())});
+if(w.length)return "voor "+w.join(", ");
+if(b.toegevoegdDoor==="Voorraad")return "aanvullen";
+return "";
+}
+function lijstZetLokaal(b,velden){
+Object.assign(b,velden);
+const v={action:"lijst_zet",id:b.id,persoon:eigenaar()||(actiefOnderweg()?actiefOnderweg().persoon:"")};
+Object.keys(velden).forEach(k=>{if(k==="status"||k==="winkel"||k==="hoeveelheid"||k==="naam")v[k]=velden[k]});
+post(v);
+}
 function lijstView(m){
-const open=w=>D.boodschappen.filter(b=>b.winkel===w&&b.status!=="weg").length;
-m.appendChild(el("div",{class:"datum",text:"Boodschappen"}));
-m.appendChild(el("h1",{text:lijstWinkel==="AH"?"Albert Heijn":"Lidl"}));
-m.appendChild(ornament());
-const tabs=el("div",{class:"segmented"});
-["Lidl","AH"].forEach(w=>tabs.appendChild(el("button",{type:"button",class:lijstWinkel===w?"active":"",onclick:()=>{lijstWinkel=w;render()}},w+" ("+open(w)+")")));
-m.appendChild(tabs);
-m.appendChild(el("div",{class:"wb-knoppen"},el("button",{type:"button",class:"knop",onclick:startBoodschappen},"🛒 Nu boodschappen doen"),el("button",{type:"button",class:"knop",onclick:()=>ga("kast")},"🫙 Kast bekijken")));
+const open=w=>D.boodschappen.filter(b=>b.winkel===w&&b.status==="open").length;
+const hier=lijstWinkel,ander=hier==="Lidl"?"AH":"Lidl";
+m.appendChild(el("div",{class:"todo-kop"},el("h1",{class:"todo-titel",text:"Boodschappen"}),
+el("div",{class:"segmented todo-winkel"},["Lidl","AH"].map(w=>el("button",{type:"button",class:hier===w?"active":"",onclick:()=>{lijstWinkel=w;lijstAndereOpen=false;render()}},(w==="Lidl"?"Ik ben bij de Lidl":"Bij de AH")+" · "+open(w))))));
 const o=actiefOnderweg();
-if(o)m.appendChild(el("div",{class:"onderweg",text:o.persoon+" is onderweg naar de "+o.winkel+" (sinds "+new Date(Number(o.sinds)).toTimeString().slice(0,5)+")"}));
-const invoer=el("input",{type:"text",placeholder:"Iets toevoegen, bijv. 2 citroenen",autocomplete:"off","aria-label":"Toevoegen"});
+if(o)m.appendChild(el("div",{class:"onderweg",text:o.persoon+" is onderweg naar de "+o.winkel}));
+const items=D.boodschappen.filter(b=>b.winkel===hier&&b.status==="open").sort(routeSort(hier));
+const kar=D.boodschappen.filter(b=>b.winkel===hier&&b.status==="gekocht");
+const daar=D.boodschappen.filter(b=>b.winkel===ander&&b.status==="open").sort(routeSort(ander));
+const lijst=el("div",{class:"todo-lijst"});
+if(!items.length)lijst.appendChild(el("p",{class:"todo-leeg",text:kar.length?"Alles ligt in de kar! 🎉":"Niets op de lijst voor de "+hier+"."}));
+items.forEach(b=>lijst.appendChild(todoRij(b)));
+m.appendChild(lijst);
+// Toevoegen, onderaan zoals in To Do.
+const invoer=el("input",{type:"text",placeholder:"Toevoegen",autocomplete:"off","aria-label":"Toevoegen"});
 const voegToe=()=>{
 const t=invoer.value.trim();if(!t)return;
-const item=losItem(t,lijstWinkel);
-invoer.value="";
-wie(persoon=>{
-post({action:"lijst_toevoegen",persoon:persoon,items:[item]});
-D.boodschappen.push(Object.assign({id:nieuwId("tmp"),status:"open",toegevoegdDoor:persoon,receptId:""},item,{hoeveelheid:String(item.hoeveelheid)}));
-render();straksLaden();
-});
+const item=losItem(t,hier);invoer.value="";
+const bestaand=D.boodschappen.find(b=>b.status==="open"&&b.winkel===item.winkel&&(item.productId?b.productId===item.productId:kastNorm(b.naam)===kastNorm(item.naam)));
+if(bestaand){const h=(Number(bestaand.hoeveelheid)||0)+(Number(item.hoeveelheid)||0);lijstZetLokaal(bestaand,{hoeveelheid:h?String(h):""});render();return}
+const id=nieuwId("b");
+const pers=eigenaar()||"";
+post({action:"lijst_toevoegen",persoon:pers,items:[Object.assign({id:id},item)]});
+D.boodschappen.push(Object.assign({id:id,status:"open",toegevoegdDoor:pers,receptId:""},item,{hoeveelheid:String(item.hoeveelheid||"")}));
+render();
+setTimeout(()=>{const x=document.querySelector(".todo-toevoegen input");if(x)x.focus()},30);
 };
 invoer.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();voegToe()}});
-m.appendChild(el("div",{class:"lijst-plak"},el("div",{class:"toevoegen"},invoer,el("button",{type:"button",class:"knop hoofd",onclick:voegToe},"+"))));
-const items=D.boodschappen.filter(b=>b.winkel===lijstWinkel&&b.status!=="weg")
-.sort((a,b)=>(afdelingIndex(a.afdeling)-afdelingIndex(b.afdeling))||a.naam.localeCompare(b.naam,"nl"));
-if(!items.length)m.appendChild(el("p",{class:"sub",style:"margin-top:24px",text:"Niets op de lijst voor de "+lijstWinkel+"."}));
-let afd=null;
-const nogTeHalen=items.filter(b=>b.status!=="gekocht"),inKar=items.filter(b=>b.status==="gekocht");
-if(items.length&&!nogTeHalen.length)m.appendChild(el("p",{class:"sub",style:"margin-top:18px",text:"Alles ligt in de kar! 🎉"}));
-nogTeHalen.forEach(b=>{
-if(b.afdeling!==afd){afd=b.afdeling;m.appendChild(el("div",{class:"afdeling",text:afd||"Overig"}))}
-m.appendChild(itemRij(b));
-});
-if(inKar.length){m.appendChild(el("div",{class:"afdeling in-kar",text:"In de kar ("+inKar.length+")"}));inKar.forEach(b=>m.appendChild(itemRij(b)))}
-const gekocht=items.filter(b=>b.status==="gekocht").length;
-const ik=eigenaar();
-const knoppen=el("div",{class:"acties"});
-if(gekocht)knoppen.appendChild(el("button",{type:"button",class:"knop hoofd",onclick:klaarMetWinkel},"Klaar met de "+lijstWinkel+" ("+gekocht+" gekocht)"));
-if(o&&o.winkel===lijstWinkel)knoppen.appendChild(el("button",{type:"button",class:"knop",onclick:()=>{post({action:"onderweg",winkel:"",persoon:ik});D.onderweg=null;render();straksLaden()}},"Niet meer onderweg"));
-else knoppen.appendChild(el("button",{type:"button",class:"knop",onclick:()=>wie(p=>{post({action:"onderweg",winkel:lijstWinkel,persoon:p});D.onderweg={persoon:p,winkel:lijstWinkel,sinds:Date.now()};render();straksLaden()},"Wie gaat er?")},"Ik ga naar de "+lijstWinkel));
-m.appendChild(knoppen);
+m.appendChild(el("div",{class:"todo-toevoegen"},el("span",{class:"todo-plus",text:"+"}),invoer,el("button",{type:"button",class:"knop hoofd",onclick:voegToe},"Toevoegen")));
+// In de kar (ingeklapt).
+if(kar.length){
+m.appendChild(el("button",{type:"button",class:"todo-blok-kop",onclick:()=>{lijstKarOpen=!lijstKarOpen;render()}},(lijstKarOpen?"▾ ":"▸ ")+"In de kar ("+kar.length+")"));
+if(lijstKarOpen){const k=el("div",{class:"todo-lijst kar"});kar.sort(routeSort(hier)).forEach(b=>k.appendChild(todoRij(b)));m.appendChild(k)}
 }
-function itemRij(b){
-const waar=[];
-if(b.toegevoegdDoor==="Voorraad")waar.push("aanvullen: (bijna) op");
-String(b.receptId||"").split(",").filter(Boolean).forEach(id=>{if(IX.recept[id])waar.push("voor "+IX.recept[id].titel.toLowerCase())});
-const h=b.hoeveelheid&&Number(b.hoeveelheid)?getal(Number(b.hoeveelheid))+(b.eenheid&&b.eenheid!=="st"?" "+meervoud(b.eenheid,b.hoeveelheid):"")+" ":"";
-const wissel=()=>{
-const nieuw=b.status==="gekocht"?"open":"gekocht";
-b.status=nieuw;
-post({action:"lijst_zet",id:b.id,status:nieuw,persoon:eigenaar()||(actiefOnderweg()?actiefOnderweg().persoon:"")});
-render();
-};
-return el("div",{class:"item"+(b.status==="gekocht"?" gekocht":"")},
-el("button",{type:"button",class:"vink","aria-label":"Afvinken",onclick:wissel}),
-el("div",{class:"wat",onclick:wissel},h+b.naam,el("span",{class:"waarom"},el("span",{class:"stip "+(b.toegevoegdDoor||"")}),waar.join(" · ")||(b.toegevoegdDoor?"door "+b.toegevoegdDoor:""))),
-el("button",{type:"button",class:"mini","aria-label":"Aanpassen",onclick:()=>itemAanpassen(b)},"✎"));
+// Wat bij de andere winkel moet.
+if(daar.length){
+m.appendChild(el("button",{type:"button",class:"todo-blok-kop ander",onclick:()=>{lijstAndereOpen=!lijstAndereOpen;render()}},(lijstAndereOpen?"▾ ":"▸ ")+"Straks bij de "+ander+" ("+daar.length+")"));
+if(lijstAndereOpen){const k=el("div",{class:"todo-lijst ander"});daar.forEach(b=>k.appendChild(todoRij(b)));m.appendChild(k)}
+}
+const knoppen=el("div",{class:"acties todo-acties"});
+if(kar.length)knoppen.appendChild(el("button",{type:"button",class:"knop hoofd",onclick:klaarMetWinkel},"Klaar met de "+hier+" ("+kar.length+" in de kar)"));
+if(o&&o.winkel===hier)knoppen.appendChild(el("button",{type:"button",class:"knop",onclick:()=>{post({action:"onderweg",winkel:"",persoon:eigenaar()});D.onderweg=null;render()}},"Niet meer onderweg"));
+else knoppen.appendChild(el("button",{type:"button",class:"knop",onclick:()=>wie(p=>{post({action:"onderweg",winkel:hier,persoon:p});D.onderweg={persoon:p,winkel:hier,sinds:Date.now()};render()},"Wie gaat er?")},"Ik ga naar de "+hier));
+m.appendChild(knoppen);
+m.appendChild(el("div",{class:"acties"},el("button",{type:"button",class:"stil-link",onclick:startBoodschappen},"🛒 Nieuwe lijst maken"),el("button",{type:"button",class:"stil-link",onclick:()=>ga("kast")},"🫙 Kast bekijken")));
+}
+function todoRij(b){
+const gekocht=b.status==="gekocht";
+const h=lijstHoeveelheid(b),waarom=lijstWaarom(b);
+const rij=el("div",{class:"todo-rij"+(gekocht?" gekocht":"")});
+const vink=el("button",{type:"button",class:"todo-vink","aria-label":gekocht?"Terug op de lijst":"In de kar",onclick:()=>{
+if(gekocht){lijstZetLokaal(b,{status:"open"});render();return}
+rij.classList.add("gekocht","wegglijden");
+lijstZetLokaal(b,{status:"gekocht"});
+setTimeout(render,380);
+}});
+const sub=[h,waarom].filter(Boolean).join(" · ");
+rij.appendChild(vink);
+rij.appendChild(el("div",{class:"todo-tekst",onclick:()=>todoActies(b)},el("span",{class:"todo-naam",text:b.naam}),sub?el("span",{class:"todo-sub",text:sub}):null));
+return rij;
+}
+function todoActies(b){
+const ander=b.winkel==="Lidl"?"AH":"Lidl";
+const body=el("div",{class:"todo-acties-dialoog"});
+const sluitEn=fn=>()=>{m.sluit();fn()};
+body.appendChild(el("button",{type:"button",class:"knop groot",onclick:sluitEn(()=>{lijstZetLokaal(b,{winkel:ander,status:"open"});render();melding(b.naam+" staat nu bij de "+ander+".","Ongedaan",()=>{lijstZetLokaal(b,{winkel:ander==="AH"?"Lidl":"AH"});render()})})},"→ Liever bij de "+ander));
+body.appendChild(el("button",{type:"button",class:"knop groot",onclick:sluitEn(()=>{lijstZetLokaal(b,{winkel:ander,status:"open"});render();melding("Uitverkocht bij de "+b.winkel+"? "+b.naam+" staat nu bij de "+ander+".","Ongedaan",()=>{lijstZetLokaal(b,{winkel:ander==="AH"?"Lidl":"AH"});render()})})},"🚫 Hier uitverkocht → "+ander));
+body.appendChild(el("button",{type:"button",class:"knop groot",onclick:sluitEn(()=>{lijstZetLokaal(b,{status:"weg"});render();melding(b.naam+" is van de lijst.","Ongedaan",()=>{lijstZetLokaal(b,{status:"open"});render()})})},"✕ Van de lijst (niet nodig)"));
+body.appendChild(el("button",{type:"button",class:"knop groot stil",onclick:sluitEn(()=>itemAanpassen(b))},"✎ Aanpassen"));
+const m=modal(b.naam,body,[["Sluiten",()=>m.sluit()]]);
 }
 // Eén regel aanpassen: naam, hoeveelheid, winkel of weghalen.
 function itemAanpassen(b){
@@ -3086,9 +3210,9 @@ const m=modal("Klaar met de "+lijstWinkel,body,[
 ["Klaar",()=>{
 const ids=Object.keys(inKast).filter(k=>inKast[k]);
 wie(persoon=>{
-post({action:"lijst_klaar",winkel:lijstWinkel,inKast:ids,koelkast:Object.keys(inKoel).filter(k=>inKoel[k]),persoon:persoon});
-const wz=[];
-kast.forEach(b=>{if(!inKast[b.id])return;const p=IX.product[b.productId];if(p.soort==="niveau")wz.push({productId:p.id,niveau:"vol"});else wz.push({productId:p.id,delta:b.eenheid===p.verpakking||!b.eenheid?(Number(b.hoeveelheid)||1):1})});
+const wz=[],deltas={};
+kast.forEach(b=>{if(!inKast[b.id])return;const p=IX.product[b.productId];if(p.soort==="niveau")wz.push({productId:p.id,niveau:"vol"});else{const pk=(p.verpakking==="g"||p.verpakking==="ml")?versPak(p.naam):null;const d=pk&&b.eenheid===pk[0]?(Number(b.hoeveelheid)||1)*pk[1]:b.eenheid===p.verpakking||!b.eenheid?(Number(b.hoeveelheid)||1):1;deltas[b.id]=d;wz.push({productId:p.id,delta:d})}});
+post({action:"lijst_klaar",winkel:lijstWinkel,inKast:ids,koelkast:Object.keys(inKoel).filter(k=>inKoel[k]),deltas:deltas,persoon:persoon});
 pasVoorraadLokaalAan(wz);
 gekocht.forEach(b=>{b.status="weg"});
 if(actiefOnderweg()&&D.onderweg.winkel===lijstWinkel)D.onderweg=null;
@@ -3159,7 +3283,8 @@ const rij=(label,kinderen,klas)=>{const r=el("div",{class:"plank-rij "+(klas||""
 const bowlIcoon=el("span",{class:"chip-icoon"});bowlIcoon.innerHTML=BOWL_SVG;
 p.appendChild(rij("Dagspecials",[
 hubChip({soort:"bowl"},"Sannie-Bowl","special bowl",bowlIcoon),
-hubChip({soort:"mealprep"},"Mealprep","special mealprep",el("span",{class:"chip-icoon",text:"🧊"}))]));
+hubChip({soort:"mealprep"},"Mealprep","special mealprep",el("span",{class:"chip-icoon",text:"🧊"})),
+hubChip({soort:"restjes"},"Restjesdag","special restjes",el("span",{class:"chip-icoon",text:"♻️"}))]));
 p.appendChild(rij("Vertrouwd",hubVertrouwd().map(r=>hubChip({soort:"recept",receptId:r.id},r.titel.replace(/:.*$/,"").replace(/ met .*/,""),"recept"))));
 const bij=D.recepten.filter(r=>isErbijType(r)&&!isLieverNiet(r)).slice(0,10);
 if(bij.length)p.appendChild(rij("Erbij",bij.map(r=>hubChip({soort:"erbij",receptId:r.id},"+ "+r.titel,"erbij"))));
@@ -3243,7 +3368,7 @@ function kiesDialoog(datum,alleenErbij){
 const body=el("div",{class:"kies-dialoog"});
 const tabs=el("div",{class:"segmented kies-tabs"}),lijst=el("div",{class:"kies-lijst"});
 const zoek=el("input",{type:"search",class:"tekst",placeholder:"Zoek een recept"});
-const bronnen=alleenErbij?[["erbij","Erbij"],["alles","Alles"]]:[["vertrouwd","Vertrouwd"],["mealprep","🧊 Mealprep"],["vriezer","Uit de vriezer"],["bank","🪑 Bank"],["alles","Alles"]];
+const bronnen=alleenErbij?[["erbij","Erbij"],["alles","Alles"]]:[["vertrouwd","Vertrouwd"],["restjes","♻️ Restjes"],["mealprep","🧊 Mealprep"],["vriezer","Uit de vriezer"],["bank","🪑 Bank"],["alles","Alles"]];
 let tab=alleenErbij?"erbij":kiesTab;
 const kies=info=>{m.sluit();if(info.soort==="mealprep"){mealprepDialoog(datum,info.receptId);return}const doel=document.createElement("div");doel.setAttribute("data-drop","dag");doel.setAttribute("data-datum",datum);sleepOpDag(info,datum,doel);sleepGeluid("neer")};
 const knop=(info,titel,sub)=>el("button",{type:"button",class:"mp-keus",onclick:()=>kies(info)},titel,sub?el("small",{text:" · "+sub}):null);
@@ -3253,6 +3378,7 @@ lijst.innerHTML="";const q=zoek.value.trim().toLowerCase();
 const past=r=>!q||(r.titel+" "+r.tags).toLowerCase().indexOf(q)!==-1;
 let rij=[];
 if(tab==="vertrouwd")rij=hubVertrouwd().filter(past).map(r=>knop({soort:"recept",receptId:r.id},r.titel,Number(r.tijd)?r.tijd+" min":""));
+else if(tab==="restjes")rij=restjesVoorstellen().filter(x=>past(x.r)).slice(0,14).map(x=>knop({soort:"recept",receptId:x.r.id},x.r.titel,x.gebruikt.length?"maakt op: "+x.gebruikt.join(", "):"restjesrecept"));
 else if(tab==="mealprep")rij=D.recepten.filter(r=>tagsVan(r).indexOf("mealprep")!==-1&&!isLieverNiet(r)&&past(r)).map(r=>knop({soort:"mealprep",receptId:r.id},r.titel,"groot koken"));
 else if(tab==="vriezer")rij=vriezerRestjes().filter(x=>IX.recept[x.synoniemen]).map(x=>knop({soort:"vriezer",productId:x.id,receptId:x.synoniemen},x.naam,x.aantal+" porties"));
 else if(tab==="bank")rij=(D.parkeer||[]).filter(x=>IX.recept[x.receptId]&&past(IX.recept[x.receptId])).map(x=>knop({soort:"recept",receptId:x.receptId,parkeerId:x.id},IX.recept[x.receptId].titel,""));
@@ -3284,6 +3410,7 @@ hub.appendChild(hubPlank());
 const dagen=el("div",{class:"hub-dagen"});
 for(let k=0;k<7;k++)dagen.appendChild(hubDag(plusDagen(ma,k)));
 hub.appendChild(dagen);
+{const st=blijftOverStrook();if(st)hub.appendChild(st)}
 if(!opties.klein)hub.appendChild(boodschappenKnop());
 hub.appendChild(el("p",{class:"uitleg midden hub-tip",text:"Tik op een kaartje of op ✋ verplaats, en tik daarna op een dag om het neer te zetten (of op de bank om het te parkeren). + voegt iets toe, − haalt het weg. Tik op een dag voor de kok en het aantal personen."}));
 m.appendChild(hub);
@@ -3452,6 +3579,7 @@ verschuif(moves);return;
 }
 if(info.soort==="bowl"){render();bowlGedropt(datum,document.querySelector('.hub-dag[data-datum="'+datum+'"]'));return}
 if(info.soort==="mealprep"){render();mealprepDialoog(datum,info.receptId);return}
+if(info.soort==="restjes"){render();restjesDialoog(datum);return}
 if(info.soort==="erbij"||info.soort==="bij"){
 const w=weekmenuOp(datum);if(!w)return;
 const oudDoel=w.erbij;
@@ -3508,6 +3636,56 @@ melding(titel+" staat op de parkeerplaats.","Ongedaan",()=>{parkeerWegLokaal(pid
 }else{
 parkeerLokaal(info.receptId);render();melding(titel+" staat op de parkeerplaats.");
 }
+}
+
+
+/* ---------- Restjes ----------
+   De app rekent zelf uit wat er na de geplande gerechten overblijft in de koelkast, en zoekt
+   recepten die dat opmaken (recepten met de tag "restjes" eerst). Geen tussenkomst nodig. */
+function blijftOver(){
+const res=reserveringen();
+return koelkastItems().map(p=>{
+const a=Number(p.aantal)||0,r=res[p.id]?res[p.id].som||res[p.id].aantal||0:0;
+const rest=Math.max(0,a-r);
+return {p:p,rest:rest,deel:a?rest/a:0,dagen:dagenTot(p.houdbaarTot)};
+}).filter(x=>x.rest>0.05&&x.p.soort!=="restje"&&x.dagen<=10).sort((x,y)=>x.dagen-y.dagen);
+}
+function overTekst(x){
+const p=x.p,v=p.verpakking||"";
+let h;
+if(v==="g"||v==="ml")h=Math.round(x.rest)+" "+v;
+else if(x.rest<0.95&&x.rest>0)h=(x.rest<0.4?"een stukje":x.rest<0.7?"de helft":"het grootste deel");
+else h=getal(Math.round(x.rest*10)/10)+" "+meervoud(v,x.rest);
+return p.naam.replace(/\s*\(.*?\)/,"")+" ("+h+(x.dagen<=2?", op!":"")+")";
+}
+function restjesVoorstellen(over){
+over=over||blijftOver();
+const gewicht={};over.forEach(x=>{gewicht[x.p.id]={w:1+Math.max(0,6-x.dagen)/2+Math.min(2,x.deel*2),naam:x.p.naam.replace(/\s*\(.*?\)/,"").toLowerCase()}});
+return D.recepten.filter(r=>!isBowl(r)&&!isLieverNiet(r)&&!isErbijType(r)).map(r=>{
+const gebruikt={};let sc=0;
+(IX.ingr[r.id]||[]).forEach(i=>{const p=productVan(i);if(p&&gewicht[p.id]&&!gebruikt[p.id]){gebruikt[p.id]=1;sc+=gewicht[p.id].w}});
+const ids=Object.keys(gebruikt);
+const isRest=tagsVan(r).indexOf("restjes")!==-1;
+return {r:r,score:sc+(isRest&&ids.length?1.5:0)+(isRest?0.3:0),gebruikt:ids.map(id=>gewicht[id].naam)};
+}).filter(x=>x.gebruikt.length||tagsVan(x.r).indexOf("restjes")!==-1).sort((a,b)=>b.score-a.score);
+}
+function restjesDialoog(datum){
+const over=blijftOver(),lijst=restjesVoorstellen(over);
+const body=el("div",{class:"restjes-dlg"});
+body.appendChild(over.length?el("p",{class:"rest-over"},el("b",{text:"In de koelkast blijft over: "}),over.map(overTekst).join(", ")+"."):el("p",{class:"uitleg",text:"Er blijft niets bijzonders over. Hieronder de restjesrecepten om de koelkast leeg te maken."}));
+const box=el("div",{class:"kies-lijst"});
+lijst.slice(0,14).forEach(x=>box.appendChild(el("button",{type:"button",class:"mp-keus",onclick:()=>{
+m.sluit();
+if(datum){zetOpDag(datum,x.r.id);render();straksLaden(2500);const d=document.querySelector('.hub-dag[data-datum="'+datum+'"]');if(d)bowlFeest(d,"♻️ Restjesdag!");melding(dagNaam(datum)+" is restjesdag: "+x.r.titel+".")}
+else planDialoog(null,x.r.id);
+}},x.r.titel,x.gebruikt.length?el("small",{text:" · maakt op: "+x.gebruikt.join(", ")}):el("small",{text:" · restjesrecept"}))));
+body.appendChild(box);
+const m=modal(datum?"♻️ Restjesdag op "+dagNaam(datum).toLowerCase():"♻️ Wat maken we van de restjes?",body,[["Sluiten",()=>m.sluit()]]);
+}
+function blijftOverStrook(){
+const over=blijftOver();if(!over.length)return null;
+return el("div",{class:"over-strook"},el("span",{class:"over-label",text:"♻️ Blijft over"}),el("span",{class:"over-tekst",text:over.slice(0,6).map(overTekst).join(" · ")}),
+el("button",{type:"button",class:"knop klein-knop",onclick:()=>restjesDialoog(null)},"Ideeën"));
 }
 
 /* Mealprep: één keer groot koken. De ingrediënten schalen mee; wat over is gaat na het koken de vriezer in. */
@@ -4007,13 +4185,7 @@ m.appendChild(el("p",{class:"wb-som"},vs.nogNiet.length?"Voor: "+vs.nogNiet.map(
 const rijen=vs.rijen;
 rijen.forEach(rj=>{const k=wbKeuze[wbSleutel(rj)];if(k){if(k.aan!==undefined)rj.aan=k.aan;if(k.h!==undefined)rj.h=k.h;if(k.winkel)rj.item.winkel=k.winkel}});
 const onthoud=rj=>{wbKeuze[wbSleutel(rj)]={aan:rj.aan,h:rj.h,winkel:rj.item.winkel};telBij()};
-["Lidl","AH"].forEach(winkel=>{
-const deze=rijen.filter(r=>(r.item.winkel||"Lidl")===winkel).sort((a,b)=>afdelingIndex(a.item.afdeling)-afdelingIndex(b.item.afdeling)||a.item.naam.localeCompare(b.item.naam,"nl"));
-if(!deze.length)return;
-m.appendChild(el("h2",{class:"wb-winkel",text:winkel==="AH"?"Bij de AH halen":"Lidl"}));
-let afd=null;
-deze.forEach(rj=>{
-if(rj.item.afdeling!==afd){afd=rj.item.afdeling;m.appendChild(el("div",{class:"afdeling",text:afd||"Overig"}))}
+const maakRij=(rj,winkel)=>{
 const cb=el("input",{type:"checkbox"});cb.checked=rj.aan;
 const telbaar=rj.h>0&&(!rj.item.eenheid||["st","pak","zak","pot","fles","blik","bakje","doos","flesje","blikje","stuk"].indexOf(rj.item.eenheid)!==-1||(rj.item.productId&&IX.product[rj.item.productId]&&rj.item.eenheid===IX.product[rj.item.productId].verpakking));
 const hEl=el("b",{class:"wb-h"});
@@ -4025,8 +4197,19 @@ const rij=el("label",{class:"keus wb-rij"+(rj.aan?"":" uit")},cb,
 el("div",{class:"tekst2"},el("span",{},hEl," "+rj.item.naam),el("small",{},el("span",{class:"wb-bron "+rj.bron,text:rj.bron==="basis"?"basis":"recept"}),rj.noot?" "+rj.noot:"")),
 telbaar?el("span",{class:"wb-stepper"},el("button",{type:"button",class:"mini",onclick:e=>{e.preventDefault();stap(-1)}},"−"),el("button",{type:"button",class:"mini",onclick:e=>{e.preventDefault();stap(1)}},"+")):null,
 el("button",{type:"button",class:"mini",onclick:e=>{e.preventDefault();rj.item.winkel=rj.item.winkel==="AH"?"Lidl":"AH";onthoud(rj);render()}},"→ "+(winkel==="AH"?"Lidl":"AH")));
-m.appendChild(rij);
-});
+return rij;
+};
+["Lidl","AH"].forEach(winkel=>{
+const deze=rijen.filter(r=>(r.item.winkel||"Lidl")===winkel).sort((x,y)=>routeSort(winkel)(x.item,y.item));
+if(!deze.length)return;
+m.appendChild(el("h2",{class:"wb-winkel",text:winkel==="AH"?"Bij de AH halen":"Lidl"}));
+const rec=deze.filter(r=>r.bron!=="basis"),bas=deze.filter(r=>r.bron==="basis");
+if(rec.length){m.appendChild(el("div",{class:"afdeling",text:"Voor de gerechten"}));rec.forEach(rj=>m.appendChild(maakRij(rj,winkel)))}
+if(bas.length){
+const sleutel="aanvul"+winkel,aan=bas.filter(r=>r.aan).length;
+m.appendChild(el("button",{type:"button",class:"todo-blok-kop",onclick:()=>{wbOpen[sleutel]=!wbOpen[sleutel];render()}},(wbOpen[sleutel]?"▾ ":"▸ ")+"Aanvullen: vaste en slimme dingen ("+aan+" van "+bas.length+" aangevinkt)"));
+if(wbOpen[sleutel])bas.forEach(rj=>m.appendChild(maakRij(rj,winkel)));
+}
 });
 if(vs.open.length){
 const l=vs.open.filter(b=>b.winkel==="Lidl").length,a=vs.open.length-l;
@@ -4061,7 +4244,7 @@ function telBij(){zetKnop.textContent="Zet op de lijst ("+tel()+")"}
 m.appendChild(el("div",{class:"acties"},el("button",{type:"button",class:"knop",onclick:()=>{wbStap=2;render();window.scrollTo(0,0)}},"Terug"),zetKnop));
 m.appendChild(el("div",{class:"acties"},el("button",{type:"button",class:"stil-link",onclick:vastBeheer},"Vaste basis aanpassen")));
 }
-let wbExtra=[],wbKeuze={};
+let wbExtra=[],wbKeuze={},wbOpen={};
 function wbSleutel(rj){return rj.bron+"|"+(rj.item.productId||kastNorm(rj.item.naam))}
 
 // Controlerondje als los scherm (handig op de telefoon, door het huis).
