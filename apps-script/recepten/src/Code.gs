@@ -10,7 +10,7 @@
 // Eenmalig: zet bij Projectinstellingen → Scripteigenschappen de eigenschap SECRET_TOKEN
 // (dezelfde toegangscode als bij de gedichten) en voer daarna de functie installeer() uit.
 
-const VERSIE = '1.9';
+const VERSIE = '1.10';
 
 // Elk tabblad met zijn kolommen. De kolomnamen in rij 1 zijn precies deze woorden.
 const TABELLEN = {
@@ -116,6 +116,12 @@ function doPost(e) {
       vast_zet: () => vastZet(JSON.parse(d.item || '{}'), d.weg === 'ja'),
       vast_check: () => vastCheck(d),
       parkeer_zet: () => parkeerZet(d),
+      vast_gekocht: () => {
+        const ids = String(d.ids || '').split(',').filter(Boolean);
+        const vast = lees('Vast');
+        vast.forEach(v => { if (ids.indexOf(v.id) !== -1) { v.laatstGekocht = nuTekst(); v.check = ''; v.gecheckt = ''; } });
+        schrijfAlles('Vast', vast);
+      },
       parkeer_weg: () => verwijderRijen('Parkeer', r => r.id === d.id),
       restje_zet: () => restjeZet(d, persoon),
       naar_vriezer: () => naarVriezer(d, persoon)

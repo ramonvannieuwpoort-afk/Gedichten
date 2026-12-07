@@ -60,6 +60,12 @@ async def functies(br):
     check(await pg.locator("#modal h2",has_text="Sannie-Bowl").count()==1,"Sannie-Bowl landt op een dag")
     await pg.evaluate("modalOpen&&modalOpen.sluit()");await pg.wait_for_timeout(300)
     check(await pg.locator(".sleep-kaart").count()==0,"geen sleepkaart achtergebleven")
+    # boodschappen doen
+    await pg.goto(B+"#vanavond");await pg.wait_for_timeout(600)
+    check(await pg.locator(".bs-blok").count()==1,"boodschappenknop op het startscherm")
+    await pg.evaluate("startBoodschappen()");await pg.wait_for_timeout(600)
+    if await pg.locator(".check-klaar").count():await pg.locator(".check-klaar").click();await pg.wait_for_timeout(600)
+    check(await pg.evaluate("wbStap")==3 and await pg.locator(".wb-zet").count()==1,"check leidt naar de lijst")
     # kookwekker
     await pg.goto(B+"#koken/"+voor[0]);await pg.wait_for_timeout(500)
     await pg.evaluate("startTimer('Test',5,'');startTimer('Test 2',3,'')");await pg.wait_for_timeout(1200)

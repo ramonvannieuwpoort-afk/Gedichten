@@ -654,6 +654,7 @@ h2.hub-weeknaam{font-size:28px}
 .hub-chip.special{font-weight:600;padding:5px 15px 5px 6px;font-size:17px}
 .hub-chip.bowl{background:linear-gradient(135deg,#fff4cf,#f6d77a);border-color:#e0a93b;color:#5a3d0e}
 .hub-chip.mealprep{background:linear-gradient(135deg,#e6f7f8,#b6e6ea);border-color:#13c9d5;color:#0d4f55}
+.hub-chip.mealprep-recept{background:#effafb;border-color:#9edfe5;color:#0d4f55}
 .chip-icoon{display:inline-block;width:34px;height:34px;margin-right:6px;font-size:24px;line-height:34px;text-align:center}
 .chip-icoon .bowl-svg{width:34px;height:34px}
 .hub-chip.wiebel{-webkit-animation:bowlWiebel .25s 2;animation:bowlWiebel .25s 2}
@@ -726,6 +727,48 @@ body.hub-slepen-mealprep .hub-dag.sleep-doel{background:rgba(19,201,213,.2)!impo
 .hub-chip{font-size:15px;padding:6px 11px}
 }
 .keus.vers-rest{display:block}.keus-in{display:flex;align-items:center;cursor:pointer}.keus-in input[type=checkbox]{flex:0 0 auto;width:26px;height:26px;margin:0 12px 0 0}.rest-keus{margin:6px 0 2px 38px}
+.vanavond-kaart.compact{padding:16px 20px 14px;text-align:left;border-left:6px solid var(--lijn)}
+.vanavond-kaart.compact.Ramon{border-left-color:var(--ramon)}.vanavond-kaart.compact.Sanne{border-left-color:var(--sanne)}.vanavond-kaart.compact.Samen{border-left-color:var(--ramon);border-image:linear-gradient(var(--ramon),var(--sanne)) 1 100%}
+.vk-boven{display:flex;align-items:center;justify-content:space-between}
+.vanavond-kaart.compact .vanavond-label{margin:0}
+.vk-kok{display:inline-flex;align-items:center;font-size:15px;color:var(--zacht)}.vk-kok .kok-badge{width:26px;height:26px;font-size:13px;margin-right:6px}
+.vk-titel{margin:4px 0 2px!important;font-size:28px!important;line-height:1.2;text-align:left}
+.vk-bij{font-size:17px;color:var(--zacht);font-style:italic;font-weight:400}
+.vk-regel{display:flex;flex-wrap:wrap;align-items:center;margin:2px 0 10px}
+.vk-regel .begin-regel{margin:0 12px 0 0}
+.vk-meta{font-size:15px;color:var(--zacht);font-style:italic}
+.vk-knoppen .knop{margin:0 8px 0 0}
+.vk-meer{min-width:54px;font-size:22px;letter-spacing:.1em}
+.meer-keuzes .knop{display:block;width:100%;margin:0 0 8px}
+.bs-blok{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;margin:14px auto 18px;max-width:900px}
+.bs-knop{flex:1;display:flex;align-items:center;text-align:left;padding:14px 20px;border-radius:16px;border:none;background:var(--accent);color:#fff;font:inherit;cursor:pointer;box-shadow:0 4px 14px rgba(181,101,74,.3)}
+.bs-blok.middel .bs-knop{background:#fffdf8;color:var(--inkt);border:1px solid var(--lijn);box-shadow:none;padding:10px 18px}
+.bs-icoon{font-size:34px;margin-right:16px}
+.bs-blok.middel .bs-icoon{font-size:26px}
+.bs-tekst b{display:block;font-size:23px;font-weight:600}
+.bs-blok.middel .bs-tekst b{font-size:19px}
+.bs-tekst small{display:block;font-size:15px;opacity:.85;font-style:italic}
+.bs-gedaan{margin-left:14px;font-size:15px}
+.bs-klein{border:none;background:none;color:var(--zacht);font:inherit;font-size:15px;font-style:italic;padding:6px;cursor:pointer}
+.gedaan-lijst{margin:6px 0 10px 20px;padding:0;font-size:17px;line-height:1.4}
+.check-kop{display:flex;justify-content:space-between;align-items:baseline;margin:4px 0 6px}
+.check-kop b{font-size:22px;font-weight:600}
+.check-teller{color:var(--zacht);font-style:italic;font-size:15px}
+.check-balk{height:7px;border-radius:4px;background:#efe9dd;overflow:hidden;margin-bottom:10px}
+.check-balk span{display:block;height:100%;width:0;background:#1d9e75;-webkit-transition:width .3s;transition:width .3s}
+.check-item{background:#fffdf8;border:1px solid var(--lijn);border-radius:14px;padding:10px 14px;margin:0 0 8px;-webkit-transition:border-color .2s;transition:border-color .2s}
+.check-item.bekeken{border-color:#9fd8c4}
+.check-item .segmented{margin-top:8px}
+.check-item.rij .check-naam{display:flex;align-items:center;justify-content:space-between}
+.check-tekst{flex:1;min-width:0}.check-tekst>span{font-size:19px}
+.check-naam small{display:block;color:var(--zacht);font-style:italic;font-size:14px}
+.check-chip{display:inline-block;margin-left:8px;padding:2px 9px;border-radius:999px;background:#faeeda;color:#633806;font-size:13px;vertical-align:2px}
+.check-item .segmented button.laag.active{background:#faeeda;color:#633806}
+@media (max-width:600px){.bs-tekst b{font-size:19px}.bs-icoon{font-size:28px;margin-right:12px}.vk-titel{font-size:23px!important}.bs-gedaan{margin:6px 0 0}}
+.weekhub,.weekhub *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.weekhub input{-webkit-user-select:text;user-select:text}
+body.hub-slepen,body.hub-slepen *{-webkit-user-select:none!important;user-select:none!important}
+.hub-chip{-webkit-tap-highlight-color:transparent}
 </style>
 </head>
 <body>
@@ -831,7 +874,7 @@ svg.innerHTML=`
 return svg;
 }
 
-const APP_VERSION="1.13.0";
+const APP_VERSION="1.15.0";
 // Plak hier de web-app-URL van het Recepten Apps Script (eindigt op /exec):
 const RECEPTEN_URL="https://script.google.com/macros/s/AKfycbxDoDzE2EqPLyzmtx573RPd7PWPYOGITEXFY9zDIcUCjJuRsmNN4Ba7uvyI1Bb1Iz9niA/exec";
 
@@ -1554,6 +1597,7 @@ el("button",{type:"button",class:"knop",onclick:()=>{later[w.id]=true;render()}}
 
 const bowlMa=bowlWeek();
 m.appendChild(vandaagKaart(bowlMa));
+m.appendChild(boodschappenKnop());
 // Lopende timers groot, zodat je ze ziet als je langsloopt.
 m.appendChild(el("p",{class:"midden"},el("button",{type:"button",class:"link thuis-wekker",onclick:nieuweWekkerDialoog},"⏱ Wekker zetten")));
 tekenTimers();
@@ -1588,24 +1632,19 @@ if(w.personen)gekozenPersonen[r.id]=Number(w.personen);
 const bowlVandaag=isBowl(r);
 if(bowlVandaag){const sl="recepten_bowlfeest_"+vandaag();if(!localStorage.getItem(sl)){try{localStorage.setItem(sl,"1")}catch(e){}setTimeout(()=>bowlFeest(null,"🥑 Het is Sannie-Bowl-Dag! 🥑"),500)}}
 const samen=w.kok==="Samen";
-return el("div",{class:"kaart vanavond-kaart"+(bowlVandaag?" bowl-vanavond":"")+(samen?" samen-vanavond":"")},el("div",{class:"plakband"}),
-el("div",{class:"vanavond-label",text:"Vanavond"}),
-bowlVandaag?el("div",{class:"bowl-vandaag",text:"🥑 Het is Sannie-Bowl-Dag! 🥑"}):null,
-samen&&!bowlVandaag?el("div",{class:"samen-vandaag",text:"♥ Vanavond koken jullie samen ♥"}):null,
-el("span",{class:"chip "+(w.kok||"")},kokTekst(w.kok)),
-el("h2",{},r.titel,kEmbleem(r)),
-el("div",{class:"meta"},[Number(r.tijd)?r.tijd+" minuten":"",personenVoor(r.id)+" personen",ketoPorties(r.id)?ketoPorties(r.id)+" keto":""].filter(Boolean).join(" · ")),
-w.gekookt==="ja"?null:beginRegel(r),
-erbijRij(r.id),
-cijferRegel(r.id,true),
-ketoFilter(r.letop,ketoPorties(r.id))?el("div",{class:"letop"},el("b",{},"Let op: "),ketoFilter(r.letop,ketoPorties(r.id))):null,
-w.gekookt==="ja"?el("p",{class:"uitleg",text:"Al gekookt. Smakelijk!"}):null,
-el("div",{},
-el("button",{type:"button",class:"knop hoofd",onclick:()=>startKoken(r.id)},"Start koken"),
-el("button",{type:"button",class:"knop",onclick:()=>lijstDialoog(bronnenMetErbij(r.id,factorVanPlan(w),w),{weekIds:[w.id],hoofd:r.id})},w.opLijst?"Op de lijst ✓":"Op de lijst"),
+const bij=erbijVan(r.id,w).map(id=>IX.recept[id]?IX.recept[id].titel:"").filter(Boolean);
+const meer=()=>{const mm=modal("Vanavond",el("div",{class:"meer-keuzes"},
+el("button",{type:"button",class:"knop",onclick:()=>{mm.sluit();planDialoog(vandaag())}},"Iets anders kiezen"),
+w.gekookt==="ja"?null:el("button",{type:"button",class:"knop",onclick:()=>{mm.sluit();vanavondNiet(w)}},"Vanavond niet"),
+el("button",{type:"button",class:"knop",onclick:()=>{mm.sluit();lijstDialoog(bronnenMetErbij(r.id,factorVanPlan(w),w),{weekIds:[w.id],hoofd:r.id})}},w.opLijst?"Op de lijst ✓":"Op de lijst zetten")),[["Sluiten",()=>mm.sluit()]])};
+return el("div",{class:"kaart vanavond-kaart compact "+(w.kok||"")+(bowlVandaag?" bowl-vanavond":"")+(samen?" samen-vanavond":"")},
+el("div",{class:"vk-boven"},el("span",{class:"vanavond-label",text:bowlVandaag?"🥑 Sannie-Bowl-Dag":"Vanavond"}),kokBadgeKlein(w.kok)),
+el("h2",{class:"vk-titel"},r.titel,kEmbleem(r),bij.length?el("small",{class:"vk-bij",text:" + "+bij.join(", ").toLowerCase()}):null),
+el("div",{class:"vk-regel"},w.gekookt==="ja"?el("span",{class:"sub",text:"Al gekookt. Smakelijk!"}):beginRegel(r),el("span",{class:"vk-meta",text:personenVoor(r.id)+" pers."+(ketoPorties(r.id)?" · "+ketoPorties(r.id)+" keto":"")})),
+el("div",{class:"vk-knoppen"},
+w.gekookt==="ja"?null:el("button",{type:"button",class:"knop hoofd",onclick:()=>startKoken(r.id)},"Start koken"),
 el("button",{type:"button",class:"knop",onclick:()=>ga("recept/"+r.id)},"Recept"),
-el("button",{type:"button",class:"knop",onclick:()=>planDialoog(vandaag())},"Iets anders"),
-w.gekookt==="ja"?null:el("button",{type:"button",class:"knop",onclick:()=>vanavondNiet(w)},"Vanavond niet")));
+el("button",{type:"button",class:"knop vk-meer","aria-label":"Meer",onclick:meer},"⋯")));
 }
 if(dagStatus(vandaag())!=="koken"){
 const st=DAG_STATUS.find(x=>x[0]===dagStatus(vandaag()));
@@ -1634,6 +1673,7 @@ el("button",{type:"button",class:"knop hoofd",onclick:()=>planDialoog(vandaag())
 el("button",{type:"button",class:"knop",onclick:verrasMe},"Verras me")));
 return k;
 }
+function kokBadgeKlein(kok){return kok?el("span",{class:"vk-kok"},hubKokBadge(kok),el("span",{text:kokTekst(kok)})):null}
 function beginRegel(r){
 const tijd=Number(r.tijd)||0,eet=naarMin(eettijd()),start=eet-tijd;
 const nu=new Date(),nuMin=nu.getHours()*60+nu.getMinutes();
@@ -1711,7 +1751,7 @@ el("a",{href:"#lijst",onclick:()=>{lijstWinkel="Lidl"}},el("b",{text:String(l)})
 el("a",{href:"#lijst",onclick:()=>{lijstWinkel="AH"}},el("b",{text:String(a)}),el("small",{text:"AH"}))),
 o?el("div",{class:"onderweg",text:o.persoon+" is onderweg naar de "+o.winkel}):null,
 el("div",{class:"toevoegen"},inp,el("button",{type:"button",class:"knop hoofd",onclick:zet},"+")),
-el("button",{type:"button",class:"knop wb-thuis",onclick:e=>{e.stopPropagation();wbStap=1;ga("weekboodschappen")}},"🧺 Weekboodschappen maken")));
+el("button",{type:"button",class:"knop wb-thuis",onclick:e=>{e.stopPropagation();ga("kast")}},"🫙 Kast bekijken")));
 }
 function kastBlok(){
 const op=bijnaOp();
@@ -1774,7 +1814,7 @@ zoek.addEventListener("input",()=>{receptZoek=zoek.value;tekenRaster()});
 m.appendChild(el("div",{class:"zoekbalk"},zoek));
 m.appendChild(el("button",{type:"button",class:"knop rang-knop",onclick:()=>ga("ranglijst")},"🏆 Ranglijst"));
 const seg=el("div",{class:"segmented filters"});
-[["alle","Alle"],["fav","♥ Favorieten"],["snel","Snel"],["keto","Keto"]].forEach(([k,label])=>seg.appendChild(el("button",{type:"button",class:receptFilter===k?"active":"",onclick:()=>{receptFilter=k;render()}},label)));
+[["alle","Alle"],["fav","♥ Favorieten"],["snel","Snel"],["keto","Keto"],["mealprep","🧊 Mealprep"]].forEach(([k,label])=>seg.appendChild(el("button",{type:"button",class:receptFilter===k?"active":"",onclick:()=>{receptFilter=k;render()}},label)));
 m.appendChild(seg);
 const tags={};D.recepten.forEach(r=>String(r.tags||"").split(",").map(t=>t.trim().toLowerCase()).filter(Boolean).forEach(t=>{tags[t]=(tags[t]||0)+1}));
 const tagRij=el("div",{style:"margin-top:10px"});
@@ -1790,6 +1830,7 @@ if(isLieverNiet(r)&&receptTag!=="liever-niet")return false;
 if(receptFilter==="fav"&&!isFavoriet(r.id))return false;
 if(receptFilter==="snel"&&!(Number(r.tijd)>0&&Number(r.tijd)<=30))return false;
 if(receptFilter==="keto"&&!isKeto(r)&&!isKetoOptie(r))return false;
+if(receptFilter==="mealprep"&&tagsVan(r).indexOf("mealprep")===-1)return false;
 if(receptTag&&String(r.tags||"").toLowerCase().split(",").map(t=>t.trim()).indexOf(receptTag)===-1)return false;
 if(z&&r.titel.toLowerCase().indexOf(z)===-1&&!(IX.ingr[r.id]||[]).some(i=>i.naam.toLowerCase().indexOf(z)!==-1))return false;
 return true;
@@ -2915,7 +2956,7 @@ m.appendChild(ornament());
 const tabs=el("div",{class:"segmented"});
 ["Lidl","AH"].forEach(w=>tabs.appendChild(el("button",{type:"button",class:lijstWinkel===w?"active":"",onclick:()=>{lijstWinkel=w;render()}},w+" ("+open(w)+")")));
 m.appendChild(tabs);
-m.appendChild(el("div",{class:"wb-knoppen"},el("button",{type:"button",class:"knop",onclick:()=>{wbStap=1;ga("weekboodschappen")}},"🧺 Weekboodschappen maken"),el("button",{type:"button",class:"knop",onclick:()=>ga("rondje")},"🔦 Controlerondje")));
+m.appendChild(el("div",{class:"wb-knoppen"},el("button",{type:"button",class:"knop",onclick:startBoodschappen},"🛒 Nu boodschappen doen"),el("button",{type:"button",class:"knop",onclick:()=>ga("kast")},"🫙 Kast bekijken")));
 const o=actiefOnderweg();
 if(o)m.appendChild(el("div",{class:"onderweg",text:o.persoon+" is onderweg naar de "+o.winkel+" (sinds "+new Date(Number(o.sinds)).toTimeString().slice(0,5)+")"}));
 const invoer=el("input",{type:"text",placeholder:"Iets toevoegen, bijv. 2 citroenen",autocomplete:"off","aria-label":"Toevoegen"});
@@ -3072,6 +3113,8 @@ hubChip({soort:"mealprep"},"Mealprep","special mealprep",el("span",{class:"chip-
 p.appendChild(rij("Vertrouwd",hubVertrouwd().map(r=>hubChip({soort:"recept",receptId:r.id},r.titel.replace(/:.*$/,"").replace(/ met .*/,""),"recept"))));
 const bij=D.recepten.filter(r=>isErbijType(r)&&!isLieverNiet(r)).slice(0,10);
 if(bij.length)p.appendChild(rij("Erbij",bij.map(r=>hubChip({soort:"erbij",receptId:r.id},"+ "+r.titel,"erbij"))));
+const mp=D.recepten.filter(r=>tagsVan(r).indexOf("mealprep")!==-1&&!isLieverNiet(r));
+if(mp.length)p.appendChild(rij("Mealprep",mp.map(r=>hubChip({soort:"mealprep",receptId:r.id},r.titel.replace(/:.*$/,"").replace(/ met .*/,""),"mealprep-recept"))));
 const vr=vriezerRestjes();
 if(vr.length)p.appendChild(rij("Uit de vriezer",vr.map(x=>hubChip({soort:"vriezer",productId:x.id,receptId:x.synoniemen},x.naam+" · "+x.aantal,"vriezer"))));
 const pk=(D.parkeer||[]).filter(x=>IX.recept[x.receptId]);
@@ -3139,16 +3182,17 @@ hub.appendChild(hubPlank());
 const dagen=el("div",{class:"hub-dagen"});
 for(let k=0;k<7;k++)dagen.appendChild(hubDag(plusDagen(ma,k)));
 hub.appendChild(dagen);
-const teDoen=D.weekmenu.filter(w=>w.receptId&&IX.recept[w.receptId]&&!w.gekookt&&!w.opLijst&&!uitVriezer(w)&&w.datum>=vandaag()&&w.datum>=ma&&w.datum<=zo);
-hub.appendChild(el("div",{class:"acties hub-acties"},
-el("button",{type:"button",class:"knop",onclick:()=>ga("weekboodschappen")},"🧺 Weekboodschappen"),
-teDoen.length?el("button",{type:"button",class:"knop hoofd",onclick:()=>lijstDialoog([].concat.apply([],teDoen.map(w=>bronnenMetErbij(w.receptId,factorVanPlan(w),w))),{weekIds:teDoen.map(w=>w.id)})},"Op de lijst ("+teDoen.length+" "+(teDoen.length===1?"dag":"dagen")+")"):null));
+if(!opties.klein)hub.appendChild(boodschappenKnop());
 hub.appendChild(el("p",{class:"uitleg midden hub-tip",text:"Sleep kaartjes op een dag. Houd een gerecht even vast om het te verplaatsen, te parkeren of weg te gooien. Tik op een dag voor de kok en het aantal personen."}));
 m.appendChild(hub);
 }
 
 /* De sleepmotor: één manier van slepen voor alles. */
 let sleep=null,sleepKlikNegeren=false;
+// De iPad wil bij lang indrukken tekst gaan selecteren (blauw). Dat gaat dan voor het slepen: hier tegenhouden.
+document.addEventListener("selectstart",e=>{const t=e.target&&e.target.nodeType===1?e.target:e.target&&e.target.parentNode;if((sleep||dagSleep)||(t&&t.closest&&t.closest(".weekhub")&&!t.closest("input,textarea")))e.preventDefault()});
+document.addEventListener("contextmenu",e=>{const t=e.target;if(t&&t.closest&&t.closest(".weekhub"))e.preventDefault()});
+function geenSelectie(){try{const g=window.getSelection&&window.getSelection();if(g&&g.removeAllRanges)g.removeAllRanges()}catch(x){}}
 document.addEventListener("touchmove",e=>{if(sleep&&sleep.actief)e.preventDefault()},{passive:false});
 function sleepBron(elm,info,opties){
 opties=opties||{};
@@ -3157,7 +3201,7 @@ elm.addEventListener("pointerdown",e=>{
 if(e.button!==undefined&&e.button!==0)return;
 if(sleep)return;
 e.stopPropagation();
-ontgrendelGeluid();
+ontgrendelGeluid();geenSelectie();
 const s={info:info,el:elm,sx:e.clientX,sy:e.clientY,x:e.clientX,y:e.clientY,actief:false,doel:null,pid:e.pointerId,direct:!!opties.direct};
 elm.classList.add("sleep-druk");
 if(opties.direct){try{elm.setPointerCapture(e.pointerId)}catch(x){}}
@@ -3182,7 +3226,7 @@ elm.addEventListener("click",e=>{if(sleepKlikNegeren){e.stopPropagation();e.prev
 }
 function sleepStart(s){
 if(sleep!==s||s.actief)return;
-s.actief=true;sleepKlikNegeren=true;
+s.actief=true;sleepKlikNegeren=true;geenSelectie();
 s.el.classList.remove("sleep-druk");
 const r=s.el.getBoundingClientRect();
 s.dx=Math.min(s.x-r.left,r.width-10);s.dy=s.y-r.top;s.px=r.left;s.py=r.top;s.vx=0;
@@ -3201,7 +3245,6 @@ if(s.info.soort==="dag"||s.info.soort==="bij"||s.info.parkeerId)document.body.ap
 s.zones=zones;
 try{s.el.setPointerCapture(s.pid)}catch(x){}
 try{if(navigator.vibrate)navigator.vibrate(15)}catch(x){}
-sleepGeluid("op");
 const stap=()=>{
 if(sleep!==s||!s.actief)return;
 const tx=s.x-s.dx,ty=s.y-s.dy;
@@ -3240,7 +3283,6 @@ s.doel=doel;
 if(!doel)return;
 doel.classList.add("sleep-doel");
 if(doel.getAttribute("data-drop")==="dag")doel.appendChild(el("span",{class:"sleep-hint",text:hint}));
-sleepGeluid("tik");
 }
 function sleepOpruimen(s){
 cancelAnimationFrame(s.raf);
@@ -3257,7 +3299,6 @@ const doel=afgebroken?null:s.doel,k=s.kloon;
 const vlieg=(r,fn,terug)=>{k.classList.add("landen");if(terug)k.classList.add("terug");k.style.webkitTransform=k.style.transform="translate3d("+r.left+"px,"+r.top+"px,0) rotate(0deg) scale("+(terug?1:0.92)+")";setTimeout(fn,terug?360:230)};
 sleepOpruimen(s);
 if(!doel){
-sleepGeluid("terug");
 vlieg(s.el.getBoundingClientRect(),()=>{k.remove();s.el.classList.remove("sleep-gat");sleep=null;if(wachtRender&&!bezig()){wachtRender=false;render()}},true);
 return;
 }
@@ -3265,7 +3306,7 @@ const soort=doel.getAttribute("data-drop");
 const r=soort==="dag"?(doel.querySelector(".hub-wat")||doel).getBoundingClientRect():doel.getBoundingClientRect();
 vlieg(r,()=>{
 k.remove();sleep=null;s.el.classList.remove("sleep-gat");
-sleepGeluid(soort==="weg"?"terug":soort==="dag"&&weekmenuOp(doel.getAttribute("data-datum"))?"ruil":"neer");
+if(soort==="dag"&&["dag","recept","vriezer","erbij","bij"].indexOf(s.info.soort)!==-1)sleepGeluid("neer");
 if(soort==="weg")sleepWeg(s.info);
 else if(soort==="park")sleepPark(s.info);
 else sleepOpDag(s.info,doel.getAttribute("data-datum"),doel);
@@ -3306,7 +3347,7 @@ const b=weekmenuOp(datum);const moves=[{w:van,naar:datum}];if(b)moves.push({w:b,
 verschuif(moves);return;
 }
 if(info.soort==="bowl"){render();bowlGedropt(datum,document.querySelector('.hub-dag[data-datum="'+datum+'"]'));return}
-if(info.soort==="mealprep"){render();mealprepDialoog(datum);return}
+if(info.soort==="mealprep"){render();mealprepDialoog(datum,info.receptId);return}
 if(info.soort==="erbij"||info.soort==="bij"){
 const w=weekmenuOp(datum);if(!w)return;
 const oudDoel=w.erbij;
@@ -3366,8 +3407,8 @@ parkeerLokaal(info.receptId);render();melding(titel+" staat op de parkeerplaats.
 }
 
 /* Mealprep: één keer groot koken. De ingrediënten schalen mee; wat over is gaat na het koken de vriezer in. */
-function mealprepDialoog(datum){
-let extra=6,gekozen="",q="";
+function mealprepDialoog(datum,voorkeus){
+let extra=6,gekozen=voorkeus||"",q="";
 const body=el("div",{class:"mealprep-dialoog"});
 body.appendChild(el("p",{class:"uitleg",text:"Kies wat je groot maakt. Jullie eten er die avond van, de rest gaat in porties de vriezer in. Alle ingrediënten (en de boodschappenlijst) rekenen mee."}));
 const tel=el("div",{class:"mp-teller"});
@@ -3376,10 +3417,10 @@ tekenTel();
 body.appendChild(el("div",{class:"veld"},el("span",{text:"Hoeveel porties voor de vriezer?"}),tel));
 const zoek=el("input",{type:"search",class:"tekst",placeholder:"Zoek een recept, bijv. chili"});
 const lijst=el("div",{class:"mp-lijst"});
-const goed=r=>/curry|chili|soep|stoof|dal|sugo|saus|ragu|polpette|stamppot/i.test(r.titel+" "+r.tags);
+const goed=r=>tagsVan(r).indexOf("mealprep")!==-1?2:/curry|chili|soep|stoof|dal|sugo|saus|ragu|polpette|stamppot/i.test(r.titel+" "+r.tags)?1:0;
 const teken=()=>{lijst.innerHTML="";q=zoek.value.trim().toLowerCase();
-D.recepten.filter(r=>!isBowl(r)&&!isErbijType(r)&&(!q||(r.titel+" "+r.tags).toLowerCase().indexOf(q)!==-1)).sort((a,b)=>(goed(b)-goed(a))||a.titel.localeCompare(b.titel,"nl")).slice(0,q?40:12)
-.forEach(r=>lijst.appendChild(el("button",{type:"button",class:"mp-keus"+(gekozen===r.id?" active":""),onclick:()=>{gekozen=r.id;teken()}},r.titel,goed(r)?el("small",{text:" · vriest goed in"}):null)))};
+D.recepten.filter(r=>!isBowl(r)&&!isErbijType(r)&&!isLieverNiet(r)&&(!q||(r.titel+" "+r.tags).toLowerCase().indexOf(q)!==-1)).sort((a,b)=>(goed(b)-goed(a))||a.titel.localeCompare(b.titel,"nl")).slice(0,q?40:12)
+.forEach(r=>lijst.appendChild(el("button",{type:"button",class:"mp-keus"+(gekozen===r.id?" active":""),onclick:()=>{gekozen=r.id;teken()}},r.titel,goed(r)===2?el("small",{text:" · 🧊 mealprep-recept"}):goed(r)?el("small",{text:" · vriest goed in"}):null)))};
 zoek.addEventListener("input",teken);teken();
 body.appendChild(el("div",{class:"veld"},el("span",{text:"Wat maak je?"}),zoek,lijst));
 const m=modal("🧊 Mealprep op "+dagNaam(datum).toLowerCase(),body,[
@@ -3469,7 +3510,7 @@ const t0=geluid.currentTime;
 const toon=(f1,f2,start,duur,vol,type)=>{const o=geluid.createOscillator(),g=geluid.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f1,t0+start);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+start+duur);g.gain.setValueAtTime(0.0001,t0+start);g.gain.exponentialRampToValueAtTime(vol,t0+start+0.012);g.gain.exponentialRampToValueAtTime(0.0001,t0+start+duur);o.connect(g);g.connect(geluid.destination);o.start(t0+start);o.stop(t0+start+duur+0.02)};
 if(soort==="op")toon(420,820,0,0.11,0.16,"triangle");
 else if(soort==="tik")toon(1300,0,0,0.035,0.05,"sine");
-else if(soort==="neer"){toon(300,150,0,0.13,0.22,"triangle");toon(620,0,0.06,0.09,0.07,"sine")}
+else if(soort==="neer"){toon(340,170,0,0.11,0.16,"triangle")}
 else if(soort==="ruil"){toon(520,0,0,0.08,0.11,"triangle");toon(780,0,0.08,0.11,0.11,"triangle")}
 else if(soort==="terug")toon(500,260,0,0.16,0.08,"sine");
 }catch(x){}
@@ -3500,7 +3541,6 @@ void k.offsetWidth;k.classList.add("opgetild");
 s.wat.classList.add("dag-gat");document.body.classList.add("dag-slepen");
 try{s.el.setPointerCapture(s.pid)}catch(x){}
 try{if(navigator.vibrate)navigator.vibrate(15)}catch(x){}
-sleepGeluid("op");
 const stap=()=>{
 if(dagSleep!==s||!s.actief)return;
 const tx=s.x-s.dx,ty=s.y-s.dy;
@@ -3529,7 +3569,6 @@ if(b&&b.gekookt==="ja"){s.doel=null;return}
 doel.classList.add("dag-doel");
 if(b)doel.classList.add(naar<s.datum?"dag-ruil-omlaag":"dag-ruil-omhoog");
 doel.appendChild(el("span",{class:"sleep-hint",text:b?"⇅ ruilen":"↓ hierheen"}));
-sleepGeluid("tik");
 }
 function dagBeweeg(e){
 const s=dagSleep;if(!s)return;
@@ -3558,7 +3597,7 @@ k.style.webkitTransform=k.style.transform="translate3d("+r.left+"px,"+r.top+"px,
 setTimeout(fn,soort==="terug"?360:230);
 };
 if(!naar||naar===s.datum||(b&&b.gekookt==="ja")){
-dagOpruimen(s);sleepGeluid("terug");
+dagOpruimen(s);
 vlieg(s.wat.getBoundingClientRect(),()=>{k.remove();s.wat.classList.remove("dag-gat");dagSleep=null;if(wachtRender&&!bezig()){wachtRender=false;render()}},"terug");
 return;
 }
@@ -3571,7 +3610,7 @@ vlieg(rd,()=>{
 k.remove();dagSleep=null;
 const moves=[{w:s.w,naar:naar}];
 if(b)moves.push({w:b,naar:s.datum});
-sleepGeluid(b?"ruil":"neer");
+sleepGeluid("neer");
 verschuif(moves);
 [naar].concat(b?[s.datum]:[]).forEach((d,i)=>{const x=document.querySelector('.dag[data-datum="'+d+'"] .wat');if(x){x.classList.remove("dag-land");void x.offsetWidth;x.style.webkitAnimationDelay=x.style.animationDelay=(i*0.06)+"s";x.classList.add("dag-land")}});
 },"neer");
@@ -3661,6 +3700,122 @@ el("div",{class:"rondje-knoppen"},el("button",{type:"button",class:"mini",onclic
 return items.length;
 }
 
+
+/* ---------- Nu boodschappen doen ----------
+   Eén knop op het startscherm en onder de week. Groot als er iets nieuws te halen is (gerechten die nog niet
+   op de lijst stonden, vaste dingen die weer aan de beurt zijn); klein als alles al op de lijst staat of in huis is. */
+function bsStatus(){
+const nieuw=D.weekmenu.filter(w=>w.receptId&&IX.recept[w.receptId]&&!uitVriezer(w)&&w.datum>=vandaag()&&w.gekookt!=="ja"&&w.opLijst!=="ja"&&dagStatus(w.datum)==="koken");
+const open=D.boodschappen.filter(b=>b.status==="open");
+const vast=vastActief().filter(v=>vastCheckGeldig(v)!=="genoeg"&&wekenSinds(v.laatstGekocht)>=vastElke(v)-0.3&&!open.some(b=>vastPast(v,b)));
+return {nieuw:nieuw,vast:vast,open:open};
+}
+function startBoodschappen(){wbExtra=[];wbKeuze={};wbStap=checkItems().length?2:3;ga("weekboodschappen");window.scrollTo(0,0)}
+function boodschappenKnop(){
+const st=bsStatus();
+if(st.nieuw.length||st.vast.length){
+const sub=[st.nieuw.length?st.nieuw.length+(st.nieuw.length===1?" gerecht":" gerechten"):"",st.vast.length?st.vast.length+" vaste "+(st.vast.length===1?"ding":"dingen"):"",st.open.length?st.open.length+" staan al klaar":""].filter(Boolean).join(" · ");
+return el("div",{class:"bs-blok groot"},
+el("button",{type:"button",class:"bs-knop",onclick:startBoodschappen},el("span",{class:"bs-icoon",text:"🛒"}),el("span",{class:"bs-tekst"},el("b",{text:"Nu boodschappen doen"}),el("small",{text:sub}))),
+el("button",{type:"button",class:"stil-link bs-gedaan",onclick:()=>alGedaanDialoog(st)},"✓ al gedaan"));
+}
+if(st.open.length)return el("div",{class:"bs-blok middel"},
+el("button",{type:"button",class:"bs-knop",onclick:()=>ga("lijst")},el("span",{class:"bs-icoon",text:"🛒"}),el("span",{class:"bs-tekst"},el("b",{text:"Boodschappenlijst"}),el("small",{text:st.open.length+(st.open.length===1?" ding":" dingen")+" nog te halen"}))),
+el("button",{type:"button",class:"stil-link bs-gedaan",onclick:startBoodschappen},"opnieuw checken"));
+return el("div",{class:"bs-blok klein"},el("button",{type:"button",class:"bs-klein",onclick:startBoodschappen},"✓ Boodschappen voor alles wat gepland staat zijn in huis"));
+}
+function alGedaanDialoog(st){
+const body=el("div",{},el("p",{text:"Heb je alles al gehaald? Dan onthoudt de app dat:"}),
+el("ul",{class:"gedaan-lijst"},st.nieuw.length?el("li",{text:"de boodschappen voor "+st.nieuw.map(w=>IX.recept[w.receptId].titel.replace(/:.*$/,"").toLowerCase()).join(", ")+" zijn in huis"}):null,
+st.vast.length?el("li",{text:"de vaste dingen ("+st.vast.map(v=>v.naam.toLowerCase()).join(", ")+") zijn gekocht"}):null),
+el("p",{class:"uitleg",text:"Tip: vink je in de winkel af in de lijst, dan weet de app het vanzelf en gaat alles ook de kast in."}));
+const m=modal("Al gedaan?",body,[["Annuleren",()=>m.sluit()],["Ja, alles is in huis",()=>{
+m.sluit();
+st.nieuw.forEach(w=>{w.opLijst="ja";post({action:"weekmenu_status",id:w.id,opLijst:"ja"})});
+if(st.vast.length){post({action:"vast_gekocht",ids:st.vast.map(v=>v.id).join(",")});st.vast.forEach(v=>{v.laatstGekocht=tijdNu()})}
+render();melding("Genoteerd: alles is in huis.");
+},"hoofd"]]);
+}
+
+/* Het check-scherm: alleen wat de app niet zeker weet, al ingevuld met wat de app denkt. */
+function checkItems(){
+const uit=[],gezien={};
+const v=vandaag();
+// 1. Vaste dingen waarover de app twijfelt.
+vastActief().forEach(x=>{if(vastTwijfel(x)&&!vastCheckGeldig(x))uit.push({soort:"vast",v:x,plek:x.plek||"Voorraadkast",naam:x.naam,waarom:ritmeTekst(x)})});
+// 2. Wat de geplande recepten nodig hebben en al een tijdje niet bekeken is.
+const plannen=bsStatus().nieuw;
+plannen.forEach(w=>{
+bronnenMetErbij(w.receptId,factorVanPlan(w),w).forEach(b=>{
+(IX.ingr[b.receptId]||[]).forEach(i=>{
+const p=productVan(i);if(!p||gezien[p.id]||inKoelkast(p))return;
+const oud=wekenSinds(p.laatstGeteld)>=2;
+if(!oud)return;
+if(p.soort!=="niveau"&&!(Number(p.aantal)>0)&&!(Number(p.minimum)>0))return;
+gezien[p.id]=1;
+uit.push({soort:p.soort==="niveau"?"niveau":"tel",p:p,plek:plekVan(p),naam:p.naam,waarom:"voor "+dagNaam(w.datum).toLowerCase()+": "+IX.recept[w.receptId].titel.replace(/:.*$/,"").toLowerCase()});
+});
+});
+});
+// 3. Kastvoorraad die onder of rond het minimum zit.
+D.producten.forEach(p=>{
+if(gezien[p.id]||p.soort==="niveau"||!(Number(p.minimum)>0)||inKoelkast(p))return;
+if((Number(p.aantal)||0)>Number(p.minimum)+1)return;
+if(vastActief().some(x=>x.productId===p.id))return;
+gezien[p.id]=1;uit.push({soort:"tel",p:p,plek:plekVan(p),naam:p.naam,waarom:"houd minimaal "+p.minimum+" "+meervoud(p.verpakking,Number(p.minimum))});
+});
+// 4. Verse dingen die bijna over datum gaan.
+koelkastItems().forEach(p=>{const d=dagenTot(p.houdbaarTot);if(d<=2&&!gezien[p.id]){gezien[p.id]=1;uit.push({soort:"vers",p:p,plek:"Koelkast",naam:p.naam,waarom:houdbaarTekst(p)})}});
+const pi=x=>{const i=PLEK_VOLGORDE.indexOf(x.plek);return i===-1?99:i};
+return uit.sort((a,b)=>pi(a)-pi(b)||a.naam.localeCompare(b.naam,"nl"));
+}
+function checkScherm(m){
+const items=checkItems();
+const bekeken={};
+const balk=el("div",{class:"check-balk"},el("span",{}));
+const teller=el("span",{class:"check-teller"});
+const bij=()=>{const n=Object.keys(bekeken).length;teller.textContent=n+" van "+items.length+" bekeken";balk.firstChild.style.width=(items.length?Math.round(n/items.length*100):100)+"%"};
+m.appendChild(el("div",{class:"check-kop"},el("b",{text:items.length?"Even checken":"Niets te checken"}),teller));
+m.appendChild(balk);
+if(!items.length){m.appendChild(el("p",{class:"sub",text:"De app weet alles al. 👍"}))}
+else m.appendChild(el("p",{class:"uitleg",text:"Alles staat al ingevuld met wat de app denkt. Tik alleen aan wat niet klopt."}));
+let plek=null;
+items.forEach((x,k)=>{
+if(x.plek!==plek){plek=x.plek;m.appendChild(el("div",{class:"afdeling",text:plek}))}
+const kaart=el("div",{class:"check-item"});
+const gezien=()=>{bekeken[k]=1;kaart.classList.add("bekeken");bij()};
+const kop=el("div",{class:"check-naam"},el("div",{class:"check-tekst"},el("span",{},x.naam,x.soort==="vers"?el("span",{class:"check-chip",text:x.waarom}):null),x.soort==="vers"?null:el("small",{text:x.waarom})));
+kaart.appendChild(kop);
+if(x.soort==="vast"){
+const seg=el("div",{class:"segmented"});
+const t=()=>{seg.innerHTML="";[["genoeg","Genoeg"],["nodig","Bijna op / op"]].forEach(([st,l])=>seg.appendChild(el("button",{type:"button",class:vastCheckGeldig(x.v)===st?"active":"",onclick:()=>{x.v.check=st;x.v.gecheckt=tijdNu();post({action:"vast_check",id:x.v.id,status:st});t();gezien()}},l)))};t();
+kaart.appendChild(seg);
+}else if(x.soort==="niveau"){
+const p=x.p,seg=el("div",{class:"segmented"});
+const t=()=>{seg.innerHTML="";NIVEAUS.forEach(nv=>seg.appendChild(el("button",{type:"button",class:(p.niveau||"vol")===nv?"active"+(nv==="bijna op"||nv==="op"?" laag":""):"",onclick:()=>{p.niveau=nv;p.laatstGeteld=tijdNu();post({action:"voorraad",persoon:eigenaar(),reden:"check",wijzigingen:[{productId:p.id,niveau:nv}]});t();gezien()}},nv)))};t();
+kaart.appendChild(seg);
+}else if(x.soort==="tel"){
+const p=x.p;let n=Number(p.aantal)||0;
+const g=el("b",{class:"rondje-getal",text:String(n)});
+const zet=d=>{n=Math.max(0,n+d);g.textContent=String(n);p.aantal=String(n);p.laatstGeteld=tijdNu();post({action:"voorraad",wijzigingen:[{productId:p.id,aantal:n}],reden:"check",persoon:eigenaar()});gezien()};
+kop.appendChild(el("div",{class:"rondje-knoppen"},el("button",{type:"button",class:"mini",onclick:()=>zet(-1)},"−"),g,el("button",{type:"button",class:"mini",onclick:()=>zet(1)},"+")));
+kaart.classList.add("rij");
+}else{
+const p=x.p,seg=el("div",{class:"segmented"});let keus="";
+const t=()=>{seg.innerHTML="";[["op","Op / weg"],["goed","Nog goed"],["vriezer","🧊 Vriezer"]].forEach(([st,l])=>seg.appendChild(el("button",{type:"button",class:keus===st?"active":"",onclick:()=>{
+keus=st;t();gezien();
+if(st==="op"){post({action:"voorraad",persoon:eigenaar(),reden:"check",wijzigingen:[{productId:p.id,aantal:0}]});p.aantal="0"}
+else if(st==="vriezer"){post({action:"naar_vriezer",productId:p.id,naam:p.naam,uit:"ja",persoon:eigenaar()});p.aantal="0"}
+else{post({action:"voorraad",persoon:eigenaar(),reden:"check",wijzigingen:[{productId:p.id,aantal:Number(p.aantal)||1}]})}
+}},l)))};t();
+kaart.appendChild(seg);
+}
+m.appendChild(kaart);
+});
+bij();
+m.appendChild(el("div",{class:"acties"},el("button",{type:"button",class:"knop hoofd check-klaar",onclick:()=>{wbStap=3;render();window.scrollTo(0,0)}},items.length?"Klopt, maak de lijst":"Naar de lijst")));
+}
+
 // Het voorstel voor de lijst.
 function weekVoorstel(){
 const dagen=weekDagen(),thuis=dagen.filter(d=>dagStatus(d)!=="weg").length;
@@ -3682,7 +3837,7 @@ const item={naam:v.naam,hoeveelheid:h,eenheid:v.eenheid,winkel:v.winkel||"Lidl",
 if(opLijst(item)){aan=false;noot+=" · staat al op de lijst"}
 rijen.push({bron:"basis",aan:aan,h:h,item:item,noot:noot});
 });
-const plannen=D.weekmenu.filter(w=>w.receptId&&IX.recept[w.receptId]&&!uitVriezer(w)&&dagen.indexOf(w.datum)!==-1&&w.gekookt!=="ja"&&dagStatus(w.datum)==="koken").sort((a,b)=>a.datum<b.datum?-1:1);
+const plannen=D.weekmenu.filter(w=>w.receptId&&IX.recept[w.receptId]&&!uitVriezer(w)&&w.datum>=vandaag()&&w.gekookt!=="ja"&&dagStatus(w.datum)==="koken").sort((a,b)=>a.datum<b.datum?-1:1);
 const nogNiet=plannen.filter(w=>w.opLijst!=="ja");
 let twijfels={};
 if(nogNiet.length){
@@ -3701,13 +3856,13 @@ return{rijen:rijen,plannen:plannen,nogNiet:nogNiet,thuis:thuis,twijfels:twijfels
 
 let wbStap=1;
 function weekboodschappenView(m){
-m.appendChild(el("div",{class:"datum",text:"Eén knop, de hele week"}));
-m.appendChild(el("h1",{text:"Weekboodschappen"}));
+m.appendChild(el("div",{class:"datum",text:"Alles wat gepland staat, in één keer"}));
+m.appendChild(el("h1",{text:"Boodschappen doen"}));
 m.appendChild(ornament());
 const stappen=el("div",{class:"wb-stappen"});
-[["1","De week"],["2","Rondje"],["3","De lijst"]].forEach(([n,t],k)=>stappen.appendChild(el("button",{type:"button",class:"wb-stap"+(wbStap===k+1?" active":wbStap>k+1?" klaar":""),onclick:()=>{wbStap=k+1;render()}},el("b",{text:n}),t)));
+[["1","Check",2],["2","De lijst",3]].forEach(([n,t,st])=>stappen.appendChild(el("button",{type:"button",class:"wb-stap"+(wbStap===st?" active":wbStap>st?" klaar":""),onclick:()=>{wbStap=st;render()}},el("b",{text:n}),t)));
 m.appendChild(stappen);
-if(wbStap===1)wbWeek(m);else if(wbStap===2)wbRondje(m);else wbLijst(m);
+if(wbStap===1)wbWeek(m);else if(wbStap===2)checkScherm(m);else wbLijst(m);
 }
 function wbWeek(m){
 m.appendChild(el("p",{class:"uitleg",text:"Hoe ziet de komende week eruit? Koken jullie een avond niet, of zijn jullie weg, dan komt daar niets voor op de lijst."}));
@@ -3722,8 +3877,7 @@ seg));
 });
 const dagen=weekDagen(),k=dagen.filter(d=>dagStatus(d)==="koken").length,t=dagen.filter(d=>dagStatus(d)!=="weg").length;
 m.appendChild(el("p",{class:"wb-som",text:k+" "+(k===1?"dag":"dagen")+" koken · "+t+" van 7 dagen thuis"}));
-const n=rondjeItems().length;
-m.appendChild(el("div",{class:"acties"},el("button",{type:"button",class:"knop hoofd",onclick:()=>{wbStap=n?2:3;render();window.scrollTo(0,0)}},n?"Verder: kort controlerondje ("+n+")":"Verder: de lijst")));
+m.appendChild(el("div",{class:"acties"},el("button",{type:"button",class:"knop hoofd",onclick:()=>{wbStap=3;render();window.scrollTo(0,0)}},"Klaar: terug naar de lijst")));
 }
 function wbRondje(m){
 rondjeLijst(m);
@@ -3745,7 +3899,7 @@ vak.appendChild(rij);
 m.appendChild(vak);
 }
 m.appendChild(el("p",{class:"uitleg",text:"Aangevinkt gaat op de lijst. Met − en + pas je de hoeveelheid aan. Wat er al op de lijst staat, blijft gewoon staan."}));
-if(vs.nogNiet.length)m.appendChild(el("p",{class:"wb-som",text:"Recepten: "+vs.nogNiet.map(w=>dagNaam(w.datum).toLowerCase()+" "+IX.recept[w.receptId].titel).join(" · ")}));
+m.appendChild(el("p",{class:"wb-som"},vs.nogNiet.length?"Voor: "+vs.nogNiet.map(w=>dagNaam(w.datum).toLowerCase()+" "+IX.recept[w.receptId].titel.replace(/:.*$/,"")).join(" · ")+". ":"Geen nieuwe gerechten; alleen de vaste en slimme dingen. ",el("button",{type:"button",class:"stil-link",onclick:()=>{wbStap=1;render();window.scrollTo(0,0)}},"Welke dagen koken jullie?")));
 const rijen=vs.rijen;
 rijen.forEach(rj=>{const k=wbKeuze[wbSleutel(rj)];if(k){if(k.aan!==undefined)rj.aan=k.aan;if(k.h!==undefined)rj.h=k.h;if(k.winkel)rj.item.winkel=k.winkel}});
 const onthoud=rj=>{wbKeuze[wbSleutel(rj)]={aan:rj.aan,h:rj.h,winkel:rj.item.winkel};telBij()};
@@ -3783,18 +3937,24 @@ m.appendChild(el("div",{class:"toevoegen"},extra,el("button",{type:"button",clas
 const tel=()=>rijen.filter(r=>r.aan).length;
 const zetKnop=el("button",{type:"button",class:"knop hoofd wb-zet",onclick:()=>{
 const items=rijen.filter(r=>r.aan).map(r=>Object.assign({},r.item,{hoeveelheid:r.h||r.item.hoeveelheid||""}));
-if(!items.length){melding("Er is niets aangevinkt.");return}
+if(!items.length){
+// Niets nieuws nodig: alles is in huis of staat al op de lijst. Dan zijn deze dagen geregeld.
+vs.nogNiet.forEach(w=>{post({action:"weekmenu_status",id:w.id,opLijst:"ja"});w.opLijst="ja"});
+wbExtra=[];wbKeuze={};wbStap=2;
+melding("Niets extra nodig: alles is in huis of staat al op de lijst.");
+ga(vs.open.length?"lijst":"vanavond");straksLaden(2500);return;
+}
 wie(persoon=>{
 post({action:"lijst_toevoegen",persoon:persoon,items:items});
 items.forEach(it=>D.boodschappen.push(Object.assign({id:nieuwId("tmp"),status:"open",toegevoegdDoor:persoon,gekochtDoor:"",gekochtOp:"",receptId:""},it,{hoeveelheid:String(it.hoeveelheid)})));
 vs.nogNiet.forEach(w=>{post({action:"weekmenu_status",id:w.id,opLijst:"ja"});w.opLijst="ja"});
-wbExtra=[];wbKeuze={};wbStap=1;lijstWinkel="Lidl";
+wbExtra=[];wbKeuze={};wbStap=2;lijstWinkel="Lidl";
 melding(items.length+(items.length===1?" ding":" dingen")+" op de lijst. Goede boodschappen!");
 ga("lijst");straksLaden(2500);
 },"Wie zet het op de lijst?");
 }},"Zet op de lijst ("+tel()+")");
 function telBij(){zetKnop.textContent="Zet op de lijst ("+tel()+")"}
-m.appendChild(el("div",{class:"acties"},el("button",{type:"button",class:"knop",onclick:()=>{wbStap=rondjeItems().length?2:1;render();window.scrollTo(0,0)}},"Terug"),zetKnop));
+m.appendChild(el("div",{class:"acties"},el("button",{type:"button",class:"knop",onclick:()=>{wbStap=2;render();window.scrollTo(0,0)}},"Terug"),zetKnop));
 m.appendChild(el("div",{class:"acties"},el("button",{type:"button",class:"stil-link",onclick:vastBeheer},"Vaste basis aanpassen")));
 }
 let wbExtra=[],wbKeuze={};
@@ -3806,7 +3966,7 @@ m.appendChild(el("div",{class:"datum",text:"Even door het huis"}));
 m.appendChild(el("h1",{text:"Controlerondje"}));
 m.appendChild(ornament());
 rondjeLijst(m);
-m.appendChild(el("div",{class:"acties"},el("button",{type:"button",class:"knop hoofd",onclick:()=>{wbStap=3;ga("weekboodschappen")}},"Klaar: maak de weeklijst")));
+m.appendChild(el("div",{class:"acties"},el("button",{type:"button",class:"knop hoofd",onclick:()=>{wbStap=3;ga("weekboodschappen")}},"Klaar: maak de lijst")));
 }
 
 // De vaste basis bekijken en aanpassen.
