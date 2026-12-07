@@ -10,7 +10,7 @@
 // Eenmalig: zet bij Projectinstellingen → Scripteigenschappen de eigenschap SECRET_TOKEN
 // (dezelfde toegangscode als bij de gedichten) en voer daarna de functie installeer() uit.
 
-const VERSIE = '1.13';
+const VERSIE = '1.14';
 
 // Elk tabblad met zijn kolommen. De kolomnamen in rij 1 zijn precies deze woorden.
 const TABELLEN = {
@@ -475,8 +475,9 @@ function aanvullen(producten) {
   let opgeruimd = false;
   producten.forEach(p => {
     let tekort = 0;
-    // Kruiden, sauzen en andere 'niveau'-dingen alleen op de lijst als ze echt op zijn.
-    if (p.soort === 'niveau') tekort = p.niveau === 'op' ? 1 : 0;
+    // Kruiden, sauzen, kaas en andere 'niveau'-dingen nooit vanzelf aanvullen: die komen alleen
+    // op de lijst als een gepland gerecht ze nodig heeft en ze op zijn (dat regelt de app bij de weeklijst).
+    if (p.soort === 'niveau') tekort = 0;
     else {
       const min = Number(p.minimum) || 0;
       const aantal = Number(p.aantal) || 0;
