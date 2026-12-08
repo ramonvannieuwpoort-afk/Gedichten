@@ -49,6 +49,7 @@ async def functies(br):
     await dag(3).click();await pg.wait_for_timeout(600)
     na=await pg.evaluate(f"[weekmenuOp('{d[0]}').receptId,weekmenuOp('{d[3]}').receptId]")
     check(na==voor[::-1],"tik-tik ruilt twee recepten")
+    await pg.evaluate("hubRijOpen.vertrouwd=true;render()");await pg.wait_for_timeout(200)
     await pg.locator(".hub-chip.recept").first.click();await pg.wait_for_timeout(300);await dag(5).click();await pg.wait_for_timeout(600)
     check(await pg.evaluate(f"!!weekmenuOp('{d[5]}')"),"kaartje van de plank landt op een lege dag")
     await dag(5).locator(".hub-actie.verplaats").click();await pg.wait_for_timeout(300);await pg.locator(".parkeer-rij").click();await pg.wait_for_timeout(600)
