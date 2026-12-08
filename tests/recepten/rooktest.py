@@ -36,6 +36,8 @@ async def schermen(br,vp,tag):
     check(not errs,f"{tag}: geen JavaScript-fouten {errs[:2]}")
 async def functies(br):
     pg,errs=await pagina(br,{"width":768,"height":1024})
+    # De test doet alsof het maandag is, zodat alle dagen van de week nog te plannen zijn.
+    await pg.evaluate("(()=>{const ma=hubStandaardWeek();vandaag=()=>ma})()")
     # weekhub: plank en dagen
     await pg.evaluate("""async()=>{const rs=D.recepten.filter(r=>!isBowl(r));const ma=hubStandaardWeek();for(let k=0;k<4;k++)await post({action:'weekmenu_zet',id:'wt'+k+'abcdefg',datum:plusDagen(ma,k),receptId:rs[k%rs.length].id,kok:'',personen:2});await laad()}""")
     await pg.goto(B+"#weekmenu");await pg.wait_for_timeout(600)
@@ -78,7 +80,17 @@ async def functies(br):
         na=await pg.evaluate("D.boodschappen.filter(b=>b.winkel==='AH'&&b.status==='open').length")
         check(na>ah0,"slimme knop zet wat het menu mist op de AH-lijst")
     else: check(await sk.count()<=1,"slimme knop: niets te doen of menu compleet")
-    await pg.evaluate("isTelefoon=()=>false;lijstWinkel='Lidl'");await pg.goto(B+"#vanavond");await pg.wait_for_timeout(400)
+    # Claude: sleutel zetten, vraag stellen, voorstel accepteren
+    await pg.evaluate("isTelefoon=()=>false;lijstWinkel='Lidl'")
+    await pg.evaluate("""async()=>{await post({action:'claude_sleutel',sleutel:'sk-ant-test0123456789abcdefghijk'});await laad(true)}""")
+    check(await pg.evaluate("!!D.claude"),"claude: sleutel bewaard")
+    check(await pg.evaluate("(D.huisregels||[]).length>3"),"claude: huisregels gezaaid")
+    await pg.evaluate("claudeOpen('zet citroen op de AH-lijst')");await pg.wait_for_timeout(300)
+    await pg.locator("#modal button",has_text="Vraag").click();await pg.wait_for_timeout(1500)
+    check(await pg.locator(".cl-kaart").count()==1,"claude: voorstel-kaartje")
+    await pg.locator(".cl-kaart button",has_text="Akkoord").click();await pg.wait_for_timeout(500)
+    check(await pg.evaluate("D.boodschappen.some(b=>b.naam==='Claudetest citroen'&&b.status==='open'&&b.winkel==='AH')"),"claude: akkoord zet het op de lijst")
+    await pg.evaluate("if(modalOpen)modalOpen.sluit()");await pg.goto(B+"#vanavond");await pg.wait_for_timeout(400)
     await pg.evaluate("startBoodschappen()");await pg.wait_for_timeout(600)
     check(await pg.evaluate("wbStap")==3 and await pg.locator(".wb-zet").count()==1,"boodschappen: meteen de weeklijst, geen check")
     # kast: in huis / op, en wat op is komt alleen op de lijst als een gerecht het nodig heeft

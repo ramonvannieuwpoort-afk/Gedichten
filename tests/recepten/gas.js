@@ -15,6 +15,11 @@ const ctx={console,JSON,Math,Date,Number,String,Object,Array,isFinite,
  Utilities:{formatDate:(d,tz,f)=>d.toISOString().slice(0,16),getUuid:()=>require('crypto').randomUUID()},
  Session:{getScriptTimeZone:()=>'Europe/Amsterdam'},
  Logger:{log:console.log},
+ // Nep-Claude: geeft altijd een vast antwoord met voorstellen terug.
+ UrlFetchApp:{fetch:(url,o)=>{const body=JSON.parse(o.payload);const sys=body.system.map(x=>x.text).join('\n');const m=sys.match(/\n(r[a-z0-9]{6,24}) \|/);ctx.__claudeLaatste=body;
+  const content=[{type:'text',text:'Komt eraan.'},{type:'tool_use',id:'t1',name:'lijst_toevoegen',input:{winkel:'AH',items:[{naam:'Claudetest citroen',hoeveelheid:2,eenheid:'st'}]}}];
+  if(m)content.push({type:'tool_use',id:'t2',name:'lijst_voor_recept',input:{receptId:m[1],personen:4,winkel:'AH'}});
+  return {getResponseCode:()=>200,getContentText:()=>JSON.stringify({content,usage:{input_tokens:1,output_tokens:1}})}}},
  ContentService:{createTextOutput:t=>({t,setMimeType(){return this}}),MimeType:{TEXT:1,JSON:2,JAVASCRIPT:3}}};
 vm.createContext(ctx);vm.runInContext(fs.readFileSync(process.argv[2]||require('path').join(__dirname,'..','..','apps-script','recepten','src','Code.gs'),'utf8'),ctx);
 module.exports={ctx,sheets,props};

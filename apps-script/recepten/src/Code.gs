@@ -10,7 +10,7 @@
 // Eenmalig: zet bij Projectinstellingen → Scripteigenschappen de eigenschap SECRET_TOKEN
 // (dezelfde toegangscode als bij de gedichten) en voer daarna de functie installeer() uit.
 
-const VERSIE = '1.15';
+const VERSIE = '1.16';
 
 // Elk tabblad met zijn kolommen. De kolomnamen in rij 1 zijn precies deze woorden.
 const TABELLEN = {
@@ -26,6 +26,7 @@ const TABELLEN = {
   Vast: ['id', 'naam', 'synoniemen', 'hoeveelheid', 'eenheid', 'winkel', 'afdeling', 'productId', 'schaal', 'elkeWeken', 'plek', 'dekt', 'laatstGekocht', 'check', 'gecheckt', 'actief'],
   Dagen: ['datum', 'status'],
   Parkeer: ['id', 'receptId', 'op'],
+  Huisregels: ['regel', 'door', 'op'],
   Bonnen: ['bonId', 'datum', 'tijd', 'winkel', 'artikel', 'aantal', 'eenheid', 'stukprijs', 'bedrag', 'korting', 'productId', 'bonTotaal']
 };
 const PERSONEN = ['Sanne', 'Ramon'];
@@ -46,6 +47,7 @@ function doGet(e) {
       try { backupAlsNodig(); } catch (x) { console.error(x); }
       return uit;
     }
+    if (p.action === 'claude') return jsonp(callback, claudeVraag(p));
     if (p.action === 'geschiedenis') return jsonp(callback, geschiedenisVan(String(p.id || '')));
     return jsonp(callback, { success: false, error: 'Onbekende actie.' });
   } catch (err) {
@@ -76,7 +78,9 @@ function alles() {
     parkeer: lees('Parkeer'),
     onderweg: onderweg,
     fouten: recenteFouten(),
-    backupOp: props.getProperty('BACKUP_DATUM') || ''
+    backupOp: props.getProperty('BACKUP_DATUM') || '',
+    huisregels: huisregels(),
+    claude: !!props.getProperty('ANTHROPIC_API_KEY')
   };
 }
 
@@ -128,7 +132,9 @@ function doPost(e) {
       },
       parkeer_weg: () => verwijderRijen('Parkeer', r => r.id === d.id),
       restje_zet: () => restjeZet(d, persoon),
-      naar_vriezer: () => naarVriezer(d, persoon)
+      naar_vriezer: () => naarVriezer(d, persoon),
+      claude_sleutel: () => claudeSleutel(String(d.sleutel || '')),
+      huisregel_zet: () => huisregelZet(d, persoon)
     };
     if (!acties[actie]) throw new Error('Onbekende actie.');
     // Komt hetzelfde verzoek twee keer binnen (opnieuw verstuurd na wegvallende wifi)? Dan maar één keer uitvoeren.
@@ -1003,3 +1009,177 @@ function verbindingstest() {
 function tekst(t) { return ContentService.createTextOutput(t).setMimeType(ContentService.MimeType.TEXT); }
 function json(d) { return ContentService.createTextOutput(JSON.stringify(d)).setMimeType(ContentService.MimeType.JSON); }
 function jsonp(cb, d) { return ContentService.createTextOutput(cb + '(' + JSON.stringify(d) + ');').setMimeType(ContentService.MimeType.JAVASCRIPT); }
+
+
+// ---------- Claude in de app ----------
+// De app stuurt een vraag; Claude krijgt een compact overzicht van keuken, voorraad, lijst en week,
+// plus de huisregels, en antwoordt met tekst en voorstellen (acties). De app laat de voorstellen eerst zien;
+// pas na akkoord voert de app ze uit met dezelfde acties als gewone tikken. Claude verandert hier zelf niets.
+const CLAUDE_MODELLEN = { snel: 'claude-haiku-5-5', slim: 'claude-sonnet-5-5' };
+const HUISREGELS_START = [
+  'Ramon eet keto, Sanne niet: geef bij een recept altijd een keto-variant voor Ramon.',
+  'Recepten zijn standaard voor 3 porties, tenzij anders gevraagd.',
+  'We houden allebei niet van noedels.',
+  'Geef volledige recepten van echte gerechten met een naam, geen losse combinaties van ingrediënten.',
+  'Noem bij een recept vooraf wat er mis kan gaan (schiften, aanbranden, te nat), niet pas achteraf.',
+  'De kast kent alleen "in huis" of "op". Dingen als Grana Padano hoeven niet standaard in huis te zijn.',
+  'Wat op is, komt alleen op de lijst als een gepland gerecht het nodig heeft.',
+  'De Lidl is de weekwinkel (meestal zondag of maandag); de AH is voor tussendoor.',
+  'Antwoord kort, warm en in het Nederlands.'
+];
+
+function huisregels() {
+  const props = PropertiesService.getScriptProperties();
+  let r = lees('Huisregels');
+  if (!r.length && !props.getProperty('HUISREGELS_GEZAAID')) {
+    voegToe('Huisregels', HUISREGELS_START.map(t => ({ regel: t, door: 'start', op: nuTekst() })));
+    props.setProperty('HUISREGELS_GEZAAID', 'ja');
+    r = lees('Huisregels');
+  }
+  return r;
+}
+
+function huisregelZet(d, persoon) {
+  const regel = String(d.regel || '').trim().slice(0, 300);
+  if (d.weg === 'ja') { verwijderRijen('Huisregels', r => r.regel === regel); return; }
+  if (!regel) throw new Error('Lege huisregel.');
+  if (d.oud) { werkBij('Huisregels', r => r.regel === String(d.oud), { regel: regel, door: persoon, op: nuTekst() }); return; }
+  voegToe('Huisregels', [{ regel: regel, door: persoon, op: nuTekst() }]);
+}
+
+function claudeSleutel(sleutel) {
+  const props = PropertiesService.getScriptProperties();
+  if (sleutel === 'weg') { props.deleteProperty('ANTHROPIC_API_KEY'); return; }
+  if (!/^sk-ant-[A-Za-z0-9_\-]{20,}$/.test(sleutel.trim())) throw new Error('Dit lijkt geen Claude-sleutel (die begint met sk-ant-).');
+  props.setProperty('ANTHROPIC_API_KEY', sleutel.trim());
+}
+
+function claudeModel(vraag) {
+  return /recept|bedenk|maak|kook|koken|plan|menu|idee|personen|alles voor|wat (kan|moet|zal|kunnen)|eten we|mealprep|restje|plak|omzetten/i.test(vraag) || vraag.length > 160 ? 'slim' : 'snel';
+}
+
+function claudeContext() {
+  const nu = new Date();
+  const tz = Session.getScriptTimeZone();
+  const vandaag = Utilities.formatDate(nu, tz, 'yyyy-MM-dd');
+  const dag = ['zondag', 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag'][nu.getDay()];
+  const recepten = lees('Recepten');
+  const titel = {}; recepten.forEach(r => { titel[r.id] = r.titel; });
+  const plus = n => { const d = new Date(nu.getTime() + n * 864e5); return Utilities.formatDate(d, tz, 'yyyy-MM-dd'); };
+  const week = lees('Weekmenu').filter(w => w.datum >= plus(-1) && w.datum <= plus(10)).sort((a, b) => a.datum < b.datum ? -1 : 1)
+    .map(w => w.datum + ': ' + (titel[w.receptId] || '(leeg)') + ' [' + w.receptId + '] · ' + w.personen + ' pers.' + (w.mealprep ? ' (mealprep ' + w.mealprep + ')' : '') + (w.gekookt === 'ja' ? ' · gekookt' : ''));
+  const prod = lees('Producten');
+  const vers = prod.filter(p => p.plek === 'koelkast' && Number(p.aantal) > 0)
+    .map(p => p.naam + ' · ' + p.aantal + ' ' + p.verpakking + (p.houdbaarTot ? ' · tot ' + p.houdbaarTot : ''));
+  const vriezer = prod.filter(p => p.plek === 'vriezer' && Number(p.aantal) > 0).map(p => p.naam + ' · ' + p.aantal + ' ' + p.verpakking);
+  const kast = prod.filter(p => p.plek !== 'koelkast' && p.plek !== 'vriezer');
+  const isOp = p => p.soort === 'niveau' ? p.niveau === 'op' : !(Number(p.aantal) > 0);
+  const lijst = lees('Boodschappen').filter(b => b.status === 'open' || b.status === 'gekocht')
+    .map(b => b.winkel + ': ' + (b.hoeveelheid ? b.hoeveelheid + ' ' + (b.eenheid || '') + ' ' : '') + b.naam + (b.status === 'gekocht' ? ' (al in de kar)' : ''));
+  const regels = huisregels().map(r => '- ' + r.regel);
+  const vast = [
+    'HUISREGELS (altijd volgen):', regels.join('\n'), '',
+    'RECEPTEN IN DE APP (id | titel | tags | personen):',
+    recepten.filter(r => String(r.tags).indexOf('verwijderd') === -1).map(r => r.id + ' | ' + r.titel + ' | ' + r.tags + ' | ' + r.personen).join('\n')
+  ].join('\n');
+  const levend = [
+    'VANDAAG: ' + dag + ' ' + vandaag,
+    '', 'WEEKMENU:', week.join('\n') || '(niets gepland)',
+    '', 'KOELKAST:', vers.join('\n') || '(leeg)',
+    '', 'VRIEZER:', vriezer.join('\n') || '(leeg)',
+    '', 'KAST, OP: ' + (kast.filter(isOp).map(p => p.naam).join(', ') || '(niets)'),
+    'KAST, IN HUIS: ' + kast.filter(p => !isOp(p)).map(p => p.naam).join(', '),
+    '', 'BOODSCHAPPENLIJST:', lijst.join('\n') || '(leeg)'
+  ].join('\n');
+  return { vast: vast, levend: levend };
+}
+
+const CLAUDE_INSTRUCTIE = [
+  'Je bent de keukenhulp in de recepten-app van Ramon en Sanne (Nederland). Je praat met wie de vraag stelt.',
+  'Je kunt niets zelf veranderen: je doet VOORSTELLEN met de tools; de app laat ze zien en voert ze pas uit na een tik op Akkoord.',
+  'Gebruik de tools voor alles wat de lijst, de voorraad, het weekmenu, recepten of huisregels moet veranderen, en zeg in je tekst kort wat je voorstelt.',
+  'Moet er voor een gerecht boodschappen gedaan worden: gebruik lijst_voor_recept (de app rekent zelf uit wat er al in huis is). Staat het recept nog niet in de app, maak het dan eerst met recept_nieuw en gebruik receptId "nieuw".',
+  'Bij recept_nieuw: een volledig recept met echte hoeveelheden, eenheden als g, ml, st, el, tl, teen, blik, zak; groepen alleen als het helpt; stappen met timer (minuten) waar gewacht moet worden; in letop de valkuilen en de keto-variant.',
+  'Datums altijd als yyyy-mm-dd. Winkel is "Lidl" of "AH". Gebruik bestaande receptIds uit de lijst.',
+  'Vraag niets terug als je een redelijke aanname kunt doen; noem de aanname dan in één zin. Antwoord kort: de voorstellen staan al op het kaartje.'
+].join('\n');
+
+const CLAUDE_TOOLS = [
+  { name: 'lijst_toevoegen', description: 'Losse dingen op de boodschappenlijst zetten.',
+    input_schema: { type: 'object', properties: { winkel: { type: 'string', enum: ['Lidl', 'AH'] },
+      items: { type: 'array', items: { type: 'object', properties: { naam: { type: 'string' }, hoeveelheid: { type: 'number' }, eenheid: { type: 'string' } }, required: ['naam'] } } },
+      required: ['winkel', 'items'] } },
+  { name: 'lijst_voor_recept', description: 'Alles wat een recept nodig heeft op de lijst; de app rekent zelf uit wat er al in huis is.',
+    input_schema: { type: 'object', properties: { receptId: { type: 'string', description: 'bestaande id, of "nieuw" voor het recept uit recept_nieuw' }, personen: { type: 'number' }, winkel: { type: 'string', enum: ['Lidl', 'AH'] } }, required: ['receptId', 'personen', 'winkel'] } },
+  { name: 'lijst_weghalen', description: 'Dingen van de boodschappenlijst halen (niet gekocht, niet nodig).',
+    input_schema: { type: 'object', properties: { namen: { type: 'array', items: { type: 'string' } } }, required: ['namen'] } },
+  { name: 'voorraad_bijwerken', description: 'Voorraad aanpassen. op/in_huis voor de kast; in_koelkast/in_vriezer voor vers of restjes (met hoeveelheid en eventueel houdbaarTot); weg als iets uit de koelkast of vriezer op of weggegooid is.',
+    input_schema: { type: 'object', properties: { wijzigingen: { type: 'array', items: { type: 'object', properties: {
+      naam: { type: 'string' }, actie: { type: 'string', enum: ['op', 'in_huis', 'in_koelkast', 'in_vriezer', 'weg'] },
+      hoeveelheid: { type: 'number' }, eenheid: { type: 'string' }, houdbaarTot: { type: 'string' } }, required: ['naam', 'actie'] } } }, required: ['wijzigingen'] } },
+  { name: 'weekmenu_plannen', description: 'Een recept op een dag zetten (vervangt wat er die dag staat).',
+    input_schema: { type: 'object', properties: { datum: { type: 'string' }, receptId: { type: 'string' }, personen: { type: 'number' }, mealprep: { type: 'number', description: 'extra porties voor de vriezer, al inbegrepen in personen' } }, required: ['datum', 'receptId', 'personen'] } },
+  { name: 'weekmenu_weghalen', description: 'De planning van een dag weghalen.',
+    input_schema: { type: 'object', properties: { datum: { type: 'string' } }, required: ['datum'] } },
+  { name: 'recept_nieuw', description: 'Een nieuw recept aan de app toevoegen.',
+    input_schema: { type: 'object', properties: {
+      titel: { type: 'string' }, personen: { type: 'number' }, tijd: { type: 'number', description: 'minuten' }, tags: { type: 'string' }, letop: { type: 'string' },
+      ingredienten: { type: 'array', items: { type: 'object', properties: { groep: { type: 'string' }, hoeveelheid: { type: 'number' }, eenheid: { type: 'string' }, naam: { type: 'string' }, notitie: { type: 'string' } }, required: ['naam'] } },
+      stappen: { type: 'array', items: { type: 'object', properties: { tekst: { type: 'string' }, timer: { type: 'number' }, timerNaam: { type: 'string' }, letop: { type: 'string' } }, required: ['tekst'] } } },
+      required: ['titel', 'personen', 'ingredienten', 'stappen'] } },
+  { name: 'huisregel_toevoegen', description: 'Een vaste afspraak onthouden die je bij elke vraag meeneemt.',
+    input_schema: { type: 'object', properties: { tekst: { type: 'string' } }, required: ['tekst'] } }
+];
+
+function claudeVraag(p) {
+  const key = PropertiesService.getScriptProperties().getProperty('ANTHROPIC_API_KEY');
+  if (!key) return { success: false, error: 'Claude heeft nog geen sleutel. Zet hem bij Instellingen.' };
+  const vraag = String(p.vraag || '').trim().slice(0, 4000);
+  if (!vraag) return { success: false, error: 'Lege vraag.' };
+  let geschiedenis = [];
+  try { geschiedenis = JSON.parse(p.geschiedenis || '[]').slice(-6); } catch (e) {}
+  const soort = p.model === 'slim' || p.model === 'snel' ? p.model : claudeModel(vraag);
+  const ctx = claudeContext();
+  const berichten = [];
+  geschiedenis.forEach(g => { if (g && g.vraag && g.antwoord) { berichten.push({ role: 'user', content: String(g.vraag).slice(0, 2000) }); berichten.push({ role: 'assistant', content: String(g.antwoord).slice(0, 2000) }); } });
+  berichten.push({ role: 'user', content: ctx.levend + '\n\nVRAAG van ' + (PERSONEN.includes(p.persoon) ? p.persoon : 'iemand') + ':\n' + vraag });
+  const body = {
+    model: CLAUDE_MODELLEN[soort],
+    max_tokens: soort === 'slim' ? 6000 : 1200,
+    system: [{ type: 'text', text: CLAUDE_INSTRUCTIE }, { type: 'text', text: ctx.vast, cache_control: { type: 'ephemeral' } }],
+    tools: CLAUDE_TOOLS,
+    messages: berichten
+  };
+  // Ophalen via een indirecte naam: zo vraagt het script pas om toestemming voor internet als Claude echt aangezet wordt.
+  const haal = globalThis['Url' + 'FetchApp'];
+  let res;
+  try {
+    res = haal.fetch('https://api.anthropic.com/v1/messages', {
+      method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+      headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01' },
+      payload: JSON.stringify(body)
+    });
+  } catch (err) {
+    if (/toestemming|permission|authoriz/i.test(String(err))) return { success: false, error: 'Claude heeft nog geen toestemming om naar buiten te bellen. Zie de uitleg bij Instellingen.' };
+    return { success: false, error: 'Geen verbinding met Claude: ' + err.message };
+  }
+  const code = res.getResponseCode();
+  let d = {};
+  try { d = JSON.parse(res.getContentText()); } catch (e) {}
+  if (code !== 200) {
+    const msg = (d.error && d.error.message) || ('fout ' + code);
+    if (code === 401) return { success: false, error: 'De Claude-sleutel klopt niet. Zet hem opnieuw bij Instellingen.' };
+    if (/credit balance/i.test(msg)) return { success: false, error: 'Het Claude-tegoed is op. Koop bij in de Claude Console.' };
+    if (code === 429 || code === 529) return { success: false, error: 'Claude heeft het even druk. Probeer het zo nog eens.' };
+    return { success: false, error: 'Claude: ' + msg };
+  }
+  const tekst = (d.content || []).filter(c => c.type === 'text').map(c => c.text).join('\n').trim();
+  const voorstellen = (d.content || []).filter(c => c.type === 'tool_use').map(c => ({ soort: c.name, invoer: c.input || {} }));
+  return { success: true, antwoord: tekst, voorstellen: voorstellen, model: soort, gebruik: d.usage || null };
+}
+
+// Eenmalig in de editor uitvoeren om Claude toestemming te geven (zie Instellingen in de app).
+function claudeMachtigen() {
+  const r = globalThis['Url' + 'FetchApp'].fetch('https://api.anthropic.com/v1/models', { muteHttpExceptions: true });
+  Logger.log('Claude bereikbaar: ' + r.getResponseCode());
+}
