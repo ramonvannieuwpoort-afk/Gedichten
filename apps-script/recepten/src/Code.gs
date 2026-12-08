@@ -10,7 +10,7 @@
 // Eenmalig: zet bij Projectinstellingen → Scripteigenschappen de eigenschap SECRET_TOKEN
 // (dezelfde toegangscode als bij de gedichten) en voer daarna de functie installeer() uit.
 
-const VERSIE = '1.16';
+const VERSIE = '1.17';
 
 // Elk tabblad met zijn kolommen. De kolomnamen in rij 1 zijn precies deze woorden.
 const TABELLEN = {
@@ -1150,8 +1150,7 @@ function claudeVraag(p) {
     tools: CLAUDE_TOOLS,
     messages: berichten
   };
-  // Ophalen via een indirecte naam: zo vraagt het script pas om toestemming voor internet als Claude echt aangezet wordt.
-  const haal = globalThis['Url' + 'FetchApp'];
+  const haal = UrlFetchApp;
   let res;
   try {
     res = haal.fetch('https://api.anthropic.com/v1/messages', {
@@ -1180,6 +1179,6 @@ function claudeVraag(p) {
 
 // Eenmalig in de editor uitvoeren om Claude toestemming te geven (zie Instellingen in de app).
 function claudeMachtigen() {
-  const r = globalThis['Url' + 'FetchApp'].fetch('https://api.anthropic.com/v1/models', { muteHttpExceptions: true });
+  const r = UrlFetchApp.fetch('https://api.anthropic.com/v1/models', { muteHttpExceptions: true });
   Logger.log('Claude bereikbaar: ' + r.getResponseCode());
 }
