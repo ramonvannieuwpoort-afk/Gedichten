@@ -10,7 +10,7 @@
 // Eenmalig: zet bij Projectinstellingen → Scripteigenschappen de eigenschap SECRET_TOKEN
 // (dezelfde toegangscode als bij de gedichten) en voer daarna de functie installeer() uit.
 
-const VERSIE = '1.17';
+const VERSIE = '1.19';
 
 // Elk tabblad met zijn kolommen. De kolomnamen in rij 1 zijn precies deze woorden.
 const TABELLEN = {
@@ -42,12 +42,18 @@ function doGet(e) {
   if (!/^[a-zA-Z_$][0-9a-zA-Z_$]*$/.test(callback)) return tekst('Ongeldige callback.');
   try {
     if (!geldigeCode(p.token)) return jsonp(callback, { success: false, error: 'Ongeldige toegangscode.' });
+    if (p.action === 'stand') return jsonp(callback, stand());
     if (p.action === 'alles') {
-      const uit = jsonp(callback, alles());
+      const uit = jsonp(callback, alles(p.licht === '1'));
       try { backupAlsNodig(); } catch (x) { console.error(x); }
       return uit;
     }
     if (p.action === 'claude') return jsonp(callback, claudeVraag(p));
+    if (p.action === 'claude_antwoord') {
+      const c = CacheService.getScriptCache().get('cl_' + String(p.id || '').slice(0, 40));
+      return jsonp(callback, c ? Object.assign({ klaar: true }, JSON.parse(c)) : { success: true, klaar: false });
+    }
+    if (p.action === 'tip') return jsonp(callback, dagTip());
     if (p.action === 'geschiedenis') return jsonp(callback, geschiedenisVan(String(p.id || '')));
     return jsonp(callback, { success: false, error: 'Onbekende actie.' });
   } catch (err) {
@@ -55,7 +61,20 @@ function doGet(e) {
   }
 }
 
-function alles() {
+// Versietellers: de app vraagt elke paar seconden alleen 'is er iets nieuws?' (een paar bytes)
+// en haalt pas iets op als er echt iets veranderd is. Recepten (groot, verandert zelden) hebben een eigen teller.
+const STATISCHE_ACTIES = ['recept_opslaan', 'recept_terugzetten', 'recept_weg', 'recept_herstel', 'recept_erbij', 'recept_liever_niet', 'cijfer', 'huisregel_zet'];
+function stand() {
+  const props = PropertiesService.getScriptProperties();
+  return { success: true, rev: Number(props.getProperty('REV') || 0), revStatisch: Number(props.getProperty('REV_STATISCH') || 0) };
+}
+function verhoogRev(actie) {
+  const props = PropertiesService.getScriptProperties();
+  props.setProperty('REV', String(Number(props.getProperty('REV') || 0) + 1));
+  if (STATISCHE_ACTIES.indexOf(actie) !== -1) props.setProperty('REV_STATISCH', String(Number(props.getProperty('REV_STATISCH') || 0) + 1));
+}
+
+function alles(licht) {
   const alleBood = lees('Boodschappen');
   const props = PropertiesService.getScriptProperties();
   let onderweg = null;
@@ -64,15 +83,18 @@ function alles() {
     success: true,
     versie: VERSIE,
     nu: Date.now(),
-    recepten: lees('Recepten'),
-    ingredienten: lees('Ingredienten'),
-    stappen: lees('Stappen'),
+    rev: Number(props.getProperty('REV') || 0),
+    revStatisch: Number(props.getProperty('REV_STATISCH') || 0),
+    licht: !!licht,
+    recepten: licht ? undefined : lees('Recepten'),
+    ingredienten: licht ? undefined : lees('Ingredienten'),
+    stappen: licht ? undefined : lees('Stappen'),
     weekmenu: lees('Weekmenu'),
     boodschappen: alleBood.filter(b => b.status !== 'weg'),
     laatsteLidl: laatsteWinkelRonde(alleBood, 'Lidl'),
     vaak: { Lidl: vaakGekocht(alleBood, 'Lidl'), AH: vaakGekocht(alleBood, 'AH') },
     producten: lees('Producten'),
-    cijfers: lees('Cijfers'),
+    cijfers: licht ? undefined : lees('Cijfers'),
     vast: lees('Vast'),
     dagen: lees('Dagen'),
     parkeer: lees('Parkeer'),
@@ -100,6 +122,13 @@ function doPost(e) {
     if (!geldigeCode(d.token)) throw new Error('Ongeldige toegangscode.');
     const actie = String(d.action || '');
     const persoon = PERSONEN.includes(d.persoon) ? d.persoon : '';
+    if (actie === 'claude_foto') {
+      const id = String(d.vraagId || '').slice(0, 40);
+      let uit;
+      try { uit = claudeVraag(d, String(d.beeld || '')); } catch (x) { uit = { success: false, error: x.message }; }
+      if (id) CacheService.getScriptCache().put('cl_' + id, JSON.stringify(uit), 900);
+      return json({ success: true });
+    }
     const acties = {
       recept_opslaan: () => receptOpslaan(JSON.parse(d.recept || '{}'), persoon, d.basisVersie),
       recept_terugzetten: () => receptTerugzetten(String(d.id || ''), Number(d.versie), persoon),
@@ -134,7 +163,8 @@ function doPost(e) {
       restje_zet: () => restjeZet(d, persoon),
       naar_vriezer: () => naarVriezer(d, persoon),
       claude_sleutel: () => claudeSleutel(String(d.sleutel || '')),
-      huisregel_zet: () => huisregelZet(d, persoon)
+      huisregel_zet: () => huisregelZet(d, persoon),
+      bon_bewaren: () => bonBewaren(JSON.parse(d.bon || '{}'))
     };
     if (!acties[actie]) throw new Error('Onbekende actie.');
     // Komt hetzelfde verzoek twee keer binnen (opnieuw verstuurd na wegvallende wifi)? Dan maar één keer uitvoeren.
@@ -142,6 +172,7 @@ function doPost(e) {
     const cache = rid ? CacheService.getScriptCache() : null;
     if (cache && cache.get('rid_' + rid)) return json({ success: true, dubbel: true });
     const uit = metSlot(acties[actie]);
+    verhoogRev(actie);
     if (cache) cache.put('rid_' + rid, '1', 21600);
     return json(Object.assign({ success: true }, uit || {}));
   } catch (err) {
@@ -442,9 +473,11 @@ function vaakGekocht(lijst, winkel) {
 function voorraadWijzig(wijzigingen, reden, persoon) {
   const producten = lees('Producten');
   const log = [];
+  const geraakt = [];
   wijzigingen.forEach(w => {
     const p = producten.find(x => x.id === w.productId);
     if (!p) return;
+    if (geraakt.indexOf(p) === -1) geraakt.push(p);
     if (w.houdbaarTot !== undefined && /^(\d{4}-\d{2}-\d{2})?$/.test(String(w.houdbaarTot))) p.houdbaarTot = String(w.houdbaarTot);
     if (p.soort === 'niveau') {
       if (NIVEAUS.indexOf(w.niveau) === -1 || w.niveau === p.niveau) return;
@@ -466,40 +499,17 @@ function voorraadWijzig(wijzigingen, reden, persoon) {
     wijzigingen.forEach(w => { const p = producten.find(x => x.id === w.productId); if (p) p.laatstGeteld = nuTekst(); });
   }
   // Wat in de koelkast op is, verdwijnt (verse dingen hebben geen minimum).
-  const over = producten.filter(p => !((p.plek === 'koelkast' || p.plek === 'vriezer') && p.soort !== 'niveau' && !(Number(p.aantal) > 0) && !(Number(p.minimum) > 0)));
-  schrijfAlles('Producten', over);
+  const isLeegVers = p => (p.plek === 'koelkast' || p.plek === 'vriezer') && p.soort !== 'niveau' && !(Number(p.aantal) > 0) && !(Number(p.minimum) > 0);
+  // Alleen als er iets uit de koelkast of vriezer verdwijnt, wordt het hele tabblad opnieuw geschreven.
+  if (geraakt.some(isLeegVers)) schrijfAlles('Producten', producten.filter(p => !isLeegVers(p)));
+  else werkRijenBij('Producten', geraakt);
   if (log.length) voegToe('Voorraadlog', log);
-  aanvullen(over);
   return { gewijzigd: log.length };
 }
 
 // Onder het minimum (of bijna op)? Dan komt het op de lijst van de vaste winkel, als het er nog niet op staat.
-function aanvullen(producten) {
-  producten = producten || lees('Producten');
-  const lijst = lees('Boodschappen');
-  const items = [];
-  let opgeruimd = false;
-  producten.forEach(p => {
-    let tekort = 0;
-    // Kruiden, sauzen, kaas en andere 'niveau'-dingen nooit vanzelf aanvullen: die komen alleen
-    // op de lijst als een gepland gerecht ze nodig heeft en ze op zijn (dat regelt de app bij de weeklijst).
-    // Eenvoudig model: de kast is 'in huis' of 'op'. Niets komt vanzelf op de lijst;
-    // wat op is, komt er alleen op als een gepland gerecht het nodig heeft (dat regelt de app).
-    tekort = 0;
-    // Automatisch toegevoegd, maar intussen weer genoeg in de kast? Dan van de lijst.
-    if (!tekort) {
-      lijst.forEach(b => {
-        if (b.productId === p.id && b.status === 'open' && b.toegevoegdDoor === 'Voorraad') { b.status = 'weg'; opgeruimd = true; }
-      });
-      return;
-    }
-    const staatErOp = lijst.some(b => b.productId === p.id && (b.status === 'open' || b.status === 'gekocht'));
-    if (staatErOp) return;
-    if (tekort > 0) items.push({ naam: p.naam, hoeveelheid: tekort, eenheid: p.verpakking, winkel: p.winkel, afdeling: p.afdeling, productId: p.id, door: 'Voorraad' });
-  });
-  if (opgeruimd) schrijfAlles('Boodschappen', lijst);
-  if (items.length) lijstToevoegen(items, '');
-}
+// Vroeger: automatisch aanvullen. In het eenvoudige model komt niets meer vanzelf op de lijst.
+function aanvullen() {}
 
 function productOpslaan(p, persoon) {
   const naam = String(p.naam || '').trim();
@@ -530,8 +540,8 @@ function productOpslaan(p, persoon) {
     producten.push(rij);
     voegToe('Voorraadlog', [{ datum: nuTekst(), persoon: persoon, productId: rij.id, product: rij.naam, wijziging: 'nieuw: ' + (rij.soort === 'niveau' ? rij.niveau : rij.aantal), reden: 'nieuw product', nieuw: rij.soort === 'niveau' ? rij.niveau : rij.aantal }]);
   }
-  schrijfAlles('Producten', producten);
-  aanvullen(producten);
+  if (bestaand) werkRijenBij('Producten', [bestaand]);
+  else voegToe('Producten', [rij]);
   return { id: rij.id };
 }
 
@@ -743,7 +753,6 @@ function installeer() {
   schrijfAlles('Producten', producten);
   const pid = naam => producten.find(p => p.naam === naam).id;
   voorbeeldRecepten(pid).forEach(r => receptOpslaan(r, '', ''));
-  aanvullen();
   Logger.log('Klaar: tabbladen, ' + producten.length + ' producten en 4 proefrecepten aangemaakt.');
 }
 
@@ -911,12 +920,39 @@ function schrijfAlles(naam, objs) {
   if (over > 0) s.getRange(objs.length + 2, 1, over, breed).clearContent();
 }
 
+// Eén rij bijwerken: alleen die rij wordt geschreven, niet het hele tabblad (veel sneller).
 function werkBij(naam, wie, wijzigingen) {
-  const rijen = lees(naam);
-  const r = rijen.find(wie);
-  if (!r) throw new Error('Niet gevonden.');
-  Object.assign(r, wijzigingen);
-  schrijfAlles(naam, rijen);
+  const s = blad(naam);
+  const velden = TABELLEN[naam];
+  const last = s.getLastRow();
+  if (last < 2) throw new Error('Niet gevonden.');
+  const waarden = s.getRange(2, 1, last - 1, velden.length).getValues();
+  for (let i = 0; i < waarden.length; i++) {
+    const o = {}; velden.forEach((v, k) => { o[v] = alsTekst(waarden[i][k]); });
+    if (!Object.keys(o).some(k => o[k] !== '') || !wie(o)) continue;
+    Object.assign(o, wijzigingen);
+    const r = s.getRange(i + 2, 1, 1, velden.length);
+    r.setNumberFormat('@');
+    r.setValues([naarRij(naam, o)]);
+    return o;
+  }
+  throw new Error('Niet gevonden.');
+}
+// Meerdere rijen (op id) bijwerken zonder het hele tabblad te herschrijven.
+function werkRijenBij(naam, objs) {
+  if (!objs.length) return;
+  const s = blad(naam);
+  const velden = TABELLEN[naam];
+  const last = s.getLastRow();
+  if (last < 2) return;
+  const ids = s.getRange(2, 1, last - 1, 1).getValues().map(r => String(r[0]));
+  objs.forEach(o => {
+    const i = ids.indexOf(String(o[velden[0]]));
+    if (i === -1) return;
+    const r = s.getRange(i + 2, 1, 1, velden.length);
+    r.setNumberFormat('@');
+    r.setValues([naarRij(naam, o)]);
+  });
 }
 
 function verwijderRijen(naam, wie) {
@@ -1101,6 +1137,8 @@ const CLAUDE_INSTRUCTIE = [
   'Moet er voor een gerecht boodschappen gedaan worden: gebruik lijst_voor_recept (de app rekent zelf uit wat er al in huis is). Staat het recept nog niet in de app, maak het dan eerst met recept_nieuw en gebruik receptId "nieuw".',
   'Bij recept_nieuw: een volledig recept met echte hoeveelheden, eenheden als g, ml, st, el, tl, teen, blik, zak; groepen alleen als het helpt; stappen met timer (minuten) waar gewacht moet worden; in letop de valkuilen en de keto-variant.',
   'Datums altijd als yyyy-mm-dd. Winkel is "Lidl" of "AH". Gebruik bestaande receptIds uit de lijst.',
+  'Foto van een kassabon: de bon is leidend (dat is wat echt gekocht is). Zet per artikel de voorraad: vers (groente, fruit, vlees, vis, zuivel, kaas) met in_koelkast, hoeveelheid en houdbaarTot (lees de datum als die te zien is, anders schatten: gehakt/kip/vis 2 dagen, kruiden/spinazie/sla 4, overige groente 7, zuivel 10, kaas 21, citroen/wortel/kool/ui 14); diepvries met in_vriezer; houdbaar met in_huis. Haal wat gekocht is van de lijst (lijst_weghalen) en bewaar de bon met bon_bewaren. Noem in je tekst wat voor een gepland gerecht nodig was maar niet op de bon staat.',
+  'Foto van de koelkast, een plank of boodschappen: zet wat je herkent met voorraad_bijwerken; noem wat je niet zeker weet.',
   'Vraag niets terug als je een redelijke aanname kunt doen; noem de aanname dan in één zin. Antwoord kort: de voorstellen staan al op het kaartje.'
 ].join('\n');
 
@@ -1127,22 +1165,30 @@ const CLAUDE_TOOLS = [
       ingredienten: { type: 'array', items: { type: 'object', properties: { groep: { type: 'string' }, hoeveelheid: { type: 'number' }, eenheid: { type: 'string' }, naam: { type: 'string' }, notitie: { type: 'string' } }, required: ['naam'] } },
       stappen: { type: 'array', items: { type: 'object', properties: { tekst: { type: 'string' }, timer: { type: 'number' }, timerNaam: { type: 'string' }, letop: { type: 'string' } }, required: ['tekst'] } } },
       required: ['titel', 'personen', 'ingredienten', 'stappen'] } },
+  { name: 'bon_bewaren', description: 'Een kassabon bewaren in het tabblad Bonnen.',
+    input_schema: { type: 'object', properties: { winkel: { type: 'string', enum: ['Lidl', 'AH'] }, datum: { type: 'string' }, totaal: { type: 'number' },
+      regels: { type: 'array', items: { type: 'object', properties: { artikel: { type: 'string' }, aantal: { type: 'number' }, bedrag: { type: 'number' }, korting: { type: 'number' } }, required: ['artikel'] } } },
+      required: ['winkel', 'datum', 'regels'] } },
   { name: 'huisregel_toevoegen', description: 'Een vaste afspraak onthouden die je bij elke vraag meeneemt.',
     input_schema: { type: 'object', properties: { tekst: { type: 'string' } }, required: ['tekst'] } }
 ];
 
-function claudeVraag(p) {
+function claudeVraag(p, beeld) {
   const key = PropertiesService.getScriptProperties().getProperty('ANTHROPIC_API_KEY');
   if (!key) return { success: false, error: 'Claude heeft nog geen sleutel. Zet hem bij Instellingen.' };
   const vraag = String(p.vraag || '').trim().slice(0, 4000);
-  if (!vraag) return { success: false, error: 'Lege vraag.' };
+  if (!vraag && !beeld) return { success: false, error: 'Lege vraag.' };
   let geschiedenis = [];
   try { geschiedenis = JSON.parse(p.geschiedenis || '[]').slice(-6); } catch (e) {}
-  const soort = p.model === 'slim' || p.model === 'snel' ? p.model : claudeModel(vraag);
+  const soort = beeld ? 'slim' : p.model === 'slim' || p.model === 'snel' ? p.model : claudeModel(vraag);
   const ctx = claudeContext();
   const berichten = [];
   geschiedenis.forEach(g => { if (g && g.vraag && g.antwoord) { berichten.push({ role: 'user', content: String(g.vraag).slice(0, 2000) }); berichten.push({ role: 'assistant', content: String(g.antwoord).slice(0, 2000) }); } });
-  berichten.push({ role: 'user', content: ctx.levend + '\n\nVRAAG van ' + (PERSONEN.includes(p.persoon) ? p.persoon : 'iemand') + ':\n' + vraag });
+  const tekstDeel = ctx.levend + '\n\nVRAAG van ' + (PERSONEN.includes(p.persoon) ? p.persoon : 'iemand') + ':\n' + (vraag || (beeld ? 'Hier is een foto. Verwerk hem.' : ''));
+  if (beeld) {
+    const data = beeld.replace(/^data:image\/\w+;base64,/, '');
+    berichten.push({ role: 'user', content: [{ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: data } }, { type: 'text', text: tekstDeel }] });
+  } else berichten.push({ role: 'user', content: tekstDeel });
   const body = {
     model: CLAUDE_MODELLEN[soort],
     max_tokens: soort === 'slim' ? 6000 : 1200,
@@ -1181,4 +1227,30 @@ function claudeVraag(p) {
 function claudeMachtigen() {
   const r = UrlFetchApp.fetch('https://api.anthropic.com/v1/models', { muteHttpExceptions: true });
   Logger.log('Claude bereikbaar: ' + r.getResponseCode());
+}
+
+
+function bonBewaren(b) {
+  const regels = Array.isArray(b.regels) ? b.regels : [];
+  if (!regels.length) return;
+  const id = 'bon' + Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyyMMddHHmm');
+  const getal = x => (x === undefined || x === null || x === '') ? '' : String(Math.round(Number(x) * 100) / 100).replace('.', ',');
+  voegToe('Bonnen', regels.map(r => ({ bonId: id, datum: String(b.datum || ''), tijd: '', winkel: b.winkel === 'AH' ? 'AH' : 'Lidl', artikel: String(r.artikel || '').slice(0, 80),
+    aantal: r.aantal === undefined ? '1' : String(r.aantal), eenheid: '', stukprijs: '', bedrag: getal(r.bedrag), korting: getal(r.korting), productId: '', bonTotaal: getal(b.totaal) })));
+}
+
+// Eén tip per dag voor op het startscherm (bewaard, dus maar één keer per dag een vraag aan Claude).
+function dagTip() {
+  const props = PropertiesService.getScriptProperties();
+  const vandaag = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd');
+  try { const t = JSON.parse(props.getProperty('DAGTIP') || 'null'); if (t && t.datum === vandaag) return { success: true, tip: t.tip }; } catch (e) {}
+  if (!props.getProperty('ANTHROPIC_API_KEY')) return { success: true, tip: '' };
+  const prod = lees('Producten').filter(p => p.plek === 'koelkast' && Number(p.aantal) > 0 && p.houdbaarTot && p.houdbaarTot <= Utilities.formatDate(new Date(Date.now() + 2 * 864e5), Session.getScriptTimeZone(), 'yyyy-MM-dd'));
+  let tip = '';
+  if (prod.length) {
+    const r = claudeVraag({ vraag: 'Geef in één korte zin (max 20 woorden, geen opsomming, geen voorstellen/tools) een tip voor vandaag: wat moet er op uit de koelkast en in welk gepland gerecht of simpel idee past het?', model: 'snel' });
+    tip = r && r.success ? String(r.antwoord || '').split('\n')[0].slice(0, 200) : '';
+  }
+  props.setProperty('DAGTIP', JSON.stringify({ datum: vandaag, tip: tip }));
+  return { success: true, tip: tip };
 }
