@@ -314,6 +314,9 @@ body.koken .tabbalk{display:none}
 .dag-tip{text-align:center;margin:-6px auto 18px;max-width:640px;font-style:italic;color:#5f6b3a}
 .plank-klap{border:0;background:none;padding:0;font:inherit;cursor:pointer;text-align:left;color:inherit}
 .plank-rij.ingeklapt{padding-top:6px;padding-bottom:6px}
+.hub-actie.koken{background:var(--accent,#b5654a);color:#fff;border-color:transparent;font-size:15px}
+.hub-actie.koken .actie-tekst{font-size:15px;color:#fff}
+.hub-actie.koken .actie-icoon{font-size:13px;margin-right:4px}
 .voet-links{text-align:center;margin:26px 0 0;font-size:15px}
 .voet-links a{color:#8a7d6c;margin:0 10px}
 .thuis-knop{position:fixed;left:calc(14px + env(safe-area-inset-left));bottom:calc(14px + env(safe-area-inset-bottom));z-index:10004;width:52px;height:52px;display:flex;align-items:center;justify-content:center;border:1px solid rgba(151,133,108,.38);border-radius:50%;padding:0;background:rgba(247,244,237,.96);color:var(--accent);box-shadow:0 2px 10px rgba(55,45,32,.12);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity 500ms cubic-bezier(.4,0,.2,1),visibility 0s}
@@ -993,7 +996,7 @@ svg.innerHTML=`
 return svg;
 }
 
-const APP_VERSION="1.23.3";
+const APP_VERSION="1.23.4";
 // Plak hier de web-app-URL van het Recepten Apps Script (eindigt op /exec):
 const RECEPTEN_URL="https://script.google.com/macros/s/AKfycbxDoDzE2EqPLyzmtx573RPd7PWPYOGITEXFY9zDIcUCjJuRsmNN4Ba7uvyI1Bb1Iz9niA/exec";
 
@@ -3466,6 +3469,8 @@ if(w.gekookt!=="ja"&&!pak)b.appendChild(el("button",{type:"button",class:"bij-pl
 wat.appendChild(b);
 if(w.gekookt!=="ja"&&!voorbij&&!pak){
 const hand=el("span",{class:"knop-hamsa"});hand.appendChild(buildHamsaIcon());
+// Vandaag (of gisteren, nog niet gekookt): meteen beginnen met koken vanuit de week.
+if((datum===vandaag()||(datum===plusDagen(vandaag(),-1)&&w.gekookt!=="ja"))&&w.gekookt!=="ja"&&!(isBowl(r)))knoppen.appendChild(el("button",{type:"button",class:"hub-actie koken","aria-label":"Begin met koken",onclick:e=>{e.stopPropagation();startKoken(r.id)}},el("span",{class:"actie-icoon",text:"▶"}),el("span",{class:"actie-tekst",text:"koken"})));
 knoppen.appendChild(el("button",{type:"button",class:"hub-actie verplaats","aria-label":"Verplaatsen",onclick:e=>{e.stopPropagation();pakOp({soort:"dag",datum:datum,wid:w.id,receptId:w.receptId},r.titel)}},hand,el("span",{class:"actie-tekst",text:"verplaats"})));
 knoppen.appendChild(el("button",{type:"button",class:"hub-actie min","aria-label":"Van het menu af",onclick:e=>{e.stopPropagation();sleepWeg({soort:"dag",datum:datum,wid:w.id,receptId:w.receptId})}},"−"));
 }
