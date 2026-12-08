@@ -10,7 +10,7 @@
 // Eenmalig: zet bij Projectinstellingen → Scripteigenschappen de eigenschap SECRET_TOKEN
 // (dezelfde toegangscode als bij de gedichten) en voer daarna de functie installeer() uit.
 
-const VERSIE = '1.19';
+const VERSIE = '1.20';
 
 // Elk tabblad met zijn kolommen. De kolomnamen in rij 1 zijn precies deze woorden.
 const TABELLEN = {
@@ -1133,6 +1133,8 @@ function claudeContext() {
 const CLAUDE_INSTRUCTIE = [
   'Je bent de keukenhulp in de recepten-app van Ramon en Sanne (Nederland). Je praat met wie de vraag stelt.',
   'Je kunt niets zelf veranderen: je doet VOORSTELLEN met de tools; de app laat ze zien en voert ze pas uit na een tik op Akkoord.',
+  'Belangrijk: kondig nooit alleen aan wat je gaat doen ("ik maak het voor drie personen") en vraag niet "zal ik?". Roep in HETZELFDE antwoord de tools aan: het kaartje met Akkoord is de bevestiging. Neem een redelijke aanname en noem die in één zin.',
+  'Reageert iemand met een correctie op je vorige voorstel ("keto hoeft niet", "voor 4"), maak dan meteen een nieuw, volledig voorstel met de tools waarin de correctie is verwerkt.',
   'Gebruik de tools voor alles wat de lijst, de voorraad, het weekmenu, recepten of huisregels moet veranderen, en zeg in je tekst kort wat je voorstelt.',
   'Moet er voor een gerecht boodschappen gedaan worden: gebruik lijst_voor_recept (de app rekent zelf uit wat er al in huis is). Staat het recept nog niet in de app, maak het dan eerst met recept_nieuw en gebruik receptId "nieuw".',
   'Bij recept_nieuw: een volledig recept met echte hoeveelheden, eenheden als g, ml, st, el, tl, teen, blik, zak; groepen alleen als het helpt; stappen met timer (minuten) waar gewacht moet worden; in letop de valkuilen en de keto-variant.',

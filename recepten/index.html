@@ -993,7 +993,7 @@ svg.innerHTML=`
 return svg;
 }
 
-const APP_VERSION="1.23.2";
+const APP_VERSION="1.23.3";
 // Plak hier de web-app-URL van het Recepten Apps Script (eindigt op /exec):
 const RECEPTEN_URL="https://script.google.com/macros/s/AKfycbxDoDzE2EqPLyzmtx573RPd7PWPYOGITEXFY9zDIcUCjJuRsmNN4Ba7uvyI1Bb1Iz9niA/exec";
 
@@ -5008,7 +5008,7 @@ const v=invoer.value.trim()||(beeld?"":"");if(!v&&!beeld)return;
 if(!D.claude){status.innerHTML="";status.appendChild(el("p",{class:"cl-fout"},"Claude staat nog niet aan. ",el("a",{href:"#instellingen",onclick:()=>m.sluit()},"Naar Instellingen")));return}
 invoer.value="";kaarten.innerHTML="";
 const g={vraag:v||"📷 foto",antwoord:""};claudeGesprek.push(g);tekenGesprek();
-status.innerHTML="";status.appendChild(el("div",{class:"cl-denkt",text:beeld?"Claude bekijkt de foto…":"Claude denkt na…"}));
+status.innerHTML="";status.appendChild(el("div",{class:"cl-denkt",text:beeld?"Claude bekijkt de foto… (± 20 seconden)":"Claude denkt na…"+(/recept|bedenk|maak|plan|week|menu|personen|alles voor/i.test(v)?" (een recept duurt ± 20–40 seconden)":"")}));
 try{
 if(wachtrij.length)await verwerkWachtrij();
 const gesch=JSON.stringify(claudeGesprek.slice(-4,-1).map(x=>({vraag:x.vraag,antwoord:x.antwoord})));
@@ -5016,6 +5016,10 @@ const d=beeld?await claudeFoto(v,beeld,gesch):await jsonp({action:"claude",vraag
 g.antwoord=d.antwoord||(d.voorstellen&&d.voorstellen.length?"Dit stel ik voor:":"");
 status.innerHTML="";tekenGesprek();
 if(d.voorstellen&&d.voorstellen.length)kaarten.appendChild(claudeKaart(d.voorstellen,()=>{kaarten.innerHTML="";}));
+// Geen voorstel maar wel een plan of een vraag? Dan één tik om het toch te laten doen.
+else kaarten.appendChild(el("div",{class:"cl-acties"},
+el("button",{type:"button",class:"knop hoofd",onclick:()=>{invoer.value="Ja, doe maar. Zet het klaar als voorstel.";vraag()}},"✓ Doe maar"),
+el("button",{type:"button",class:"knop",onclick:()=>{kaarten.innerHTML="";invoer.focus()}},"Iets anders")));
 if(inst.voorlezen&&g.antwoord)claudeLees(g.antwoord);
 }catch(e){status.innerHTML="";status.appendChild(el("p",{class:"cl-fout",text:e.message||"Er ging iets mis."}));claudeGesprek.pop();tekenGesprek()}
 };
