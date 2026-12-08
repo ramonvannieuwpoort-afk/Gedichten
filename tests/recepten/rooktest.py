@@ -91,6 +91,7 @@ async def functies(br):
     check(await pg.locator(".cl-kaart").count()==1,"claude: voorstel-kaartje")
     await pg.locator(".cl-kaart button",has_text="Akkoord").click();await pg.wait_for_timeout(500)
     check(await pg.evaluate("D.boodschappen.some(b=>b.naam==='Claudetest citroen'&&b.status==='open'&&b.winkel==='AH')"),"claude: akkoord zet het op de lijst")
+    check(await pg.evaluate("!modalOpen&&route().v==='vanavond'"),"claude: na akkoord terug naar het weekoverzicht")
     await pg.evaluate("if(modalOpen)modalOpen.sluit()")
     d=await pg.evaluate("""async()=>{const c=document.createElement('canvas');c.width=20;c.height=20;const r=await claudeFoto('bon',c.toDataURL('image/jpeg',.7),'[]');return r.voorstellen.length}""")
     check(d>0,"claude: foto gaat heen en het antwoord komt terug")
