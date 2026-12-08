@@ -996,7 +996,7 @@ svg.innerHTML=`
 return svg;
 }
 
-const APP_VERSION="1.23.7";
+const APP_VERSION="1.23.8";
 // Plak hier de web-app-URL van het Recepten Apps Script (eindigt op /exec):
 const RECEPTEN_URL="https://script.google.com/macros/s/AKfycbxDoDzE2EqPLyzmtx573RPd7PWPYOGITEXFY9zDIcUCjJuRsmNN4Ba7uvyI1Bb1Iz9niA/exec";
 
@@ -2975,7 +2975,7 @@ function lijstRijen(bronnen){
 const res=reserveringen(bronnen.map(b=>b.weekId).filter(Boolean));
 const prod={},vers={},twijfels={};
 bronnen.forEach(b=>{
-effectieveIngredienten(b.receptId,b.f,ketoPorties(b.receptId,Math.round(b.f*basisPersonen(IX.recept[b.receptId])))).forEach(e=>{
+effectieveIngredienten(b.receptId,b.f,b.keto!=null?b.keto:ketoPorties(b.receptId,Math.round(b.f*basisPersonen(IX.recept[b.receptId])))).forEach(e=>{
 const i=e.i,p=productVan(i,twijfels);
 if(p){const x=prod[p.id]=prod[p.id]||{p:p,som:0,receptId:b.receptId};x.som+=deelVan(i,e.f,p);return}
 const s=schaal(i,e.f);
@@ -5109,9 +5109,15 @@ else if(v.soort==="lijst_voor_recept"){
 const id=rid(x.receptId),r=IX.recept[id];
 if(!r){kop("Recept niet gevonden");return}
 kop(r.titel+" voor "+x.personen+" · "+x.winkel);
-const rec=lijstRijen([{receptId:id,f:(Number(x.personen)||basisPersonen(r))/basisPersonen(r)}]);
+// Staat dit gerecht al gepland, dan telt die planning niet als 'al gereserveerd' (anders rekent de app alles dubbel).
+const eigen=D.weekmenu.filter(w=>w.receptId===id&&w.datum>=vandaag()).map(w=>w.id);
+const rec=lijstRijen([{receptId:id,f:(Number(x.personen)||basisPersonen(r))/basisPersonen(r),weekId:eigen[0],keto:x.keto!=null?Number(x.keto):undefined}].concat(eigen.slice(1).map(wid=>({receptId:id,f:0,weekId:wid}))));
 const nodig=rec.rijen.filter(rj=>rj.aan),thuis=rec.rijen.filter(rj=>!rj.aan);
-nodig.forEach(rj=>vink(rj.tekst,rj.noot||"",true,u=>{const it=rj.item;const b=lijstVoegToe(it.naam,x.winkel,{naam:it.naam,hoeveelheid:it.hoeveelheid,eenheid:it.eenheid,afdeling:it.afdeling,productId:it.productId||"",receptId:id});u.push(()=>lijstZetLokaal(b,{status:"weg"}))}));
+nodig.forEach(rj=>vink(rj.tekst,rj.noot||"",true,u=>{const it=rj.item;
+// Stond dit al op de lijst voor hetzelfde gerecht (eerder voorstel)? Dan vervangen, niet optellen.
+const oud=D.boodschappen.find(b=>b.status==="open"&&b.receptId===id&&(it.productId?b.productId===it.productId:kastNorm(b.naam)===kastNorm(it.naam)));
+if(oud){const was={hoeveelheid:oud.hoeveelheid,winkel:oud.winkel};lijstZetLokaal(oud,{hoeveelheid:String(it.hoeveelheid||""),winkel:x.winkel});u.push(()=>lijstZetLokaal(oud,was));return}
+const b=lijstVoegToe(it.naam,x.winkel,{naam:it.naam,hoeveelheid:it.hoeveelheid,eenheid:it.eenheid,afdeling:it.afdeling,productId:it.productId||"",receptId:id});u.push(()=>lijstZetLokaal(b,{status:"weg"}))}));
 if(thuis.length)kaart.appendChild(el("small",{text:"Al in huis of op de lijst: "+thuis.map(rj=>rj.item.naam.toLowerCase()).join(", ")}));
 if(!nodig.length)kaart.appendChild(el("small",{text:"Alles is er al."}));
 }

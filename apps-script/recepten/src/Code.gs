@@ -10,7 +10,7 @@
 // Eenmalig: zet bij Projectinstellingen → Scripteigenschappen de eigenschap SECRET_TOKEN
 // (dezelfde toegangscode als bij de gedichten) en voer daarna de functie installeer() uit.
 
-const VERSIE = '1.22';
+const VERSIE = '1.23';
 
 // Elk tabblad met zijn kolommen. De kolomnamen in rij 1 zijn precies deze woorden.
 const TABELLEN = {
@@ -1138,6 +1138,7 @@ const CLAUDE_INSTRUCTIE = [
   'Reageert iemand met een correctie op je vorige voorstel ("keto hoeft niet", "voor 4"), maak dan meteen een nieuw, volledig voorstel met de tools waarin de correctie is verwerkt.',
   'Gebruik de tools voor alles wat de lijst, de voorraad, het weekmenu, recepten of huisregels moet veranderen, en zeg in je tekst kort wat je voorstelt.',
   'Moet er voor een gerecht boodschappen gedaan worden: gebruik lijst_voor_recept (de app rekent zelf uit wat er al in huis is). Staat het recept nog niet in de app, maak het dan eerst met recept_nieuw en gebruik receptId "nieuw".',
+  'Gebruik voor een gerecht alleen lijst_voor_recept en zet daar niet nog eens losse dingen voor hetzelfde gerecht bij met lijst_toevoegen, behalve iets wat niet in het recept staat (zoals een vegarookworst). Geef keto: 0 mee als niemand keto eet.',
   'Bij recept_nieuw: een volledig recept met echte hoeveelheden, eenheden als g, ml, st, el, tl, teen, blik, zak; groepen alleen als het helpt; stappen met timer (minuten) waar gewacht moet worden; in letop de valkuilen en de keto-variant.',
   'Schrijf gewone zinnen zonder markdown (geen sterretjes, kopjes of opsommingstekens). Zeg niet dat je iets "gedaan" of "op de lijst gezet" hebt: je stelt het voor, de app doet het na Akkoord.',
   'Datums altijd als yyyy-mm-dd. Winkel is "Lidl" of "AH". Gebruik bestaande receptIds uit de lijst.',
@@ -1152,7 +1153,7 @@ const CLAUDE_TOOLS = [
       items: { type: 'array', items: { type: 'object', properties: { naam: { type: 'string' }, hoeveelheid: { type: 'number' }, eenheid: { type: 'string' } }, required: ['naam'] } } },
       required: ['winkel', 'items'] } },
   { name: 'lijst_voor_recept', description: 'Alles wat een recept nodig heeft op de lijst; de app rekent zelf uit wat er al in huis is.',
-    input_schema: { type: 'object', properties: { receptId: { type: 'string', description: 'bestaande id, of "nieuw" voor het recept uit recept_nieuw' }, personen: { type: 'number' }, winkel: { type: 'string', enum: ['Lidl', 'AH'] } }, required: ['receptId', 'personen', 'winkel'] } },
+    input_schema: { type: 'object', properties: { receptId: { type: 'string', description: 'bestaande id, of "nieuw" voor het recept uit recept_nieuw' }, personen: { type: 'number' }, winkel: { type: 'string', enum: ['Lidl', 'AH'] }, keto: { type: 'number', description: 'aantal keto-porties; 0 als niemand keto eet (standaard: volgens de huisregels)' } }, required: ['receptId', 'personen', 'winkel'] } },
   { name: 'lijst_weghalen', description: 'Dingen van de boodschappenlijst halen (niet gekocht, niet nodig).',
     input_schema: { type: 'object', properties: { namen: { type: 'array', items: { type: 'string' } } }, required: ['namen'] } },
   { name: 'voorraad_bijwerken', description: 'Voorraad aanpassen. op/in_huis voor de kast; in_koelkast/in_vriezer voor vers of restjes (met hoeveelheid en eventueel houdbaarTot); weg als iets uit de koelkast of vriezer op of weggegooid is.',
