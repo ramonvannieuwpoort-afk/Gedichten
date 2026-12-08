@@ -467,7 +467,7 @@ function vaakGekocht(lijst, winkel) {
     x.n++; const t = Number(b.gekochtOp) || 0;
     if (t >= x.laatst) { x.laatst = t; x.productId = b.productId || x.productId; x.afdeling = b.afdeling || x.afdeling; }
   });
-  return Object.keys(tel).map(k => tel[k]).sort((a, b) => b.n - a.n || b.laatst - a.laatst).slice(0, 16)
+  return Object.keys(tel).map(k => tel[k]).filter(x => x.n >= 2).sort((a, b) => b.n - a.n || b.laatst - a.laatst).slice(0, 16)
     .map(x => ({ naam: x.naam, productId: x.productId, afdeling: x.afdeling, n: x.n }));
 }
 

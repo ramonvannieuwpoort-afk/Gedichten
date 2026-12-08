@@ -996,7 +996,7 @@ svg.innerHTML=`
 return svg;
 }
 
-const APP_VERSION="1.23.6";
+const APP_VERSION="1.23.7";
 // Plak hier de web-app-URL van het Recepten Apps Script (eindigt op /exec):
 const RECEPTEN_URL="https://script.google.com/macros/s/AKfycbxDoDzE2EqPLyzmtx573RPd7PWPYOGITEXFY9zDIcUCjJuRsmNN4Ba7uvyI1Bb1Iz9niA/exec";
 
@@ -1177,14 +1177,17 @@ let naladenTimer=null;
 function straksLaden(ms){clearTimeout(naladenTimer);naladenTimer=setTimeout(()=>laad(),ms||1600)}
 
 let laatsteLaad=0,wachtRender=false;
-let laatsteVolledig=0;
+let laatsteVolledig=0,laatsteTik=0;
+document.addEventListener("pointerdown",()=>{laatsteTik=Date.now()},true);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(()=>laad(),300)});
 let dagTipBezig=false;
 function haalDagTip(){const t=leesJSON("recepten_dagtip_v1",null);if(!D||!D.claude||isTelefoon()||dagTipBezig||(t&&t.datum===vandaag()))return;dagTipBezig=true;
 jsonp({action:"tip"},60000).then(d=>{bewaarJSON("recepten_dagtip_v1",{datum:vandaag(),tip:d.tip||""});if(d.tip&&route().v==="vanavond"&&!bezig())render()}).catch(()=>{}).then(()=>{dagTipBezig=false})}
 async function laad(forceer){
 if(!ingesteld())return;
 // Winkelstand: zolang de boodschappenlijst open staat niets binnenhalen, dan springt er niets terug.
-if(!forceer&&route().v==="lijst"&&D&&D.boodschappen&&D.boodschappen.length){if(wachtrij.length)verwerkWachtrij();return}
+// In de winkel: niet verversen terwijl je net iets aantikt of als er nog iets onderweg is; anders wel.
+if(!forceer&&route().v==="lijst"&&D&&D.boodschappen&&D.boodschappen.length&&(wachtrij.length||Date.now()-laatsteTik<8000)){if(wachtrij.length)verwerkWachtrij();return}
 laatsteLaad=Date.now();
 if(codeVraagOpen)return;
 if(!token()){vraagCode();return}
@@ -2593,7 +2596,7 @@ o.connect(g);g.connect(geluid.destination);o.start(s);o.stop(s+1.15);
 });
 }catch(e){}
 }
-function wekkerKlik(){
+function wekkerKlik(){if(isTelefoon())return;
 if(!geluid)return;
 try{const o=geluid.createOscillator(),g=geluid.createGain(),s=geluid.currentTime;o.type="square";o.frequency.value=1800;g.gain.setValueAtTime(0.0001,s);g.gain.exponentialRampToValueAtTime(0.05,s+0.003);g.gain.exponentialRampToValueAtTime(0.0001,s+0.04);o.connect(g);g.connect(geluid.destination);o.start(s);o.stop(s+0.05)}catch(e){}
 }
@@ -2754,7 +2757,7 @@ bowlGedropt(s.doel.getAttribute("data-datum"),s.doel);
 }
 
 /* Het feest */
-function bowlJingle(){
+function bowlJingle(){if(isTelefoon())return;
 ontgrendelGeluid();if(!geluid)return;
 try{
 [523.25,659.25,783.99,1046.5,783.99,1046.5,1318.5].forEach((f,k)=>{
@@ -3911,7 +3914,7 @@ render();straksLaden(2500);
 },waarsch.length?12000:8000);
 }
 // Geluidjes bij het slepen (de iPad heeft geen trilfunctie, dus geluid geeft het "gevoel").
-function sleepGeluid(soort){
+function sleepGeluid(soort){if(isTelefoon())return;
 if(!geluid)return;
 try{
 const t0=geluid.currentTime;
@@ -4231,7 +4234,7 @@ return blok;
 }
 // Snelknopjes: wat je vaak bij deze winkel koopt en nu niet op de lijst staat.
 function vaakChips(winkel){
-const v=((D.vaak||{})[winkel]||[]).filter(x=>!D.boodschappen.some(b=>(b.status==="open"||b.status==="gekocht")&&(x.productId&&b.productId===x.productId||kastNorm(b.naam)===kastNorm(x.naam)))).slice(0,8);
+const v=((D.vaak||{})[winkel]||[]).filter(x=>(Number(x.n)||0)>=2).filter(x=>{const p=x.productId&&IX.product[x.productId]||productBijNaam(x.naam);return !(p&&(p.soort==="niveau"||p.afdeling==="Sauzen & kruiden"))}).filter(x=>!D.boodschappen.some(b=>(b.status==="open"||b.status==="gekocht")&&(x.productId&&b.productId===x.productId||kastNorm(b.naam)===kastNorm(x.naam)))).slice(0,8);
 if(!v.length)return null;
 return el("div",{class:"vaak-chips"},el("span",{class:"vaak-label",text:"Vaak:"}),v.map(x=>el("button",{type:"button",class:"vaak-chip",onclick:()=>{lijstVoegToe(x.naam,winkel,{naam:x.naam,productId:x.productId||"",afdeling:x.afdeling||raadAfdeling(x.naam)});render()}},"+ "+x.naam.toLowerCase())));
 }
@@ -5040,23 +5043,27 @@ const micKnop=el("button",{type:"button",class:"knop cl-mic","aria-label":"Prate
 let luistert=null;
 const luister=()=>{
 if(!Spraak){invoer.focus();status.innerHTML="";status.appendChild(el("p",{class:"uitleg",text:"Dit apparaat kan niet zelf luisteren. Tik op het microfoontje links naast de spatiebalk. Zie je dat niet: Instellingen → Algemeen → Toetsenbord → Dicteer aan."}));return}
-if(luistert){luistert.stop();return}
+if(luistert){stopLuisteren(true);return}
 try{
 const r=new Spraak();r.lang="nl-NL";r.interimResults=true;r.continuous=false;
-let tekst="";
-r.onresult=e=>{tekst="";for(let i=0;i<e.results.length;i++)tekst+=e.results[i][0].transcript;invoer.value=tekst};
+let tekst="",stilte=null;
+const plan=()=>{clearTimeout(stilte);stilte=setTimeout(()=>{if(luistert===r)stopLuisteren(true)},2200)};
+r.onresult=e=>{tekst="";for(let i=0;i<e.results.length;i++)tekst+=e.results[i][0].transcript;invoer.value=tekst;plan()};
+setTimeout(()=>{if(luistert===r)stopLuisteren(true)},25000);
 r.onerror=e=>{luistert=null;micKnop.classList.remove("aan");status.innerHTML="";status.appendChild(el("p",{class:"uitleg",text:e.error==="not-allowed"||e.error==="service-not-allowed"?"Geef de app toegang tot de microfoon (en zet Siri aan), of gebruik het microfoontje van het toetsenbord.":"Luisteren lukte niet. Probeer het nog eens."}))};
-r.onend=()=>{const was=luistert;luistert=null;micKnop.classList.remove("aan");if(was&&invoer.value.trim()){status.innerHTML="";vraag()}else if(was)status.innerHTML=""};
-r.start();luistert=r;micKnop.classList.add("aan");
+r.onend=()=>{if(luistert===r)stopLuisteren(true)};
+r.start();luistert=r;micKnop.classList.add("aan");micKnop.textContent="■ Stop";
 status.innerHTML="";status.appendChild(el("div",{class:"cl-denkt",text:"Ik luister… (tik nog eens om te stoppen)"}));
 }catch(e){luistert=null;invoer.focus()}
 };
+// Stoppen gebeurt meteen: niet wachten tot het apparaat klaar is. Wat er gezegd is, gaat direct als vraag.
+const stopLuisteren=verstuur=>{const r=luistert;luistert=null;micKnop.classList.remove("aan");micKnop.textContent="🎤";try{r&&r.abort()}catch(e){}status.innerHTML="";if(verstuur&&invoer.value.trim())vraag()};
 micKnop.addEventListener("click",luister);
 const body=el("div",{},gesprek,status,kaarten,el("div",{class:"cl-invoer"},invoer,foto,micKnop,el("button",{type:"button",class:"knop","aria-label":"Foto van een bon of de koelkast",onclick:()=>foto.click()},"📷"),el("button",{type:"button",class:"knop hoofd",onclick:()=>vraag()},"Vraag")),
 el("p",{class:"uitleg",style:"margin:8px 0 0"},(Spraak?"Tik op 🎤 en praat; de vraag gaat vanzelf.":"Praten: het microfoontje op het toetsenbord.")+(claudeGesprek.length?" ":""),claudeGesprek.length?el("a",{href:"#",onclick:e=>{e.preventDefault();claudeGesprek=[];tekenGesprek();kaarten.innerHTML=""}},"Nieuw gesprek"):null));
 const m=modal("Vraag Claude",body,[["Sluiten",()=>{if(luistert)luistert.abort();m.sluit();render();straksLaden(1500)}]]);
 // Eén knop: met de hamsa in de onderbalk begint hij meteen te luisteren (als het apparaat dat kan).
-if(opties&&opties.luister&&Spraak&&!beginTekst)luister();else setTimeout(()=>invoer.focus(),80);
+if(!isTelefoon())setTimeout(()=>invoer.focus(),80);
 }
 // Foto kleiner maken (max 1400 px, jpeg) zodat hij snel verstuurd is.
 function verkleinFoto(f){return new Promise((ok,nee)=>{const url=URL.createObjectURL(f);const img=new Image();img.onload=()=>{const max=1400,sch=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement("canvas");c.width=Math.round(img.width*sch);c.height=Math.round(img.height*sch);c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);ok(c.toDataURL("image/jpeg",.78))};img.onerror=()=>{URL.revokeObjectURL(url);nee(new Error("foto"))};img.src=url})}
@@ -5278,7 +5285,7 @@ if(k==="vraag"){const r=el("span",{class:"tab-rond"});r.appendChild(buildHamsaIc
 else b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICOON[k]+'</svg>';
 b.appendChild(el("span",{text:label}));
 b.addEventListener("click",()=>{
-if(k==="vraag"){claudeOpen("",{luister:true});return}
+if(k==="vraag"){claudeOpen();return}
 if(modalOpen)modalOpen.sluit();
 if(route().v===k){window.scrollTo(0,0);render()}else ga(k);
 window.scrollTo(0,0);
