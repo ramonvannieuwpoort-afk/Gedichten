@@ -10,7 +10,7 @@
 // Eenmalig: zet bij Projectinstellingen → Scripteigenschappen de eigenschap SECRET_TOKEN
 // (dezelfde toegangscode als bij de gedichten) en voer daarna de functie installeer() uit.
 
-const VERSIE = '1.20';
+const VERSIE = '1.21';
 
 // Elk tabblad met zijn kolommen. De kolomnamen in rij 1 zijn precies deze woorden.
 const TABELLEN = {
@@ -27,6 +27,7 @@ const TABELLEN = {
   Dagen: ['datum', 'status'],
   Parkeer: ['id', 'receptId', 'op'],
   Huisregels: ['regel', 'door', 'op'],
+  Claudelog: ['tijd', 'persoon', 'model', 'stop', 'invoerTokens', 'uitvoerTokens', 'vraag', 'antwoord', 'voorstellen'],
   Bonnen: ['bonId', 'datum', 'tijd', 'winkel', 'artikel', 'aantal', 'eenheid', 'stukprijs', 'bedrag', 'korting', 'productId', 'bonTotaal']
 };
 const PERSONEN = ['Sanne', 'Ramon'];
@@ -1138,6 +1139,7 @@ const CLAUDE_INSTRUCTIE = [
   'Gebruik de tools voor alles wat de lijst, de voorraad, het weekmenu, recepten of huisregels moet veranderen, en zeg in je tekst kort wat je voorstelt.',
   'Moet er voor een gerecht boodschappen gedaan worden: gebruik lijst_voor_recept (de app rekent zelf uit wat er al in huis is). Staat het recept nog niet in de app, maak het dan eerst met recept_nieuw en gebruik receptId "nieuw".',
   'Bij recept_nieuw: een volledig recept met echte hoeveelheden, eenheden als g, ml, st, el, tl, teen, blik, zak; groepen alleen als het helpt; stappen met timer (minuten) waar gewacht moet worden; in letop de valkuilen en de keto-variant.',
+  'Schrijf gewone zinnen zonder markdown (geen sterretjes, kopjes of opsommingstekens). Zeg niet dat je iets "gedaan" of "op de lijst gezet" hebt: je stelt het voor, de app doet het na Akkoord.',
   'Datums altijd als yyyy-mm-dd. Winkel is "Lidl" of "AH". Gebruik bestaande receptIds uit de lijst.',
   'Foto van een kassabon: de bon is leidend (dat is wat echt gekocht is). Zet per artikel de voorraad: vers (groente, fruit, vlees, vis, zuivel, kaas) met in_koelkast, hoeveelheid en houdbaarTot (lees de datum als die te zien is, anders schatten: gehakt/kip/vis 2 dagen, kruiden/spinazie/sla 4, overige groente 7, zuivel 10, kaas 21, citroen/wortel/kool/ui 14); diepvries met in_vriezer; houdbaar met in_huis. Haal wat gekocht is van de lijst (lijst_weghalen) en bewaar de bon met bon_bewaren. Noem in je tekst wat voor een gepland gerecht nodig was maar niet op de bon staat.',
   'Foto van de koelkast, een plank of boodschappen: zet wat je herkent met voorraad_bijwerken; noem wat je niet zeker weet.',
@@ -1185,7 +1187,8 @@ function claudeVraag(p, beeld) {
   const soort = beeld ? 'slim' : p.model === 'slim' || p.model === 'snel' ? p.model : claudeModel(vraag);
   const ctx = claudeContext();
   const berichten = [];
-  geschiedenis.forEach(g => { if (g && g.vraag && g.antwoord) { berichten.push({ role: 'user', content: String(g.vraag).slice(0, 2000) }); berichten.push({ role: 'assistant', content: String(g.antwoord).slice(0, 2000) }); } });
+  // Eerdere beurten, inclusief wat er op het kaartje stond (zodat een correctie daarop slaat).
+  geschiedenis.forEach(g => { if (g && g.vraag && (g.antwoord || g.voorstel)) { berichten.push({ role: 'user', content: String(g.vraag).slice(0, 2000) }); berichten.push({ role: 'assistant', content: (String(g.antwoord || '') + (g.voorstel ? '\n[Op het kaartje stond, nog NIET uitgevoerd: ' + String(g.voorstel).slice(0, 1500) + ']' : '')).trim() }); } });
   const tekstDeel = ctx.levend + '\n\nVRAAG van ' + (PERSONEN.includes(p.persoon) ? p.persoon : 'iemand') + ':\n' + (vraag || (beeld ? 'Hier is een foto. Verwerk hem.' : ''));
   if (beeld) {
     const data = beeld.replace(/^data:image\/\w+;base64,/, '');
@@ -1193,7 +1196,7 @@ function claudeVraag(p, beeld) {
   } else berichten.push({ role: 'user', content: tekstDeel });
   const body = {
     model: CLAUDE_MODELLEN[soort],
-    max_tokens: soort === 'slim' ? 6000 : 1200,
+    max_tokens: soort === 'slim' ? 12000 : 2000,
     system: [{ type: 'text', text: CLAUDE_INSTRUCTIE }, { type: 'text', text: ctx.vast, cache_control: { type: 'ephemeral' } }],
     tools: CLAUDE_TOOLS,
     messages: berichten
@@ -1221,8 +1224,18 @@ function claudeVraag(p, beeld) {
     return { success: false, error: 'Claude: ' + msg };
   }
   const tekst = (d.content || []).filter(c => c.type === 'text').map(c => c.text).join('\n').trim();
-  const voorstellen = (d.content || []).filter(c => c.type === 'tool_use').map(c => ({ soort: c.name, invoer: c.input || {} }));
-  return { success: true, antwoord: tekst, voorstellen: voorstellen, model: soort, gebruik: d.usage || null };
+  const voorstellen = (d.content || []).filter(c => c.type === 'tool_use' && c.input && Object.keys(c.input).length).map(c => ({ soort: c.name, invoer: c.input }));
+  const u = d.usage || {};
+  try {
+    voegToe('Claudelog', [{ tijd: nuTekst(), persoon: PERSONEN.includes(p.persoon) ? p.persoon : '', model: soort, stop: String(d.stop_reason || ''),
+      invoerTokens: String(u.input_tokens || 0), uitvoerTokens: String(u.output_tokens || 0), vraag: vraag.slice(0, 300) + (beeld ? ' [foto]' : ''),
+      antwoord: tekst.slice(0, 300), voorstellen: voorstellen.map(v => v.soort).join(', ') }]);
+  } catch (e) {}
+  if (!tekst && !voorstellen.length) {
+    if (d.stop_reason === 'max_tokens') return { success: false, error: 'Het antwoord werd te lang en is afgebroken. Vraag het iets korter, of in twee stappen.' };
+    return { success: false, error: 'Claude gaf geen antwoord (' + (d.stop_reason || 'onbekend') + '). Probeer het nog eens.' };
+  }
+  return { success: true, antwoord: tekst, voorstellen: voorstellen, model: soort, stop: d.stop_reason || '', gebruik: u };
 }
 
 // Eenmalig in de editor uitvoeren om Claude toestemming te geven (zie Instellingen in de app).
