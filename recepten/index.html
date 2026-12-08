@@ -294,6 +294,9 @@ body.controls-idle .claude-knop,body.koken .claude-knop{opacity:0;visibility:hid
 .cl-kaart small{display:block;color:var(--zacht,#7a6a5a)}
 .cl-acties{display:flex;flex-wrap:wrap;margin-top:8px}
 .cl-acties>*{margin:4px 8px 0 0}
+.cl-mic.aan{background:#c2453b;color:#fff;border-color:#c2453b;-webkit-animation:klop 1.2s ease-in-out infinite;animation:klop 1.2s ease-in-out infinite}
+@keyframes klop{50%{transform:scale(1.08)}}
+@-webkit-keyframes klop{50%{-webkit-transform:scale(1.08)}}
 .cl-fout{color:#a33;margin:8px 0}
 .huisregel{display:flex;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--lijn)}
 .huisregel span{flex:1}
@@ -990,7 +993,7 @@ svg.innerHTML=`
 return svg;
 }
 
-const APP_VERSION="1.23.1";
+const APP_VERSION="1.23.2";
 // Plak hier de web-app-URL van het Recepten Apps Script (eindigt op /exec):
 const RECEPTEN_URL="https://script.google.com/macros/s/AKfycbxDoDzE2EqPLyzmtx573RPd7PWPYOGITEXFY9zDIcUCjJuRsmNN4Ba7uvyI1Bb1Iz9niA/exec";
 
@@ -4993,7 +4996,7 @@ laad();
    Vraag in gewone taal; het script stuurt het met een compact overzicht naar Claude.
    Claude antwoordt met tekst en voorstellen. Niets gebeurt zonder Akkoord; daarna één keer Ongedaan. */
 let claudeGesprek=[];
-function claudeOpen(beginTekst){
+function claudeOpen(beginTekst,opties){
 const gesprek=el("div",{class:"cl-gesprek"});
 const status=el("div");
 const kaarten=el("div");
@@ -5020,10 +5023,30 @@ invoer.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.prevent
 tekenGesprek();
 const foto=el("input",{type:"file",accept:"image/*",style:"display:none"});
 foto.addEventListener("change",async()=>{const f=foto.files&&foto.files[0];foto.value="";if(!f)return;try{vraag(await verkleinFoto(f))}catch(e){status.innerHTML="";status.appendChild(el("p",{class:"cl-fout",text:"De foto lukte niet."}))}});
-const body=el("div",{},gesprek,status,kaarten,el("div",{class:"cl-invoer"},invoer,foto,el("button",{type:"button",class:"knop","aria-label":"Foto van een bon of de koelkast",onclick:()=>foto.click()},"📷"),el("button",{type:"button",class:"knop hoofd",onclick:()=>vraag()},"Vraag")),
-el("p",{class:"uitleg",style:"margin:8px 0 0"},"Praten kan met het microfoontje op het toetsenbord."+(claudeGesprek.length?" ":""),claudeGesprek.length?el("a",{href:"#",onclick:e=>{e.preventDefault();claudeGesprek=[];tekenGesprek();kaarten.innerHTML=""}},"Nieuw gesprek"):null));
-const m=modal("Vraag Claude",body,[["Sluiten",()=>{m.sluit();render();straksLaden(1500)}]]);
-setTimeout(()=>invoer.focus(),80);
+// Praten met één knop: waar het apparaat spraakherkenning heeft, luistert de app zelf (Nederlands)
+// en stuurt de vraag vanzelf als je stopt met praten. Anders: het microfoontje van het toetsenbord.
+const Spraak=window.SpeechRecognition||window.webkitSpeechRecognition;
+const micKnop=el("button",{type:"button",class:"knop cl-mic","aria-label":"Praten"},"🎤");
+let luistert=null;
+const luister=()=>{
+if(!Spraak){invoer.focus();status.innerHTML="";status.appendChild(el("p",{class:"uitleg",text:"Dit apparaat kan niet zelf luisteren. Tik op het microfoontje links naast de spatiebalk. Zie je dat niet: Instellingen → Algemeen → Toetsenbord → Dicteer aan."}));return}
+if(luistert){luistert.stop();return}
+try{
+const r=new Spraak();r.lang="nl-NL";r.interimResults=true;r.continuous=false;
+let tekst="";
+r.onresult=e=>{tekst="";for(let i=0;i<e.results.length;i++)tekst+=e.results[i][0].transcript;invoer.value=tekst};
+r.onerror=e=>{luistert=null;micKnop.classList.remove("aan");status.innerHTML="";status.appendChild(el("p",{class:"uitleg",text:e.error==="not-allowed"||e.error==="service-not-allowed"?"Geef de app toegang tot de microfoon (en zet Siri aan), of gebruik het microfoontje van het toetsenbord.":"Luisteren lukte niet. Probeer het nog eens."}))};
+r.onend=()=>{const was=luistert;luistert=null;micKnop.classList.remove("aan");if(was&&invoer.value.trim()){status.innerHTML="";vraag()}else if(was)status.innerHTML=""};
+r.start();luistert=r;micKnop.classList.add("aan");
+status.innerHTML="";status.appendChild(el("div",{class:"cl-denkt",text:"Ik luister… (tik nog eens om te stoppen)"}));
+}catch(e){luistert=null;invoer.focus()}
+};
+micKnop.addEventListener("click",luister);
+const body=el("div",{},gesprek,status,kaarten,el("div",{class:"cl-invoer"},invoer,foto,micKnop,el("button",{type:"button",class:"knop","aria-label":"Foto van een bon of de koelkast",onclick:()=>foto.click()},"📷"),el("button",{type:"button",class:"knop hoofd",onclick:()=>vraag()},"Vraag")),
+el("p",{class:"uitleg",style:"margin:8px 0 0"},(Spraak?"Tik op 🎤 en praat; de vraag gaat vanzelf.":"Praten: het microfoontje op het toetsenbord.")+(claudeGesprek.length?" ":""),claudeGesprek.length?el("a",{href:"#",onclick:e=>{e.preventDefault();claudeGesprek=[];tekenGesprek();kaarten.innerHTML=""}},"Nieuw gesprek"):null));
+const m=modal("Vraag Claude",body,[["Sluiten",()=>{if(luistert)luistert.abort();m.sluit();render();straksLaden(1500)}]]);
+// Eén knop: met de hamsa in de onderbalk begint hij meteen te luisteren (als het apparaat dat kan).
+if(opties&&opties.luister&&Spraak&&!beginTekst)luister();else setTimeout(()=>invoer.focus(),80);
 }
 // Foto kleiner maken (max 1400 px, jpeg) zodat hij snel verstuurd is.
 function verkleinFoto(f){return new Promise((ok,nee)=>{const url=URL.createObjectURL(f);const img=new Image();img.onload=()=>{const max=1400,sch=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement("canvas");c.width=Math.round(img.width*sch);c.height=Math.round(img.height*sch);c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);ok(c.toDataURL("image/jpeg",.78))};img.onerror=()=>{URL.revokeObjectURL(url);nee(new Error("foto"))};img.src=url})}
@@ -5234,7 +5257,7 @@ if(k==="vraag"){const r=el("span",{class:"tab-rond"});r.appendChild(buildHamsaIc
 else b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICOON[k]+'</svg>';
 b.appendChild(el("span",{text:label}));
 b.addEventListener("click",()=>{
-if(k==="vraag"){claudeOpen();return}
+if(k==="vraag"){claudeOpen("",{luister:true});return}
 if(modalOpen)modalOpen.sluit();
 if(route().v===k){window.scrollTo(0,0);render()}else ga(k);
 window.scrollTo(0,0);
