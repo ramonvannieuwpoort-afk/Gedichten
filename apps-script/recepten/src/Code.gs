@@ -10,7 +10,7 @@
 // Eenmalig: zet bij Projectinstellingen → Scripteigenschappen de eigenschap SECRET_TOKEN
 // (dezelfde toegangscode als bij de gedichten) en voer daarna de functie installeer() uit.
 
-const VERSIE = '1.21';
+const VERSIE = '1.22';
 
 // Elk tabblad met zijn kolommen. De kolomnamen in rij 1 zijn precies deze woorden.
 const TABELLEN = {
@@ -1223,8 +1223,16 @@ function claudeVraag(p, beeld) {
     if (code === 429 || code === 529) return { success: false, error: 'Claude heeft het even druk. Probeer het zo nog eens.' };
     return { success: false, error: 'Claude: ' + msg };
   }
-  const tekst = (d.content || []).filter(c => c.type === 'text').map(c => c.text).join('\n').trim();
-  const voorstellen = (d.content || []).filter(c => c.type === 'tool_use' && c.input && Object.keys(c.input).length).map(c => ({ soort: c.name, invoer: c.input }));
+  let tekst = (d.content || []).filter(c => c.type === 'text').map(c => c.text).join('\n').trim();
+  let voorstellen = (d.content || []).filter(c => c.type === 'tool_use' && c.input && Object.keys(c.input).length).map(c => ({ soort: c.name, invoer: c.input }));
+  // Soms schrijft het model een actie als tekst (<invoke name=...>) in plaats van als echte actie.
+  // Die halen we eruit en zetten we alsnog om naar een voorstel, zodat er toch een kaartje komt.
+  const los = losseAanroepen(tekst);
+  if (los.aanroepen.length) {
+    tekst = los.tekst;
+    const namen = CLAUDE_TOOLS.map(t => t.name);
+    los.aanroepen.forEach(a => { if (namen.indexOf(a.soort) !== -1 && !voorstellen.some(v => v.soort === a.soort)) voorstellen.push(a); });
+  }
   const u = d.usage || {};
   try {
     voegToe('Claudelog', [{ tijd: nuTekst(), persoon: PERSONEN.includes(p.persoon) ? p.persoon : '', model: soort, stop: String(d.stop_reason || ''),
@@ -1268,4 +1276,30 @@ function dagTip() {
   }
   props.setProperty('DAGTIP', JSON.stringify({ datum: vandaag, tip: tip }));
   return { success: true, tip: tip };
+}
+
+
+// Haalt acties uit tekst als <invoke name="x"><parameter name="y">waarde</parameter></invoke>.
+function losseAanroepen(tekst) {
+  const aanroepen = [];
+  const re = /<invoke name="([a-z_]+)">([\s\S]*?)<\/invoke>/g;
+  let m;
+  while ((m = re.exec(tekst))) {
+    const invoer = {};
+    const pr = /<parameter name="([A-Za-z_]+)">([\s\S]*?)<\/parameter>/g;
+    let q;
+    while ((q = pr.exec(m[2]))) {
+      const ruw = q[2].trim();
+      let w = ruw;
+      if (/^[\[{]/.test(ruw)) { try { w = JSON.parse(ruw); } catch (e) {} }
+      else if (/^-?\d+(\.\d+)?$/.test(ruw)) w = Number(ruw);
+      invoer[q[1]] = w;
+    }
+    if (Object.keys(invoer).length) aanroepen.push({ soort: m[1], invoer: invoer });
+  }
+  let schoon = tekst;
+  const begin = schoon.search(/<(function_calls|invoke)\b/);
+  if (begin !== -1) schoon = schoon.slice(0, begin);
+  schoon = schoon.replace(/<\/?(function_calls|antml:[a-z_]+)[^>]*>/g, '').trim();
+  return { tekst: schoon, aanroepen: aanroepen };
 }
