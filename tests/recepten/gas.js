@@ -17,6 +17,9 @@ const ctx={console,JSON,Math,Date,Number,String,Object,Array,isFinite,
  Logger:{log:console.log},
  // Nep-Claude: geeft altijd een vast antwoord met voorstellen terug.
  UrlFetchApp:{fetch:(url,o)=>{const body=JSON.parse(o.payload);const sys=body.system.map(x=>x.text).join('\n');const m=sys.match(/\n(r[a-z0-9]{6,24}) \|/);ctx.__claudeLaatste=body;
+  const laatste=body.messages[body.messages.length-1];const tekst=JSON.stringify(laatste.content);
+  if(/BEKIJKTEST/.test(tekst)&&m)return {getResponseCode:()=>200,getContentText:()=>JSON.stringify({content:[{type:'tool_use',id:'r1',name:'recept_bekijken',input:{receptId:m[1]}}],stop_reason:'tool_use',usage:{input_tokens:1,output_tokens:1}})};
+  if(/tool_result/.test(tekst)&&/Stappen|basis/.test(tekst))return {getResponseCode:()=>200,getContentText:()=>JSON.stringify({content:[{type:'text',text:'Nagekeken.'},{type:'tool_use',id:'t9',name:'lijst_toevoegen',input:{winkel:'AH',items:[{naam:'Nakijktest'}]}}],stop_reason:'tool_use',usage:{input_tokens:1,output_tokens:1}})};
   const content=[{type:'text',text:'Komt eraan.'},{type:'tool_use',id:'t1',name:'lijst_toevoegen',input:{winkel:'AH',items:[{naam:'Claudetest citroen',hoeveelheid:2,eenheid:'st'}]}}];
   if(m)content.push({type:'tool_use',id:'t2',name:'lijst_voor_recept',input:{receptId:m[1],personen:4,winkel:'AH'}});
   return {getResponseCode:()=>200,getContentText:()=>JSON.stringify({content,usage:{input_tokens:1,output_tokens:1}})}}},

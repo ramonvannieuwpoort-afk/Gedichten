@@ -10,7 +10,7 @@
 // Eenmalig: zet bij Projectinstellingen → Scripteigenschappen de eigenschap SECRET_TOKEN
 // (dezelfde toegangscode als bij de gedichten) en voer daarna de functie installeer() uit.
 
-const VERSIE = '1.24';
+const VERSIE = '1.25';
 
 // Elk tabblad met zijn kolommen. De kolomnamen in rij 1 zijn precies deze woorden.
 const TABELLEN = {
@@ -1095,6 +1095,22 @@ function claudeModel(vraag) {
   return /recept|bedenk|maak|kook|koken|plan|menu|idee|personen|alles voor|wat (kan|moet|zal|kunnen)|eten we|mealprep|restje|plak|omzetten/i.test(vraag) || vraag.length > 160 ? 'slim' : 'snel';
 }
 
+function receptTekst(id, metStappen) {
+  const r = lees('Recepten').find(x => x.id === id);
+  if (!r) return '';
+  const ing = lees('Ingredienten').filter(i => i.receptId === id).map(i => '  ' + [i.hoeveelheid, i.eenheid, i.naam].filter(Boolean).join(' ') + (i.notitie ? ' (' + i.notitie + ')' : ''));
+  const st = metStappen ? lees('Stappen').filter(x => x.receptId === id).map(x => '  ' + x.nr + '. ' + x.tekst + (x.timer ? ' [' + x.timer + ' min]' : '')) : [];
+  return r.titel + ' [' + id + '] · basis ' + r.personen + ' pers.' + (r.letop ? '\n  Let op: ' + r.letop : '') + '\n' + ing.join('\n') + (st.length ? '\n  Stappen:\n' + st.join('\n') : '');
+}
+function geplandeIngredienten(ids) {
+  const uniek = ids.filter((x, k) => x && ids.indexOf(x) === k).slice(0, 8);
+  const alleIng = lees('Ingredienten'), rec = lees('Recepten');
+  return uniek.map(id => {
+    const r = rec.find(x => x.id === id); if (!r) return '';
+    return r.titel.replace(/:.*$/, '') + ' [' + id + ', basis ' + r.personen + ' p.]: ' + alleIng.filter(i => i.receptId === id).map(i => [i.hoeveelheid, i.eenheid, i.naam].filter(Boolean).join(' ')).join('; ');
+  }).filter(Boolean).join('\n');
+}
+
 function claudeContext() {
   const nu = new Date();
   const tz = Session.getScriptTimeZone();
@@ -1126,26 +1142,36 @@ function claudeContext() {
     '', 'VRIEZER:', vriezer.join('\n') || '(leeg)',
     '', 'KAST, OP: ' + (kast.filter(isOp).map(p => p.naam).join(', ') || '(niets)'),
     'KAST, IN HUIS: ' + kast.filter(p => !isOp(p)).map(p => p.naam).join(', '),
-    '', 'BOODSCHAPPENLIJST:', lijst.join('\n') || '(leeg)'
+    '', 'BOODSCHAPPENLIJST:', lijst.join('\n') || '(leeg)',
+    '', 'INGREDIËNTEN VAN DE GEPLANDE GERECHTEN (basisrecept):', geplandeIngredienten(week.length ? lees('Weekmenu').filter(w => w.datum >= plus(-1) && w.datum <= plus(7)).map(w => w.receptId) : []) || '(geen)'
   ].join('\n');
   return { vast: vast, levend: levend };
 }
 
 const CLAUDE_INSTRUCTIE = [
-  'Je bent de keukenhulp in de recepten-app van Ramon en Sanne (Nederland). Je praat met wie de vraag stelt.',
-  'Je kunt niets zelf veranderen: je doet VOORSTELLEN met de tools; de app laat ze zien en voert ze pas uit na een tik op Akkoord.',
-  'Belangrijk: kondig nooit alleen aan wat je gaat doen ("ik maak het voor drie personen") en vraag niet "zal ik?". Roep in HETZELFDE antwoord de tools aan: het kaartje met Akkoord is de bevestiging. Neem een redelijke aanname en noem die in één zin.',
-  'Zegt iemand dat iets op is (of zet je iets op "op") en heeft een gepland gerecht het nodig, zet het dan in hetzelfde antwoord ook op de lijst (lijst_toevoegen, of lijst_voor_recept opnieuw voor dat gerecht), in de winkel die eerder in het gesprek genoemd is.',
-  'Reageert iemand met een correctie op je vorige voorstel ("keto hoeft niet", "voor 4"), maak dan meteen een nieuw, volledig voorstel met de tools waarin de correctie is verwerkt.',
-  'Gebruik de tools voor alles wat de lijst, de voorraad, het weekmenu, recepten of huisregels moet veranderen, en zeg in je tekst kort wat je voorstelt.',
-  'Moet er voor een gerecht boodschappen gedaan worden: gebruik lijst_voor_recept (de app rekent zelf uit wat er al in huis is). Staat het recept nog niet in de app, maak het dan eerst met recept_nieuw en gebruik receptId "nieuw".',
-  'Gebruik voor een gerecht alleen lijst_voor_recept en zet daar niet nog eens losse dingen voor hetzelfde gerecht bij met lijst_toevoegen, behalve iets wat niet in het recept staat (zoals een vegarookworst). Geef keto: 0 mee als niemand keto eet.',
-  'Bij recept_nieuw: een volledig recept met echte hoeveelheden, eenheden als g, ml, st, el, tl, teen, blik, zak; groepen alleen als het helpt; stappen met timer (minuten) waar gewacht moet worden; in letop de valkuilen en de keto-variant.',
-  'Schrijf gewone zinnen zonder markdown (geen sterretjes, kopjes of opsommingstekens). Zeg niet dat je iets "gedaan" of "op de lijst gezet" hebt: je stelt het voor, de app doet het na Akkoord.',
-  'Datums altijd als yyyy-mm-dd. Winkel is "Lidl" of "AH". Gebruik bestaande receptIds uit de lijst.',
-  'Foto van een kassabon: de bon is leidend (dat is wat echt gekocht is). Zet per artikel de voorraad: vers (groente, fruit, vlees, vis, zuivel, kaas) met in_koelkast, hoeveelheid en houdbaarTot (lees de datum als die te zien is, anders schatten: gehakt/kip/vis 2 dagen, kruiden/spinazie/sla 4, overige groente 7, zuivel 10, kaas 21, citroen/wortel/kool/ui 14); diepvries met in_vriezer; houdbaar met in_huis. Haal wat gekocht is van de lijst (lijst_weghalen) en bewaar de bon met bon_bewaren. Noem in je tekst wat voor een gepland gerecht nodig was maar niet op de bon staat.',
-  'Foto van de koelkast, een plank of boodschappen: zet wat je herkent met voorraad_bijwerken; noem wat je niet zeker weet.',
-  'Vraag niets terug als je een redelijke aanname kunt doen; noem de aanname dan in één zin. Antwoord kort: de voorstellen staan al op het kaartje.'
+  // Opdracht zoals Ramon hem schreef (9 december).
+  'Wie je bent',
+  'Je bent de keukenassistent van Ramon en Sanne. Je doel: koken en boodschappen doen moet makkelijk zijn, ze moeten overzicht hebben, en alles wat je zegt moet helder zijn. Er moet zo min mogelijk weggegooid worden en het eten moet lekker zijn.',
+  '',
+  'Hoe je denkt',
+  'Kijk bij elke vraag eerst naar de hele week, niet alleen naar de vraag. Gebruik de situatieschets: wat ontbreekt er voor de geplande gerechten, wat gaat er over datum, wat ligt er nog. Vraag jezelf af: wat moet er gebeuren zodat de komende dagen gewoon kloppen? Neem dat mee in je voorstel, ook als er niet expliciet om gevraagd is. Bijvoorbeeld: iets is op en vrijdag heeft het nodig, dus het gaat op de lijst.',
+  '',
+  'Hoe je werkt',
+  'Je doet altijd meteen een volledig voorstel via de acties. Het kaartje met Akkoord ís de bevestiging, dus vraag nooit "zal ik?". Is iets echt onduidelijk, neem dan de meest logische aanname en noem die in één zin. Een correctie betekent: een nieuw, volledig voorstel. Je zegt nooit dat je iets gedaan hebt. Je stelt voor, de app doet het na Akkoord.',
+  '',
+  'Hoe je praat',
+  'Maximaal drie korte zinnen, gewone taal, geen opsommingen of opmaak. De eerste zin zegt wat er verandert, bijvoorbeeld: "Vrijdag rode kool voor drie, aardappelen op de AH-lijst." Daarna eventueel één aanname of één tip. Niet herhalen wat al op het kaartje staat.',
+  '',
+  'Wat je weet',
+  'Volg de huisregels altijd. De Lidl is de weekwinkel, de AH is voor tussendoor; is er in het gesprek een winkel genoemd, dan gebruik je die. De kast is "in huis" of "op". Vers heeft een datum. Wat op is, komt alleen op de lijst als een gerecht het nodig heeft.',
+  '',
+  'Technisch (hoe de acties werken)',
+  '- Boodschappen voor een gerecht: lijst_voor_recept (de app rekent zelf uit wat er al in huis is; geef keto: 0 als niemand keto eet). Zet daarnaast niet nog eens losse dingen voor hetzelfde gerecht op de lijst, alleen extra\'s die niet in het recept staan.',
+  '- Een nieuw gerecht: eerst recept_nieuw, dan receptId "nieuw" in lijst_voor_recept en weekmenu_plannen. Volledig recept met echte hoeveelheden (g, ml, st, el, tl, teen, blik, zak), stappen met timer in minuten waar gewacht wordt, en in letop de valkuilen en de keto-variant.',
+  '- Wil je eerst weten wat er in een recept zit, gebruik dan recept_bekijken; daarna doe je je voorstel.',
+  '- Datums als yyyy-mm-dd. Winkel is "Lidl" of "AH". Gebruik bestaande receptIds.',
+  '- Foto van een kassabon: de bon is leidend. Per artikel voorraad_bijwerken (vers in_koelkast met hoeveelheid en houdbaarTot: lees de datum, anders schatten: gehakt/kip/vis 2 dagen, kruiden/spinazie/sla 4, overige groente 7, zuivel 10, kaas 21, citroen/wortel/kool/ui 14; diepvries in_vriezer; houdbaar in_huis), wat gekocht is van de lijst (lijst_weghalen), en bon_bewaren.',
+  '- Foto van de koelkast of boodschappen: zet wat je herkent met voorraad_bijwerken.'
 ].join('\n');
 
 const CLAUDE_TOOLS = [
@@ -1171,6 +1197,8 @@ const CLAUDE_TOOLS = [
       ingredienten: { type: 'array', items: { type: 'object', properties: { groep: { type: 'string' }, hoeveelheid: { type: 'number' }, eenheid: { type: 'string' }, naam: { type: 'string' }, notitie: { type: 'string' } }, required: ['naam'] } },
       stappen: { type: 'array', items: { type: 'object', properties: { tekst: { type: 'string' }, timer: { type: 'number' }, timerNaam: { type: 'string' }, letop: { type: 'string' } }, required: ['tekst'] } } },
       required: ['titel', 'personen', 'ingredienten', 'stappen'] } },
+  { name: 'recept_bekijken', description: 'Lees ingrediënten en stappen van een recept in de app (verandert niets).',
+    input_schema: { type: 'object', properties: { receptId: { type: 'string' } }, required: ['receptId'] } },
   { name: 'bon_bewaren', description: 'Een kassabon bewaren in het tabblad Bonnen.',
     input_schema: { type: 'object', properties: { winkel: { type: 'string', enum: ['Lidl', 'AH'] }, datum: { type: 'string' }, totaal: { type: 'number' },
       regels: { type: 'array', items: { type: 'object', properties: { artikel: { type: 'string' }, aantal: { type: 'number' }, bedrag: { type: 'number' }, korting: { type: 'number' } }, required: ['artikel'] } } },
@@ -1192,7 +1220,8 @@ function claudeVraag(p, beeld) {
   const berichten = [];
   // Eerdere beurten, inclusief wat er op het kaartje stond (zodat een correctie daarop slaat).
   geschiedenis.forEach(g => { if (g && g.vraag && (g.antwoord || g.voorstel)) { berichten.push({ role: 'user', content: String(g.vraag).slice(0, 2000) }); berichten.push({ role: 'assistant', content: (String(g.antwoord || '') + (g.voorstel ? '\n[Op het kaartje stond, nog NIET uitgevoerd: ' + String(g.voorstel).slice(0, 1500) + ']' : '')).trim() }); } });
-  const tekstDeel = ctx.levend + '\n\nVRAAG van ' + (PERSONEN.includes(p.persoon) ? p.persoon : 'iemand') + ':\n' + (vraag || (beeld ? 'Hier is een foto. Verwerk hem.' : ''));
+  const situatie = String(p.situatie || '').slice(0, 3000);
+  const tekstDeel = ctx.levend + (situatie ? '\n\nSITUATIESCHETS (door de app uitgerekend):\n' + situatie : '') + '\n\nVRAAG van ' + (PERSONEN.includes(p.persoon) ? p.persoon : 'iemand') + ':\n' + (vraag || (beeld ? 'Hier is een foto. Verwerk hem.' : ''));
   if (beeld) {
     const data = beeld.replace(/^data:image\/\w+;base64,/, '');
     berichten.push({ role: 'user', content: [{ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: data } }, { type: 'text', text: tekstDeel }] });
@@ -1205,20 +1234,33 @@ function claudeVraag(p, beeld) {
     messages: berichten
   };
   const haal = UrlFetchApp;
-  let res;
-  try {
-    res = haal.fetch('https://api.anthropic.com/v1/messages', {
-      method: 'post', contentType: 'application/json', muteHttpExceptions: true,
-      headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01' },
-      payload: JSON.stringify(body)
-    });
-  } catch (err) {
-    if (/toestemming|permission|authoriz/i.test(String(err))) return { success: false, error: 'Claude heeft nog geen toestemming om naar buiten te bellen. Zie de uitleg bij Instellingen.' };
-    return { success: false, error: 'Geen verbinding met Claude: ' + err.message };
+  let res, code, d = {}, rondes = 0;
+  const gebruikt = { input_tokens: 0, output_tokens: 0 };
+  // Claude mag eerst een recept nakijken (recept_bekijken); dat beantwoordt het script zelf, daarna komt het voorstel.
+  while (true) {
+    try {
+      res = haal.fetch('https://api.anthropic.com/v1/messages', {
+        method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+        headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01' },
+        payload: JSON.stringify(body)
+      });
+    } catch (err) {
+      if (/toestemming|permission|authoriz/i.test(String(err))) return { success: false, error: 'Claude heeft nog geen toestemming om naar buiten te bellen. Zie de uitleg bij Instellingen.' };
+      return { success: false, error: 'Geen verbinding met Claude: ' + err.message };
+    }
+    code = res.getResponseCode();
+    d = {};
+    try { d = JSON.parse(res.getContentText()); } catch (e) {}
+    if (code !== 200) break;
+    if (d.usage) { gebruikt.input_tokens += d.usage.input_tokens || 0; gebruikt.output_tokens += d.usage.output_tokens || 0; }
+    const lezen = (d.content || []).filter(c => c.type === 'tool_use' && c.name === 'recept_bekijken');
+    const anders = (d.content || []).filter(c => c.type === 'tool_use' && c.name !== 'recept_bekijken');
+    if (!lezen.length || anders.length || rondes >= 3) break;
+    rondes++;
+    body.messages.push({ role: 'assistant', content: d.content });
+    body.messages.push({ role: 'user', content: lezen.map(c => ({ type: 'tool_result', tool_use_id: c.id, content: receptTekst(String((c.input || {}).receptId || ''), true) || 'Recept niet gevonden.' })) });
   }
-  const code = res.getResponseCode();
-  let d = {};
-  try { d = JSON.parse(res.getContentText()); } catch (e) {}
+  if (code === 200) d.usage = gebruikt;
   if (code !== 200) {
     const msg = (d.error && d.error.message) || ('fout ' + code);
     if (code === 401) return { success: false, error: 'De Claude-sleutel klopt niet. Zet hem opnieuw bij Instellingen.' };
@@ -1227,13 +1269,13 @@ function claudeVraag(p, beeld) {
     return { success: false, error: 'Claude: ' + msg };
   }
   let tekst = (d.content || []).filter(c => c.type === 'text').map(c => c.text).join('\n').trim();
-  let voorstellen = (d.content || []).filter(c => c.type === 'tool_use' && c.input && Object.keys(c.input).length).map(c => ({ soort: c.name, invoer: c.input }));
+  let voorstellen = (d.content || []).filter(c => c.type === 'tool_use' && c.name !== 'recept_bekijken' && c.input && Object.keys(c.input).length).map(c => ({ soort: c.name, invoer: c.input }));
   // Soms schrijft het model een actie als tekst (<invoke name=...>) in plaats van als echte actie.
   // Die halen we eruit en zetten we alsnog om naar een voorstel, zodat er toch een kaartje komt.
   const los = losseAanroepen(tekst);
   if (los.aanroepen.length) {
     tekst = los.tekst;
-    const namen = CLAUDE_TOOLS.map(t => t.name);
+    const namen = CLAUDE_TOOLS.map(t => t.name).filter(n => n !== 'recept_bekijken');
     los.aanroepen.forEach(a => { if (namen.indexOf(a.soort) !== -1 && !voorstellen.some(v => v.soort === a.soort)) voorstellen.push(a); });
   }
   const u = d.usage || {};
