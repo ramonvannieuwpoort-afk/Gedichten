@@ -10,7 +10,7 @@
 // Eenmalig: zet bij Projectinstellingen → Scripteigenschappen de eigenschap SECRET_TOKEN
 // (dezelfde toegangscode als bij de gedichten) en voer daarna de functie installeer() uit.
 
-const VERSIE = '1.25';
+const VERSIE = '1.26';
 
 // Elk tabblad met zijn kolommen. De kolomnamen in rij 1 zijn precies deze woorden.
 const TABELLEN = {
@@ -1092,7 +1092,7 @@ function claudeSleutel(sleutel) {
 }
 
 function claudeModel(vraag) {
-  return /recept|bedenk|maak|kook|koken|plan|menu|idee|personen|alles voor|wat (kan|moet|zal|kunnen)|eten we|mealprep|restje|plak|omzetten/i.test(vraag) || vraag.length > 160 ? 'slim' : 'snel';
+  return /recept|bedenk|maak|kook|koken|plan|menu|idee|personen|alles voor|wat (kan|moet|zal|kunnen)|eten we|mealprep|restje|plak|omzetten|week|ervoor|overzicht|klaar|gebeuren|lijst/i.test(vraag) || vraag.length > 160 ? 'slim' : 'snel';
 }
 
 function receptTekst(id, metStappen) {
@@ -1171,7 +1171,8 @@ const CLAUDE_INSTRUCTIE = [
   '- Wil je eerst weten wat er in een recept zit, gebruik dan recept_bekijken; daarna doe je je voorstel.',
   '- Datums als yyyy-mm-dd. Winkel is "Lidl" of "AH". Gebruik bestaande receptIds.',
   '- Foto van een kassabon: de bon is leidend. Per artikel voorraad_bijwerken (vers in_koelkast met hoeveelheid en houdbaarTot: lees de datum, anders schatten: gehakt/kip/vis 2 dagen, kruiden/spinazie/sla 4, overige groente 7, zuivel 10, kaas 21, citroen/wortel/kool/ui 14; diepvries in_vriezer; houdbaar in_huis), wat gekocht is van de lijst (lijst_weghalen), en bon_bewaren.',
-  '- Foto van de koelkast of boodschappen: zet wat je herkent met voorraad_bijwerken.'
+  '- Foto van de koelkast of boodschappen: zet wat je herkent met voorraad_bijwerken.',
+  '- Vraag "hoe staan we ervoor": werk alleen met de situatieschets (geen recept_bekijken). Stel compact voor wat de komende dagen laat kloppen: ontbrekende dingen op de lijst, wat op moet een plek geven. Geen nieuwe recepten maken; een idee voor een lege dag of restjes noem je in één zin in je tekst.'
 ].join('\n');
 
 const CLAUDE_TOOLS = [
@@ -1228,7 +1229,7 @@ function claudeVraag(p, beeld) {
   } else berichten.push({ role: 'user', content: tekstDeel });
   const body = {
     model: CLAUDE_MODELLEN[soort],
-    max_tokens: soort === 'slim' ? 12000 : 2000,
+    max_tokens: soort === 'slim' ? 12000 : 4000,
     system: [{ type: 'text', text: CLAUDE_INSTRUCTIE }, { type: 'text', text: ctx.vast, cache_control: { type: 'ephemeral' } }],
     tools: CLAUDE_TOOLS,
     messages: berichten
@@ -1255,7 +1256,7 @@ function claudeVraag(p, beeld) {
     if (d.usage) { gebruikt.input_tokens += d.usage.input_tokens || 0; gebruikt.output_tokens += d.usage.output_tokens || 0; }
     const lezen = (d.content || []).filter(c => c.type === 'tool_use' && c.name === 'recept_bekijken');
     const anders = (d.content || []).filter(c => c.type === 'tool_use' && c.name !== 'recept_bekijken');
-    if (!lezen.length || anders.length || rondes >= 3) break;
+    if (!lezen.length || anders.length || rondes >= 2) break;
     rondes++;
     body.messages.push({ role: 'assistant', content: d.content });
     body.messages.push({ role: 'user', content: lezen.map(c => ({ type: 'tool_result', tool_use_id: c.id, content: receptTekst(String((c.input || {}).receptId || ''), true) || 'Recept niet gevonden.' })) });
