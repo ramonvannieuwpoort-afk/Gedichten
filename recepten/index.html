@@ -903,7 +903,8 @@ body.hub-slepen-restjes .hub-dag.sleep-doel{background:rgba(124,191,79,.2)!impor
 @-webkit-keyframes wekkerKlop{50%{-webkit-transform:scale(1.07)}}
 @media(max-width:600px){.wekker,.wekker-dock.n2 .wekker,.wekker-dock.n3 .wekker,.wekker-dock.n4 .wekker{--d:58px;margin-left:8px}.wekker-dock .wekker.bijna{--d:64px}.wekker-dock .wekker.klaar{--d:130px}}
 .hub-kop{position:relative}
-.hub-wekker{position:absolute;right:58px;top:50%;margin-top:-22px;width:44px;height:44px;border-radius:50%;border:1px solid rgba(151,133,108,.38);background:#fffdf8;font-size:20px;cursor:pointer;color:var(--accent)}
+.hub-wekker{position:absolute;right:58px;top:50%;margin-top:-23px;width:46px;height:46px;border-radius:50%;border:1px solid rgba(151,133,108,.38);background:#fffdf8;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--accent);-webkit-tap-highlight-color:transparent}
+.hub-wekker svg{width:28px;height:28px;display:block}
 .stap-start{display:inline-block;margin:6px 0 0 8px;padding:4px 12px;border:1px solid rgba(151,133,108,.45);border-radius:999px;background:#fffdf8;font:inherit;font-size:15px;color:#8a6845;cursor:pointer}
 .stap-start.loopt{background:var(--accent);color:#fff;border-color:transparent}
 .hub-actie.vervang .actie-icoon{font-size:17px}
@@ -1016,7 +1017,7 @@ svg.innerHTML=`
 return svg;
 }
 
-const APP_VERSION="1.24.0";
+const APP_VERSION="1.24.1";
 // Plak hier de web-app-URL van het Recepten Apps Script (eindigt op /exec):
 const RECEPTEN_URL="https://script.google.com/macros/s/AKfycbxDoDzE2EqPLyzmtx573RPd7PWPYOGITEXFY9zDIcUCjJuRsmNN4Ba7uvyI1Bb1Iz9niA/exec";
 
@@ -2565,6 +2566,8 @@ body.appendChild(el("label",{class:"veld"},el("span",{text:"Naam"}),naam));
 const m=modal("Wekker zetten",body,[["Annuleren",()=>m.sluit()],["Start",()=>{if(!(min>0)){melding("Kies hoeveel minuten.");return}m.sluit();startTimer(naam.value.trim()||"Wekker "+(timers.length+1),min,"")},"hoofd"]]);
 }
 // De dock: één element per wekker, wordt elke seconde bijgewerkt (niet opnieuw opgebouwd, dan haperen de animaties niet).
+// Klassieke draai-kookwekker: rond lijf, knopje bovenop, wijzer en een paar streepjes.
+const KOOKWEKKER_ICOON='<svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="13" y="3" width="6" height="3.2" rx="1.4" stroke-width="1.6"/><path d="M16 6.2v2" stroke-width="1.6"/><circle cx="16" cy="18.5" r="10.2" stroke-width="1.8"/><circle cx="16" cy="18.5" r="7" stroke-width="1" opacity=".55"/><path d="M16 9.6v1.6M24.9 18.5h-1.6M16 27.4v-1.6M7.1 18.5h1.6M22.3 12.2l-1.1 1.1M22.3 24.8l-1.1-1.1M9.7 24.8l1.1-1.1M9.7 12.2l1.1 1.1" stroke-width="1.3"/><path d="M16 18.5l3.6-4.4" stroke-width="1.9"/><circle cx="16" cy="18.5" r="1.4" fill="currentColor" stroke="none"/><path d="M7.5 27.2l-1.3 1.6M24.5 27.2l1.3 1.6" stroke-width="1.8"/></svg>';
 const WEKKER_SVG='<svg viewBox="0 0 100 100" aria-hidden="true"><circle class="wk-vlak" cx="50" cy="50" r="46"/>'+
 Array.from({length:12},(_,k)=>{const a=k*Math.PI/6,x1=50+40*Math.sin(a),y1=50-40*Math.cos(a),x2=50+43*Math.sin(a),y2=50-43*Math.cos(a);return '<line class="wk-streep" x1="'+x1.toFixed(1)+'" y1="'+y1.toFixed(1)+'" x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+'"/>'}).join("")+
 '<circle class="wk-baan" cx="50" cy="50" r="35"/><circle class="wk-ring" cx="50" cy="50" r="35" pathLength="100" transform="rotate(-90 50 50)"/></svg>';
@@ -3555,7 +3558,7 @@ const hamsa2=el("span",{class:"hub-hamsa spiegel"});hamsa2.appendChild(buildHams
 kop.appendChild(el("button",{type:"button",class:"hub-pijl","aria-label":"Vorige week",onclick:()=>{hubMa=plusDagen(hubMa,-7);render()}},"‹"));
 kop.appendChild(el("div",{class:"hub-titelblok"},hamsa1,el("div",{},el(opties.klein?"h2":"h1",{class:"hub-weeknaam",text:naam}),el("div",{class:"hub-datums",text:korteDatum(ma)+" – "+korteDatum(zo)})),hamsa2));
 kop.appendChild(el("button",{type:"button",class:"hub-pijl","aria-label":"Volgende week",onclick:()=>{hubMa=plusDagen(hubMa,7);render()}},"›"));
-kop.appendChild(el("button",{type:"button",class:"hub-wekker","aria-label":"Kookwekker zetten",onclick:e=>{e.stopPropagation();nieuweWekkerDialoog()}},"⏱"));
+{const wk=el("button",{type:"button",class:"hub-wekker","aria-label":"Kookwekker zetten",onclick:e=>{e.stopPropagation();nieuweWekkerDialoog()}});wk.innerHTML=KOOKWEKKER_ICOON;kop.appendChild(wk)}
 const hub=el("div",{class:"weekhub"});
 hub.appendChild(kop);
 if(!opties.plankOnder)hub.appendChild(hubPlank());
