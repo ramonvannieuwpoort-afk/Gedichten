@@ -10,7 +10,7 @@
 // Eenmalig: zet bij Projectinstellingen → Scripteigenschappen de eigenschap SECRET_TOKEN
 // (dezelfde toegangscode als bij de gedichten) en voer daarna de functie installeer() uit.
 
-const VERSIE = '1.23';
+const VERSIE = '1.24';
 
 // Elk tabblad met zijn kolommen. De kolomnamen in rij 1 zijn precies deze woorden.
 const TABELLEN = {
@@ -1135,6 +1135,7 @@ const CLAUDE_INSTRUCTIE = [
   'Je bent de keukenhulp in de recepten-app van Ramon en Sanne (Nederland). Je praat met wie de vraag stelt.',
   'Je kunt niets zelf veranderen: je doet VOORSTELLEN met de tools; de app laat ze zien en voert ze pas uit na een tik op Akkoord.',
   'Belangrijk: kondig nooit alleen aan wat je gaat doen ("ik maak het voor drie personen") en vraag niet "zal ik?". Roep in HETZELFDE antwoord de tools aan: het kaartje met Akkoord is de bevestiging. Neem een redelijke aanname en noem die in één zin.',
+  'Zegt iemand dat iets op is (of zet je iets op "op") en heeft een gepland gerecht het nodig, zet het dan in hetzelfde antwoord ook op de lijst (lijst_toevoegen, of lijst_voor_recept opnieuw voor dat gerecht), in de winkel die eerder in het gesprek genoemd is.',
   'Reageert iemand met een correctie op je vorige voorstel ("keto hoeft niet", "voor 4"), maak dan meteen een nieuw, volledig voorstel met de tools waarin de correctie is verwerkt.',
   'Gebruik de tools voor alles wat de lijst, de voorraad, het weekmenu, recepten of huisregels moet veranderen, en zeg in je tekst kort wat je voorstelt.',
   'Moet er voor een gerecht boodschappen gedaan worden: gebruik lijst_voor_recept (de app rekent zelf uit wat er al in huis is). Staat het recept nog niet in de app, maak het dan eerst met recept_nieuw en gebruik receptId "nieuw".',
@@ -1185,7 +1186,8 @@ function claudeVraag(p, beeld) {
   if (!vraag && !beeld) return { success: false, error: 'Lege vraag.' };
   let geschiedenis = [];
   try { geschiedenis = JSON.parse(p.geschiedenis || '[]').slice(-6); } catch (e) {}
-  const soort = beeld ? 'slim' : p.model === 'slim' || p.model === 'snel' ? p.model : claudeModel(vraag);
+  // Een vervolgvraag in een gesprek gaat altijd naar het slimme model: die moet het hele plaatje overzien.
+  const soort = beeld || geschiedenis.length ? 'slim' : p.model === 'slim' || p.model === 'snel' ? p.model : claudeModel(vraag);
   const ctx = claudeContext();
   const berichten = [];
   // Eerdere beurten, inclusief wat er op het kaartje stond (zodat een correctie daarop slaat).

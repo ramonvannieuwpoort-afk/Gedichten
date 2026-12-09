@@ -1017,7 +1017,7 @@ svg.innerHTML=`
 return svg;
 }
 
-const APP_VERSION="1.24.1";
+const APP_VERSION="1.24.2";
 // Plak hier de web-app-URL van het Recepten Apps Script (eindigt op /exec):
 const RECEPTEN_URL="https://script.google.com/macros/s/AKfycbxDoDzE2EqPLyzmtx573RPd7PWPYOGITEXFY9zDIcUCjJuRsmNN4Ba7uvyI1Bb1Iz9niA/exec";
 
@@ -5125,6 +5125,7 @@ const nieuwRecept=voorstellen.find(v=>v.soort==="recept_nieuw");
 let tijdelijkId=null;
 if(nieuwRecept){tijdelijkId=nieuwId("r");claudeReceptLokaal(tijdelijkId,nieuwRecept.invoer)}
 const rid=x=>x==="nieuw"&&tijdelijkId?tijdelijkId:x;
+const extra=[];
 const rijen=[];
 const vink=(tekst,sub,aan,doe)=>{const cb=el("input",{type:"checkbox"});cb.checked=aan!==false;const r={cb:cb,doe:doe};rijen.push(r);kaart.appendChild(el("label",{class:"keus"},cb,el("div",{class:"tekst2"},tekst,sub?el("small",{text:sub}):null)));return r};
 const kop=t=>kaart.appendChild(el("h4",{text:t}));
@@ -5149,12 +5150,17 @@ if(thuis.length)kaart.appendChild(el("small",{text:"Al in huis of op de lijst: "
 if(!nodig.length)kaart.appendChild(el("small",{text:"Alles is er al."}));
 }
 else if(v.soort==="lijst_weghalen"){kop("Van de lijst");(x.namen||[]).forEach(n=>{const b=D.boodschappen.find(b=>b.status==="open"&&(kastNorm(b.naam)===kastNorm(n)||kastNorm(b.naam).indexOf(kastNorm(n))!==-1));if(b)vink(b.naam,b.winkel,true,u=>{lijstZetLokaal(b,{status:"weg"});u.push(()=>lijstZetLokaal(b,{status:"open"}))});else kaart.appendChild(el("small",{text:n+": staat niet op de lijst"}))})}
-else if(v.soort==="voorraad_bijwerken"){kop("Voorraad");(x.wijzigingen||[]).forEach(w=>{const p=zoekProduct(w.naam);vink(w.naam+" → "+({op:"op",in_huis:"in huis",in_koelkast:"koelkast",in_vriezer:"vriezer",weg:"weg"}[w.actie]||w.actie)+(w.hoeveelheid?" ("+w.hoeveelheid+" "+(w.eenheid||"")+")":""),p?"":"nieuw product",true,u=>claudeVoorraad(w,p,u))})}
+else if(v.soort==="voorraad_bijwerken"){kop("Voorraad");(x.wijzigingen||[]).forEach(w=>{const p=zoekProduct(w.naam);
+// Iets is op en een gepland gerecht heeft het nodig: meteen aanbieden om het op de lijst te zetten.
+if(p&&w.actie==="op"){const plan=nodigInPlannen(p);const al=D.boodschappen.some(b=>b.status==="open"&&(b.productId===p.id||kastNorm(b.naam)===kastNorm(p.naam)));const ookOpLijst=voorstellen.some(y=>(y.soort==="lijst_toevoegen"&&(y.invoer.items||[]).some(i=>kastNorm(i.naam)===kastNorm(p.naam)))||y.soort==="lijst_voor_recept");
+if(plan&&!al&&!ookOpLijst){const winkel=claudeWinkel(voorstellen,p);extra.push(()=>vink(p.naam+" op de "+winkel+"-lijst","nodig voor "+dagNaam(plan.datum).toLowerCase()+": "+IX.recept[plan.receptId].titel.replace(/:.*$/,""),true,u=>{const b=lijstVoegToe(p.naam,winkel,{naam:p.naam,hoeveelheid:"1",eenheid:p.verpakking||"",productId:p.id,afdeling:p.afdeling||"",receptId:plan.receptId});u.push(()=>lijstZetLokaal(b,{status:"weg"}))}))}}
+vink(w.naam+" → "+({op:"op",in_huis:"in huis",in_koelkast:"koelkast",in_vriezer:"vriezer",weg:"weg"}[w.actie]||w.actie)+(w.hoeveelheid?" ("+w.hoeveelheid+" "+(w.eenheid||"")+")":""),p?"":"nieuw product",true,u=>claudeVoorraad(w,p,u))})}
 else if(v.soort==="weekmenu_plannen"){const id=rid(x.receptId),r=IX.recept[id];kop("Weekmenu");vink(dagNaam(x.datum)+" "+korteDatum(x.datum)+": "+(r?r.titel:"recept"),x.personen+" personen"+(x.mealprep?" · waarvan "+x.mealprep+" voor de vriezer":""),!!r,u=>claudePlan(x,id,u))}
 else if(v.soort==="weekmenu_weghalen"){const w=D.weekmenu.find(w=>w.datum===x.datum);if(!w)return;kop("Weekmenu");vink(dagNaam(x.datum)+": "+(IX.recept[w.receptId]?IX.recept[w.receptId].titel:"")+" weghalen","",true,u=>{post({action:"weekmenu_weg",id:w.id});D.weekmenu=D.weekmenu.filter(y=>y!==w);u.push(()=>{post(Object.assign({action:"weekmenu_zet"},w));D.weekmenu.push(w)})})}
 else if(v.soort==="bon_bewaren"){kop("Bon");vink("Bon "+x.winkel+" "+(x.datum||"")+" bewaren",(x.regels||[]).length+" regels"+(x.totaal?" · €"+Number(x.totaal).toFixed(2).replace(".",","):""),true,u=>{post({action:"bon_bewaren",bon:x})})}
 else if(v.soort==="huisregel_toevoegen"){kop("Onthouden");vink(x.tekst,"huisregel",true,u=>{post({action:"huisregel_zet",regel:x.tekst,persoon:eigenaar()});(D.huisregels=D.huisregels||[]).push({regel:x.tekst});u.push(()=>post({action:"huisregel_zet",regel:x.tekst,weg:"ja"}))})}
 });
+if(extra.length){kop("Op de lijst");extra.forEach(f=>f())}
 const opruimen=()=>{if(tijdelijkId&&!claudeReceptOpgeslagen[tijdelijkId])claudeReceptWeg(tijdelijkId)};
 kaart.appendChild(el("div",{class:"cl-acties"},
 el("button",{type:"button",class:"knop hoofd",onclick:()=>{
@@ -5178,6 +5184,12 @@ D.recepten.push({id:id,titel:x.titel,personen:String(x.personen||3),tijd:String(
 (x.stappen||[]).forEach((st,n)=>D.stappen.push({receptId:id,nr:String(n+1),tekst:st.tekst,timer:st.timer?String(st.timer):"",letop:st.letop||"",timerNaam:st.timerNaam||""}));
 indexeer();
 }
+// Welk gepland gerecht (komende week, nog niet gekookt) heeft dit product nodig?
+function nodigInPlannen(p){const tot=plusDagen(vandaag(),7);
+return D.weekmenu.filter(w=>w.receptId&&IX.recept[w.receptId]&&w.datum>=vandaag()&&w.datum<=tot&&w.gekookt!=="ja").sort((a,b)=>a.datum<b.datum?-1:1).find(w=>{try{return effectieveIngredienten(w.receptId,1,0).some(e=>productVan(e.i)===p)}catch(e){return false}})||null}
+// Welke winkel bedoelt men? Wat het kaartje zelf zegt, anders wat er in het gesprek genoemd is, anders de vaste winkel.
+function claudeWinkel(voorstellen,p){const v=voorstellen.find(y=>y.invoer&&y.invoer.winkel);if(v)return v.invoer.winkel;
+const t=claudeGesprek.map(g=>g.vraag).join(" ").toLowerCase();if(/albert heijn|\bah\b/.test(t))return "AH";if(/\blidl\b/.test(t))return "Lidl";return p.winkel||"Lidl"}
 function claudeReceptWeg(id){D.recepten=D.recepten.filter(r=>r.id!==id);D.ingredienten=D.ingredienten.filter(i=>i.receptId!==id);D.stappen=D.stappen.filter(st=>st.receptId!==id);indexeer()}
 function claudeReceptOpslaan(id,x,undo){
 claudeReceptOpgeslagen[id]=true;
