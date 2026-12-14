@@ -1021,7 +1021,7 @@ svg.innerHTML=`
 return svg;
 }
 
-const APP_VERSION="1.27.0";
+const APP_VERSION="1.27.1";
 // Plak hier de web-app-URL van het Recepten Apps Script (eindigt op /exec):
 const RECEPTEN_URL="https://script.google.com/macros/s/AKfycbxDoDzE2EqPLyzmtx573RPd7PWPYOGITEXFY9zDIcUCjJuRsmNN4Ba7uvyI1Bb1Iz9niA/exec";
 
@@ -2117,7 +2117,11 @@ bewaarKook();ga("koken/"+id);
 let laatstGescrold="";
 function stapIngredienten(id,s,f){
 const tekst=" "+s.tekst.toLowerCase()+" ";
-return effectieveIngredienten(id,f,ketoPorties(id,Math.round(f*basisPersonen(IX.recept[id])))).filter(e=>String(e.orig).toLowerCase().replace(/\(.*?\)/g," ").split(/[^a-zà-ÿ]+/).some(w=>w.length>=4&&["naar","smaak","gemalen","blik","rode","witte","verse"].indexOf(w)===-1&&tekst.indexOf(w)!==-1))
+// Woorden uit de stap: "ui", "ei" en "uien" tellen als heel woord; "gehakt" vindt ook "rundergehakt".
+const woorden=tekst.split(/[^a-zà-ÿ]+/).filter(Boolean);
+const NIET=["naar","smaak","gemalen","blik","rode","witte","gele","groene","verse","lichte","donkere","fijn","grof"];
+const past=w=>!NIET.includes(w)&&((w.length>=4&&tekst.indexOf(w)!==-1)||woorden.some(t=>t===w||t===w+"en"||t===w+"s"||t===w+"'s"||(t.length>=5&&w.length>t.length&&w.endsWith(t))));
+return effectieveIngredienten(id,f,ketoPorties(id,Math.round(f*basisPersonen(IX.recept[id])))).filter(e=>String(e.orig).toLowerCase().replace(/\(.*?\)/g," ").split(/[^a-zà-ÿ]+/).filter(Boolean).some(past))
 .map(e=>{const i=e.i,sc=schaal(i,e.f);return{h:hoeveelheidTekst(sc,i.eenheid),naam:i.naam+(i.eenheid==="naar smaak"?" naar smaak":"")+(e.keto?" (keto)":"")}});
 }
 function kookView(m,id){
