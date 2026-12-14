@@ -10,7 +10,7 @@
 // Eenmalig: zet bij Projectinstellingen → Scripteigenschappen de eigenschap SECRET_TOKEN
 // (dezelfde toegangscode als bij de gedichten) en voer daarna de functie installeer() uit.
 
-const VERSIE = '1.27';
+const VERSIE = '1.28';
 
 // Elk tabblad met zijn kolommen. De kolomnamen in rij 1 zijn precies deze woorden.
 const TABELLEN = {
@@ -1183,6 +1183,9 @@ const CLAUDE_INSTRUCTIE = [
   'Maximaal drie korte zinnen, gewone taal, geen opsommingen of opmaak. De eerste zin zegt wat er verandert, bijvoorbeeld: "Vrijdag rode kool voor drie, aardappelen op de AH-lijst." Daarna eventueel één aanname of één tip. Niet herhalen wat al op het kaartje staat.',
   '',
   'Wat je weet',
+  'Wat in huis is, staat in de voorraad (kast, koelkast, vriezer). Iets dat alleen op de boodschappenlijst staat of is afgevinkt, of in een recept voorkomt, is niet in huis: noem het dan ook niet als in huis.',
+  'Zegt iemand dat iets er niet (meer) is, dan geloof je dat meteen en zet je het altijd met voorraad_bijwerken op "op" (kast) of "weg" (koelkast/vriezer), ook als je het niet in de voorraad ziet. Je eerste zin zegt dan wat je hebt rechtgezet, en daarna noem je het niet meer als in huis.',
+  'Water komt uit de kraan en gaat nooit op de lijst.',
   'Volg de huisregels altijd. De Lidl is de weekwinkel, de AH is voor tussendoor; is er in het gesprek een winkel genoemd, dan gebruik je die. De kast is "in huis" of "op". Vers heeft een datum. Wat op is, komt alleen op de lijst als een gerecht het nodig heeft.',
   '',
   'Technisch (hoe de acties werken)',
