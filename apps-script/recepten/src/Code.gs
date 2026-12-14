@@ -10,7 +10,7 @@
 // Eenmalig: zet bij Projectinstellingen → Scripteigenschappen de eigenschap SECRET_TOKEN
 // (dezelfde toegangscode als bij de gedichten) en voer daarna de functie installeer() uit.
 
-const VERSIE = '1.26';
+const VERSIE = '1.27';
 
 // Elk tabblad met zijn kolommen. De kolomnamen in rij 1 zijn precies deze woorden.
 const TABELLEN = {
@@ -97,6 +97,7 @@ function alles(licht) {
     producten: lees('Producten'),
     cijfers: licht ? undefined : lees('Cijfers'),
     vast: lees('Vast'),
+    afdelingGeheugen: (function () { try { return JSON.parse(props.getProperty('AFDELING_GEHEUGEN') || '{}'); } catch (e) { return {}; } })(),
     dagen: lees('Dagen'),
     parkeer: lees('Parkeer'),
     onderweg: onderweg,
@@ -394,10 +395,29 @@ function lijstZet(d, persoon) {
   if (d.winkel === 'Lidl' || d.winkel === 'AH') w.winkel = d.winkel;
   if (d.hoeveelheid !== undefined && d.hoeveelheid !== '') w.hoeveelheid = String(Number(d.hoeveelheid) || 0);
   if (d.naam !== undefined && String(d.naam).trim()) w.naam = String(d.naam).trim().slice(0, 80);
+  if (d.afdeling !== undefined && String(d.afdeling).trim()) w.afdeling = String(d.afdeling).trim().slice(0, 40);
   werkBij('Boodschappen', b => b.id === d.id, w);
+  // Zelf rechtgezette afdeling onthouden, zodat het de volgende keer meteen goed staat.
+  if (w.afdeling && d.onthoud === 'ja') {
+    const rij = lees('Boodschappen').find(b => b.id === d.id);
+    const k = afdelingSleutel(w.naam || (rij && rij.naam) || '');
+    if (k) {
+      const props = PropertiesService.getScriptProperties();
+      let g = {};
+      try { g = JSON.parse(props.getProperty('AFDELING_GEHEUGEN') || '{}'); } catch (e) { g = {}; }
+      g[k] = w.afdeling;
+      props.setProperty('AFDELING_GEHEUGEN', JSON.stringify(g));
+    }
+  }
 }
 
 // Klaar met boodschappen: het gekochte gaat van de lijst, en wat aangevinkt is gaat de kast in.
+// Zelfde sleutel als de app: kleine letters, zonder haakjes/leestekens, woorden zonder meervoud.
+function afdelingSleutel(t) {
+  return String(t || '').toLowerCase().replace(/\([^)]*\)/g, ' ').replace(/[^a-zà-ÿ0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim()
+    .split(' ').filter(Boolean).map(w => w.replace(/'s$/, '').replace(/(en|s)$/, '').replace(/(.)\1$/, '$1')).join(' ');
+}
+
 function lijstKlaar(winkel, inKast, persoon, koelkast, deltas) {
   deltas = deltas || {};
   const lijst = lees('Boodschappen');

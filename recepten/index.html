@@ -1021,7 +1021,7 @@ svg.innerHTML=`
 return svg;
 }
 
-const APP_VERSION="1.25.0";
+const APP_VERSION="1.26.0";
 // Plak hier de web-app-URL van het Recepten Apps Script (eindigt op /exec):
 const RECEPTEN_URL="https://script.google.com/macros/s/AKfycbxDoDzE2EqPLyzmtx573RPd7PWPYOGITEXFY9zDIcUCjJuRsmNN4Ba7uvyI1Bb1Iz9niA/exec";
 
@@ -1445,18 +1445,29 @@ p.synoniemen=syn.join(", ");
 post({action:"product_opslaan",persoon:eigenaar(),product:{id:p.id,naam:p.naam,synoniemen:p.synoniemen,soort:p.soort,verpakking:p.verpakking,inhoud:p.inhoud,eenheid:p.eenheid,winkel:p.winkel,afdeling:p.afdeling,minimum:p.minimum,aantal:p.aantal,niveau:p.niveau,plek:p.plek||"",houdbaarTot:p.houdbaarTot||""}});
 }
 const AFDELING_WOORDEN=[
-["Groente & fruit",/ui|knoflook|tomaat|tomaten|paprika|courgette|wortel|prei|spinazie|sla|komkommer|aardappel|citroen|limoen|appel|banaan|peterselie|basilicum|koriander|munt|gember|champignon|broccoli|bloemkool|sjalot|avocado|biet|pompoen|aubergine|lente|selderij|bieslook|dille|tijm|rozemarijn/],
-["Zuivel & eieren",/ei$|eieren|yoghurt|kwark|melk|boter|room|crème/],
-["Kaas",/kaas|parmezaan|feta|mozzarella|ricotta|halloumi/],
-["Brood",/brood|pita|wrap|tortilla|stokbrood/],
-["Pasta & rijst",/pasta|spaghetti|penne|rijst|noedel|couscous|bulgur|quinoa|linzen/],
-["Conserven",/blik|kikkererwten|bonen|mais/],
-["Vlees & vis",/kip|gehakt|vis|zalm|tonijn|spek|worst|garnaal/],
-["Sauzen & kruiden",/olie|azijn|saus|bouillon|zout|peper|komijn|kurkuma|paprikapoeder|kaneel|chili|mosterd|ketjap|sojasaus|honing/],
-["Noten & zaden",/noot|noten|amandel|zaad|zaden|pinda/],
-["Diepvries",/diepvries|bevroren/]
+// Eerst wat geen eten is en de duidelijke vakken, zodat "vuilniszakken" geen ui wordt en "slaapthee" geen sla.
+["Huishouden",/vuilnis|afval|toiletpapier|wc-?papier|wc-?blok|keukenpapier|keukenrol|tandpasta|tandenborstel|shampoo|douche|deodorant|zeep|wasmiddel|wasverzachter|vaatwas|afwasmiddel|spons|schoonmaak|reiniger|bleek|allesreiniger|batterij|lampje|aluminiumfolie|bakpapier|vershoudfolie|diepvreeszak|boterhamzak|servet|kaars|luier|maandverband|tampon|scheer/],
+["Koffie & thee",/thee\b|koffie|espresso|capsule|cappuccino/],
+["Dranken",/frisdrank|cola|limonade|siroop|\bwater\b|mineraalwater|spa\b|\bsap\b|tomatensap|sinaasappelsap|\bbier\b|pils|\bwijn\b|red bull/],
+["Wereldkeuken",/noodle|noedel|udon|ramen|miso|tempeh|tofu|kokosmelk|kokosroom|sambal|ketjap|sojasaus|vissaus|oestersaus|currypasta|gochujang|rijstazijn|mirin|sesamolie|tahin|atjar|seroendeng/],
+["Broodbeleg",/pindakaas|hagelslag|\bjam\b|chocopasta|appelstroop|speculoos/],
+["Sauzen & kruiden",/poeder|gemalen|olie|azijn|saus|bouillon|\bzout\b|peper\b|komijn|kurkuma|kaneel|chilivlok|mosterd|honing|mayonaise|\bmayo\b|ketchup|oregano|laurier|kruidnagel|nootmuskaat|piment/],
+["Groente & fruit",/\bui\b|\buien\b|rode ui|knoflook|tomaat|tomaten|paprika|courgette|wortel|\bprei\b|spinazie|\bsla\b|ijsbergsla|rucola|komkommer|aardappel|kriel|citroen|limoen|appel|banaan|peterselie|basilicum|koriander|\bmunt\b|gember|champignon|broccoli|bloemkool|\bkool\b|spitskool|boerenkool|rode kool|sjalot|avocado|biet|pompoen|aubergine|lente-?ui|bosui|selderij|bieslook|dille|tijm|rozemarijn|radijs|taug|sperzie|peer|druif|mandarijn|sinaasappel|aardbei|bes(sen)?\b|paksoi|venkel/],
+["Zuivel & eieren",/\bei\b|eieren|yoghurt|kwark|melk|boter|\broom\b|slagroom|crème|creme fraiche/],
+["Kaas",/kaas|parmezaan|grana|feta|mozzarella|ricotta|halloumi|gouda|danish blue/],
+["Brood",/brood|pita|wrap|tortilla|stokbrood|croissant/],
+["Pasta & rijst",/pasta|spaghetti|penne|macaroni|tagliatelle|rijst|couscous|bulgur|quinoa|linzen|gnocchi/],
+["Conserven",/blik|kikkererwten|bonen|\bmais\b|passata|tomatenpuree/],
+["Vlees & vis",/kip|gehakt|\bvis\b|zalm|tonijn|\bspek|spekje|worst|garnaal|rund|varken|lappen|biefstuk|salami|\bham\b/],
+["Noten & zaden",/noot|noten|amandel|zaad|zaden|pinda|cashew/],
+["Ontbijt",/muesli|granola|cruesli|havermout|ontbijt/],
+["Diepvries",/diepvries|bevroren|ijsblok/]
 ];
-function raadAfdeling(naam){const n=String(naam||"").toLowerCase();const r=AFDELING_WOORDEN.find(a=>a[1].test(n));return r?r[0]:"Overig"}
+// Wat je zelf eens hebt rechtgezet, gaat voor; anders raden op woorden.
+function onthoudenAfdeling(naam){const g=D&&D.afdelingGeheugen||{};const k=kastWoorden(naam).join(" ");return k&&g[k]||""}
+function raadAfdeling(naam){const o=onthoudenAfdeling(naam);if(o)return o;const n=String(naam||"").toLowerCase();const r=AFDELING_WOORDEN.find(a=>a[1].test(n));return r?r[0]:"Overig"}
+// Staat het op de vaste lijst (ook onder een andere naam)? "vuilniszakken" → Afvalzakken.
+function vastBijNaam(naam){const n=kastWoorden(naam).join(" ");if(!n)return null;return (D.vast||[]).find(v=>[v.naam].concat(String(v.synoniemen||"").split(",")).map(x=>x.trim()).filter(Boolean).some(x=>kastWoorden(x).join(" ")===n))||null}
 function afdelingIndex(a){const i=AFDELINGEN.indexOf(a);return i===-1?AFDELINGEN.length:i}
 
 /* ---------- Cijfers en favorieten ---------- */
@@ -3151,8 +3162,11 @@ function losItem(t,winkel){
 const g=t.match(/^(\d+(?:[.,]\d+)?)\s*(g|kg|ml|l|el|tl|st|blik|blikken|pak|pakken|pot|potten|zak|zakken|fles|flessen)?\s+(.+)$/i);
 let naam=t,h="",e="";
 if(g){h=Number(g[1].replace(",","."));e=(g[2]||"").toLowerCase().replace(/(ken|ten|sen)$/,"");naam=g[3]}
-const p=productBijNaam(naam);
-return{naam:p?p.naam:naam,hoeveelheid:h||(p?1:""),eenheid:e||(p?p.verpakking:""),winkel:p?(p.winkel||winkel):winkel,afdeling:p?p.afdeling:raadAfdeling(naam),productId:p?p.id:""};
+const p=productBijNaam(naam),o=onthoudenAfdeling(naam);
+if(p)return{naam:p.naam,hoeveelheid:h||1,eenheid:e||p.verpakking||"",winkel:p.winkel||winkel,afdeling:o||p.afdeling||raadAfdeling(naam),productId:p.id};
+const v=vastBijNaam(naam);
+if(v)return{naam:v.naam,hoeveelheid:h||Number(v.hoeveelheid)||1,eenheid:e||v.eenheid||"",winkel:winkel,afdeling:o||v.afdeling||raadAfdeling(v.naam),productId:v.productId||""};
+return{naam:naam,hoeveelheid:h,eenheid:e,winkel:winkel,afdeling:raadAfdeling(naam),productId:""};
 }
 let lijstWinkel="Lidl";
 function actiefOnderweg(){const o=D.onderweg;return o&&o.winkel&&Date.now()-Number(o.sinds||0)<4*36e5?o:null}
@@ -3164,11 +3178,12 @@ let lijstKarOpen=false,lijstAndereOpen=false;
 // De looproute door de Lidl aan de August Allebéplein.
 function lidlRang(b){
 const n=String(b.naam||"").toLowerCase(),a=b.afdeling||"";
+if(/bouillon/.test(n))return 16.6;
 if(/knakworst/.test(n))return 18;
 if(/augurk/.test(n))return 17;
 if(/\beieren\b|\bei\b|kipster/.test(n))return 19;
-if(/toilet|wc-|keukenpapier|vochtig/.test(n))return 15;
-if(/reinig|afwas|wasmiddel|spons|schoonmaak|zeep|vaatwas|afvalzak|borstel/.test(n)||a==="Huishouden")return 16;
+if(/toilet|wc-|keukenpapier|keukenrol|vochtig/.test(n))return 15;
+if(/reinig|afwas|wasmiddel|spons|schoonmaak|zeep|vaatwas|afvalzak|vuilnis|tandpasta|borstel|shampoo|douche|folie|bakpapier/.test(n)||a==="Huishouden")return 16;
 if(/kokosmelk/.test(n))return 16.6;
 if(/amandel|noot|noten|pinda|cashew|walnoot|pijnboom/.test(n)||a==="Noten & zaden")return 14;
 if(/siroop|limo|frisdrank|red bull|cola|water|sap\b|tomatensap/.test(n)||a==="Dranken")return 13;
@@ -3177,22 +3192,23 @@ if(/haver|amandelmelk|sojamelk|plantaardig/.test(n)||a==="Plantaardig")return 11
 if(/yoghurt|kwark|melk|room|boter|cottage|zuivel/.test(n)||a==="Zuivel & eieren")return 10;
 if(/kaas|gouda|grana|parmez|halloumi|feta|mozzarella|danish/.test(n)||a==="Kaas")return 9;
 if(/spek|rookworst|salami|chorizo|\bham\b|bacon/.test(n))return 8;
-if(/koffie|ncc|espresso|\bthee\b/.test(n)||a==="Koffie & thee")return 7;
+if(/koffie|ncc|espresso|thee\b/.test(n)||a==="Koffie & thee")return 7;
 if(/kip|gehakt|rund|varken|lam\b|zalm|\bvis\b|biefstuk|lappen|vlees/.test(n)||a==="Vlees & vis")return 6;
 if(/aardappel|kriel/.test(n))return 4;
 if(/lente-?ui|bosui/.test(n))return 5;
 if(/\bui\b|uien|sjalot|knoflook|rode peper|pepers?\b|gember/.test(n))return 3;
 if(a==="Groente & fruit"||/kool|paksoi|spinazie|\bsla\b|komkommer|tomaat|tomaten|paprika|courgette|aubergine|wortel|prei|champignon|broccoli|avocado|appel|citroen|limoen|banaan|selderij|taug|radijs|peterselie|koriander|basilicum|rucola|bonen|sperzie|mais|druif|peer|mandarijn|sinaas|pompoen|bieten|munt|bieslook|dille/.test(n))return 5;
 if(a==="Sauzen & kruiden"&&/kruid|poeder|gemalen|komijn|kurkuma|oregano|kaneel|nootmuskaat|garam|kerrie|laurier|peper|zout|chilivlok|piment|tijm|rozemarijn/.test(n))return 2;
-if(/rijst|pasta|spaghetti|penne|macaroni|tagliatelle|noedel|tortilla|wrap|couscous|bulgur|gnocchi/.test(n)||a==="Pasta & rijst")return 1;
+if(/rijst|pasta|spaghetti|penne|macaroni|tagliatelle|noedel|noodle|udon|tortilla|wrap|couscous|bulgur|gnocchi/.test(n)||a==="Pasta & rijst")return 1;
 if(a==="Brood")return 1.5;
 if(a==="Conserven"||a==="Wereldkeuken"||a==="Sauzen & kruiden"||a==="Broodbeleg"||a==="Bakken")return 16.6;
 return 16.8;
 }
 function ahRang(b){
 const n=String(b.naam||"").toLowerCase(),a=b.afdeling||"";
+if(/bouillon/.test(n))return 8.5;
 if(/diepvries|visstick|frikandel|kibbeling|edamame|bevroren/.test(n)||a==="Diepvries")return 21;
-if(/toilet|wc-|keukenpapier|vochtig|reinig|afwas|wasmiddel|spons|schoonmaak|zeep|vaatwas|afvalzak|borstel/.test(n)||a==="Huishouden")return 20;
+if(/toilet|wc-|keukenpapier|keukenrol|vochtig|reinig|afwas|wasmiddel|spons|schoonmaak|zeep|vaatwas|afvalzak|vuilnis|tandpasta|borstel|shampoo|douche|folie|bakpapier/.test(n)||a==="Huishouden")return 20;
 if(/chocola/.test(n))return 19;
 if(/kokosmelk|kokosroom/.test(n))return 5;
 if(/snoep|drop|winegum/.test(n))return 18;
@@ -3200,7 +3216,7 @@ if(/amandel|noot|noten|pinda|cashew|walnoot|pijnboom|chips|zoutje/.test(n)||a===
 if(/\bwijn\b/.test(n))return 16;
 if(/\bbier\b/.test(n))return 14;
 if(/siroop|limo|frisdrank|red bull|cola|water|sap\b|tomatensap/.test(n)||a==="Dranken")return 15;
-if(/koffie|ncc|espresso|\bthee\b/.test(n)||a==="Koffie & thee")return 13;
+if(/koffie|ncc|espresso|thee\b/.test(n)||a==="Koffie & thee")return 13;
 if(/muesli|granola|cruesli|ontbijt|havermout/.test(n))return 12;
 if(a==="Brood"||/\bbrood\b|bolletje/.test(n))return 11;
 if(/boter|\beieren\b|\bei\b/.test(n))return 10;
@@ -3234,7 +3250,7 @@ return "";
 function lijstZetLokaal(b,velden){
 Object.assign(b,velden);
 const v={action:"lijst_zet",id:b.id,persoon:eigenaar()||(actiefOnderweg()?actiefOnderweg().persoon:"")};
-Object.keys(velden).forEach(k=>{if(k==="status"||k==="winkel"||k==="hoeveelheid"||k==="naam")v[k]=velden[k]});
+Object.keys(velden).forEach(k=>{if(k==="status"||k==="winkel"||k==="hoeveelheid"||k==="naam"||k==="afdeling")v[k]=velden[k]});
 post(v);
 }
 function lijstView(m){
@@ -3323,6 +3339,10 @@ body.appendChild(el("label",{class:"veld"},el("span",{text:"Wat"}),naam));
 body.appendChild(el("div",{class:"veld"},el("span",{text:"Hoeveel"+(b.eenheid&&b.eenheid!=="st"?" ("+b.eenheid+")":"")}),
 el("div",{class:"ib-stepper"},el("button",{type:"button",class:"mini",onclick:()=>stap(-stapGrootte())},"−"),hEl,el("button",{type:"button",class:"mini",onclick:()=>stap(stapGrootte())},"+"))));
 body.appendChild(el("div",{class:"veld"},el("span",{text:"Waar"}),seg));
+const afd=el("select",{class:"ib-afdeling","aria-label":"Afdeling"});
+const huidigeAfd=b.afdeling||raadAfdeling(b.naam);
+AFDELINGEN.concat(AFDELINGEN.indexOf(huidigeAfd)===-1?[huidigeAfd]:[]).forEach(a=>{const o=el("option",{value:a},a);if(a===huidigeAfd)o.selected=true;afd.appendChild(o)});
+body.appendChild(el("label",{class:"veld"},el("span",{text:"Afdeling (de app onthoudt het)"}),afd));
 const m=modal("Aanpassen",body,[
 ["Van de lijst",()=>{m.sluit();b.status="weg";post({action:"lijst_zet",id:b.id,status:"weg"});melding(b.naam+" is van de lijst.","Ongedaan",()=>{b.status="open";post({action:"lijst_zet",id:b.id,status:"open"});render()});render()}],
 ["Bewaren",()=>{
@@ -3332,6 +3352,7 @@ const w={action:"lijst_zet",id:b.id};
 if(n!==b.naam){w.naam=n;b.naam=n}
 if(nh!==(Number(b.hoeveelheid)||0)){w.hoeveelheid=String(nh);b.hoeveelheid=String(nh)}
 if(winkel!==b.winkel){w.winkel=winkel;b.winkel=winkel}
+if(afd.value!==huidigeAfd){w.afdeling=afd.value;w.onthoud="ja";b.afdeling=afd.value;D.afdelingGeheugen=D.afdelingGeheugen||{};D.afdelingGeheugen[kastWoorden(b.naam).join(" ")]=afd.value}
 m.sluit();
 if(Object.keys(w).length>2){post(w);melding(winkel!==lijstWinkel?b.naam+" staat nu op de "+winkel+"-lijst.":"Aangepast.")}
 render();straksLaden(2500);
