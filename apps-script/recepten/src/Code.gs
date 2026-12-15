@@ -10,7 +10,7 @@
 // Eenmalig: zet bij Projectinstellingen → Scripteigenschappen de eigenschap SECRET_TOKEN
 // (dezelfde toegangscode als bij de gedichten) en voer daarna de functie installeer() uit.
 
-const VERSIE = '1.29';
+const VERSIE = '1.30';
 
 // Elk tabblad met zijn kolommen. De kolomnamen in rij 1 zijn precies deze woorden.
 const TABELLEN = {
@@ -1186,7 +1186,8 @@ const CLAUDE_INSTRUCTIE = [
   'Je bent de keukenassistent van Ramon en Sanne. Je doel: koken en boodschappen doen moet makkelijk zijn, ze moeten overzicht hebben, en alles wat je zegt moet helder zijn. Er moet zo min mogelijk weggegooid worden en het eten moet lekker zijn.',
   '',
   'Hoe je denkt',
-  'Kijk bij elke vraag eerst naar de hele week, niet alleen naar de vraag. Gebruik de situatieschets: wat ontbreekt er voor de geplande gerechten, wat gaat er over datum, wat ligt er nog. Vraag jezelf af: wat moet er gebeuren zodat de komende dagen gewoon kloppen? Neem dat mee in je voorstel, ook als er niet expliciet om gevraagd is. Bijvoorbeeld: iets is op en vrijdag heeft het nodig, dus het gaat op de lijst.',
+  'Doe precies wat er gevraagd wordt, en alleen dat. Vraagt iemand een recept, dan maak je dat recept en zet je alleen de boodschappen voor dát recept op de lijst. Je begint niet over andere dagen, andere geplande gerechten of tekorten elders, en je zet daar niets voor op de lijst: de app laat zelf in de boodschappenlijst zien wat er nog mist voor het weekmenu. Alleen bij de vraag "hoe staan we ervoor" kijk je naar de hele week.',
+  'Een recept met wat er over is (mealprep, restjes, leeg-de-koelkast): gebruik eerst wat in de koelkast ligt en niet voor een ander gepland gerecht nodig is, dan wat in de kast staat. Maak er een volledig recept van een echt gerecht van. Wat ontbreekt, zet je op de lijst. Wordt er gezegd dat het vandaag bij de kruidenier of een winkel in de straat gehaald wordt, dan is dat de AH-lijst (de lijst voor tussendoor).',
   '',
   'Hoe je werkt',
   'Je doet altijd meteen een volledig voorstel via de acties. Het kaartje met Akkoord ís de bevestiging, dus vraag nooit "zal ik?". Is iets echt onduidelijk, neem dan de meest logische aanname en noem die in één zin. Een correctie betekent: een nieuw, volledig voorstel. Je zegt nooit dat je iets gedaan hebt. Je stelt voor, de app doet het na Akkoord.',

@@ -1046,7 +1046,7 @@ svg.innerHTML=`
 return svg;
 }
 
-const APP_VERSION="1.28.1";
+const APP_VERSION="1.28.2";
 // Plak hier de web-app-URL van het Recepten Apps Script (eindigt op /exec):
 const RECEPTEN_URL="https://script.google.com/macros/s/AKfycbxDoDzE2EqPLyzmtx573RPd7PWPYOGITEXFY9zDIcUCjJuRsmNN4Ba7uvyI1Bb1Iz9niA/exec";
 
@@ -4643,7 +4643,8 @@ const groep={};
 lijst.forEach(p=>{const k=pl.soort==="kast"?p.id:kastNorm(p.naam);(groep[k]=groep[k]||{key:k,naam:p.naam,ps:[]}).ps.push(p)});
 const r=Object.keys(groep).map(k=>groep[k]);
 r.forEach(g=>{g.ps.sort((a,b)=>String(a.houdbaarTot||"9").localeCompare(String(b.houdbaarTot||"9")));g.datum=g.ps[0].houdbaarTot||"";g.totaal=g.ps.reduce((s,p)=>s+(p.soort==="niveau"?(p.niveau==="op"?0:1):(Number(p.aantal)||0)),0)});
-if(pl.soort==="kast")r.sort((a,b)=>(afdelingIndex(a.ps[0].afdeling)-afdelingIndex(b.ps[0].afdeling))||a.naam.localeCompare(b.naam,"nl"));
+// Wat nu op "op" staat bovenaan, zodat je het ziet voordat je "De rest klopt" tikt.
+if(pl.soort==="kast")r.sort((a,b)=>((kastOp(a.ps[0])?0:1)-(kastOp(b.ps[0])?0:1))||(afdelingIndex(a.ps[0].afdeling)-afdelingIndex(b.ps[0].afdeling))||a.naam.localeCompare(b.naam,"nl"));
 else r.sort((a,b)=>dagenTot(a.datum)-dagenTot(b.datum)||a.naam.localeCompare(b.naam,"nl"));
 return r;
 }
@@ -4736,7 +4737,7 @@ return rij;
 const p=g.ps[0];
 const alsKast=pl.soort==="kast"||p.soort==="niveau";
 const kastOpNu=alsKast&&kastOp(p);
-if(alsKast){sub.push(p.verpakking||"");if(pl.soort!=="kast"&&g.datum&&dagenTot(g.datum)<99)sub.push(houdbaarTekst({houdbaarTot:g.datum}))}
+if(alsKast){sub.push(kastOpNu&&!isGezien?"staat op ‘op’ · klopt dat?":p.verpakking||"");if(kastOpNu&&!isGezien)rood=true;if(pl.soort!=="kast"&&g.datum&&dagenTot(g.datum)<99)sub.push(houdbaarTekst({houdbaarTot:g.datum}))}
 else{
 sub.push(g.totaal>0?getal(g.totaal)+" "+meervoud(p.verpakking||"st",g.totaal):"op");
 const d=dagenTot(g.datum);
@@ -4791,7 +4792,7 @@ const rij=el("div",{class:"product rondje-rij"+(isGezien?" gezien":"")+(rood&&!i
 const isNuOp=alsKast?kastOpNu:(g.totaal<=0||rs.op);
 if(isNuOp){
 const s=opLijstStandaard(p);const staat=rondjeLijstItem(p.naam,p.id);
-rij.appendChild(rondjeLijstRegel(rs,{aan:!!staat,waarom:s.waarom},aan=>{
+rij.appendChild(rondjeLijstRegel(rs,{aan:!!staat,waarom:s.waarom,standaard:s.aan},aan=>{
 if(aan){const b=rondjeOpLijst(p.naam,p.winkel,{productId:p.id});rs.bId=b&&b.id}else{const b=rondjeLijstItem(p.naam,p.id);if(b)lijstZetLokaal(b,{status:"weg"});rs.bId=""}
 // De keuze onthouden voor de volgende keer.
 p.basis=aan?"ja":"nee";post({action:"product_opslaan",persoon:eigenaar(),product:Object.assign({},p,{basis:p.basis})});
@@ -4808,7 +4809,7 @@ klaar();setTimeout(()=>render(),50);straksLaden(4000);
 }
 function rondjeLijstRegel(rs,s,zet){
 return el("button",{type:"button",class:"rondje-lijstregel"+(s.aan?" aan":""),onclick:()=>zet(!s.aan)},
-s.aan?"🛒 Staat op de lijst · tik om eraf te halen":"Niet op de lijst ("+s.waarom+") · tik om toe te voegen");
+s.aan?"🛒 Staat op de lijst · tik om eraf te halen":s.standaard?"Nog niet op de lijst, normaal wel ("+s.waarom+") · tik om toe te voegen":"Niet op de lijst ("+s.waarom+") · tik om toe te voegen");
 }
 function rondjeDatum(g,klaar){
 const body=el("div",{class:"rondje-datumkeus"});
@@ -5330,7 +5331,9 @@ const status=el("div");
 const kaarten=el("div");
 const invoer=el("textarea",{rows:"2",placeholder:"Zeg of vraag iets… bijv. ‘zet alles voor hutspot voor 4 op de AH-lijst’","aria-label":"Vraag aan Claude"});
 if(beginTekst)invoer.value=beginTekst;
-const tekenGesprek=()=>{gesprek.innerHTML="";claudeGesprek.slice(-4).forEach(g=>{gesprek.appendChild(el("div",{class:"cl-vraag",text:"“"+g.vraag+"”"}));if(g.antwoord)gesprek.appendChild(el("div",{class:"cl-antwoord",text:g.antwoord}))});gesprek.scrollTop=gesprek.scrollHeight};
+const tekenGesprek=()=>{gesprek.innerHTML="";const laatste=claudeGesprek[claudeGesprek.length-1];claudeGesprek.slice(-4).forEach(g=>{gesprek.appendChild(el("div",{class:"cl-vraag",text:"“"+g.vraag+"”"}));
+// Een eerder voorstel dat niet is uitgevoerd: zeg wat het was, in plaats van een leeg "Dit stel ik voor:".
+const t=g!==laatste&&g.voorstel&&(!g.antwoord||g.antwoord==="Dit stel ik voor:")?"Voorstel (niet uitgevoerd): "+g.voorstel:g!==laatste&&g.voorstel?g.antwoord+" (voorstel niet uitgevoerd)":g.antwoord;if(t)gesprek.appendChild(el("div",{class:"cl-antwoord",text:t}))});gesprek.scrollTop=gesprek.scrollHeight};
 const vraag=async(beeld)=>{
 const v=invoer.value.trim()||(beeld?"":"");if(!v&&!beeld)return;
 if(!D.claude){status.innerHTML="";status.appendChild(el("p",{class:"cl-fout"},"Claude staat nog niet aan. ",el("a",{href:"#instellingen",onclick:()=>m.sluit()},"Naar Instellingen")));return}

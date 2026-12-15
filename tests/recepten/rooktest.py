@@ -163,8 +163,10 @@ async def functies(br):
     rij=pg.locator(".rondje-rij").first
     await rij.get_by_role("button",name="Op",exact=True).click();await pg.wait_for_timeout(400)
     check(await pg.locator(".rondje-lijstregel").count()>=1,"rondje: bij 'Op' staat of het op de lijst komt")
+    voor_t=await pg.locator(".rondje-lijstregel").first.inner_text()
     await pg.locator(".rondje-lijstregel").first.click();await pg.wait_for_timeout(400)
-    check("Staat op de lijst" in await pg.locator(".rondje-lijstregel").first.inner_text(),"rondje: omzetten naar de lijst werkt")
+    na_t=await pg.locator(".rondje-lijstregel").first.inner_text()
+    check(("Staat op de lijst" in na_t)!=("Staat op de lijst" in voor_t),"rondje: omzetten naar de lijst werkt")
     await pg.locator(".rondje-toevoegen input").fill("Claudetest saffraan");await pg.keyboard.press("Enter");await pg.wait_for_timeout(500)
     check(await pg.evaluate("D.producten.some(p=>p.naam==='Claudetest saffraan')"),"rondje: iets nieuws toevoegen")
     await pg.locator(".rondje-acties .knop").click();await pg.wait_for_timeout(1200)
