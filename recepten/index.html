@@ -1046,7 +1046,7 @@ svg.innerHTML=`
 return svg;
 }
 
-const APP_VERSION="1.28.0";
+const APP_VERSION="1.28.1";
 // Plak hier de web-app-URL van het Recepten Apps Script (eindigt op /exec):
 const RECEPTEN_URL="https://script.google.com/macros/s/AKfycbxDoDzE2EqPLyzmtx573RPd7PWPYOGITEXFY9zDIcUCjJuRsmNN4Ba7uvyI1Bb1Iz9niA/exec";
 
@@ -4772,7 +4772,8 @@ el("div",{class:"segmented kast-seg"},
 el("button",{type:"button",class:!isOp&&!rs.weinig?"active":"",onclick:()=>{if(isOp)zetTerug();else klaar()}},"Klopt"),
 el("button",{type:"button",class:rs.weinig?"active":"",onclick:()=>{if(rs.weinig){klaar();return}rs.weinig=1;const wz=g.ps.map(x=>{const n=Math.max(1,Math.ceil((Number(x.aantal)||0)/2));x.aantal=String(n);return{productId:x.id,aantal:n}});g.totaal=g.ps.reduce((t,q)=>t+(Number(q.aantal)||0),0);post({action:"voorraad",persoon:eigenaar(),reden:"rondje",wijzigingen:wz});bewaarRondje();klaar();straksLaden(4000)}},"Weinig"),
 el("button",{type:"button",class:isOp?"active laag":"",onclick:()=>{if(!isOp)zetOp();else klaar()}},"Op")),
-vlees||g.datum?el("button",{type:"button",class:"mini rondje-datum",onclick:()=>rondjeDatum(g,klaar)},"📅 "+(g.datum?korteDatum(g.datum):"datum")):null);
+vlees||g.datum?el("button",{type:"button",class:"mini rondje-datum",onclick:()=>rondjeDatum(g,klaar)},"📅 "+(g.datum?korteDatum(g.datum):"datum")):null,
+el("button",{type:"button",class:"mini rondje-verplaats",onclick:()=>rondjeVerplaats(g,"vriezer",klaar)},"🧊 In vriezer"));
 }else{
 // Vriezer: tellen
 const getalEl=el("b",{class:"rondje-getal",text:getal(g.totaal)});
@@ -4783,7 +4784,8 @@ g.totaal=g.ps.reduce((s,q)=>s+(Number(q.aantal)||0),0);bewaarRondje();klaar();st
 knoppen=el("div",{class:"rondje-knoppen"},
 el("span",{class:"wb-stepper"},el("button",{type:"button",class:"mini","aria-label":g.naam+" min één",onclick:()=>zet(-1)},"−"),getalEl,el("button",{type:"button",class:"mini","aria-label":g.naam+" plus één",onclick:()=>zet(1)},"+")),
 el("button",{type:"button",class:"mini"+(g.totaal<=0?" laag":""),onclick:()=>{if(g.totaal>0)zetOp();else klaar()}},"Op"),
-el("button",{type:"button",class:"mini",onclick:()=>klaar()},"Klopt"));
+el("button",{type:"button",class:"mini",onclick:()=>klaar()},"Klopt"),
+el("button",{type:"button",class:"mini rondje-verplaats",onclick:()=>rondjeVerplaats(g,"koelkast",klaar)},"🥬 Naar koelkast"));
 }
 const rij=el("div",{class:"product rondje-rij"+(isGezien?" gezien":"")+(rood&&!isGezien?" laag":"")},naam,knoppen);
 const isNuOp=alsKast?kastOpNu:(g.totaal<=0||rs.op);
@@ -4796,6 +4798,13 @@ p.basis=aan?"ja":"nee";post({action:"product_opslaan",persoon:eigenaar(),product
 bewaarRondje();klaar();straksLaden(4000)}));
 }
 return rij;
+}
+// Verplaatsen tussen koelkast en vriezer (aantal blijft gelijk, de datum schuift mee).
+function rondjeVerplaats(g,naar,klaar){
+const datum=naar==="vriezer"?plusDagen(vandaag(),90):plusDagen(vandaag(),2);
+g.ps.forEach(x=>{x.plek=naar;x.houdbaarTot=datum;post({action:"product_opslaan",persoon:eigenaar(),product:Object.assign({},x)})});
+melding(g.naam+(naar==="vriezer"?" ligt nu in de vriezer.":" ligt nu in de koelkast (ontdooien, houdbaar tot "+korteDatum(datum)+")."));
+klaar();setTimeout(()=>render(),50);straksLaden(4000);
 }
 function rondjeLijstRegel(rs,s,zet){
 return el("button",{type:"button",class:"rondje-lijstregel"+(s.aan?" aan":""),onclick:()=>zet(!s.aan)},

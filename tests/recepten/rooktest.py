@@ -169,6 +169,10 @@ async def functies(br):
     check(await pg.evaluate("D.producten.some(p=>p.naam==='Claudetest saffraan')"),"rondje: iets nieuws toevoegen")
     await pg.locator(".rondje-acties .knop").click();await pg.wait_for_timeout(1200)
     check(await pg.evaluate("location.hash==='#rondje'&&!!(D.rondjes&&D.rondjes.kast)"),"rondje: 'De rest klopt' sluit de plek af")
+    await pg.goto(B+"#rondje/koelkast");await pg.wait_for_timeout(400)
+    await pg.locator(".rondje-toevoegen input").fill("Claudetest kipdij");await pg.keyboard.press("Enter");await pg.wait_for_timeout(600)
+    await pg.locator(".rondje-rij",has_text="Claudetest kipdij").locator(".rondje-verplaats").click();await pg.wait_for_timeout(600)
+    check(await pg.evaluate("D.producten.some(p=>p.naam==='Claudetest kipdij'&&p.plek==='vriezer')"),"rondje: van koelkast naar vriezer")
     check(not errs,f"functies: geen JavaScript-fouten {errs[:2]}")
 async def main():
     async with async_playwright() as p:
