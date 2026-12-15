@@ -10,7 +10,7 @@
 // Eenmalig: zet bij Projectinstellingen → Scripteigenschappen de eigenschap SECRET_TOKEN
 // (dezelfde toegangscode als bij de gedichten) en voer daarna de functie installeer() uit.
 
-const VERSIE = '1.28';
+const VERSIE = '1.29';
 
 // Elk tabblad met zijn kolommen. De kolomnamen in rij 1 zijn precies deze woorden.
 const TABELLEN = {
@@ -19,7 +19,7 @@ const TABELLEN = {
   Stappen: ['receptId', 'nr', 'tekst', 'timer', 'letop', 'timerNaam'],
   Weekmenu: ['id', 'datum', 'receptId', 'kok', 'personen', 'gekookt', 'opLijst', 'erbij', 'mealprep', 'bron'],
   Boodschappen: ['id', 'naam', 'hoeveelheid', 'eenheid', 'winkel', 'afdeling', 'receptId', 'productId', 'toegevoegdDoor', 'toegevoegdOp', 'status', 'gekochtDoor', 'gekochtOp'],
-  Producten: ['id', 'naam', 'synoniemen', 'soort', 'verpakking', 'inhoud', 'eenheid', 'winkel', 'afdeling', 'minimum', 'aantal', 'niveau', 'laatstGeteld', 'plek', 'houdbaarTot'],
+  Producten: ['id', 'naam', 'synoniemen', 'soort', 'verpakking', 'inhoud', 'eenheid', 'winkel', 'afdeling', 'minimum', 'aantal', 'niveau', 'laatstGeteld', 'plek', 'houdbaarTot', 'basis'],
   Voorraadlog: ['datum', 'persoon', 'productId', 'product', 'wijziging', 'reden', 'nieuw'],
   Cijfers: ['receptId', 'persoon', 'cijfer', 'datum', 'samen'],
   Geschiedenis: ['receptId', 'versie', 'gewijzigdDoor', 'datum', 'oud'],
@@ -97,6 +97,7 @@ function alles(licht) {
     producten: lees('Producten'),
     cijfers: licht ? undefined : lees('Cijfers'),
     vast: lees('Vast'),
+    rondjes: (function () { try { return JSON.parse(props.getProperty('RONDJES') || '{}'); } catch (e) { return {}; } })(),
     afdelingGeheugen: (function () { try { return JSON.parse(props.getProperty('AFDELING_GEHEUGEN') || '{}'); } catch (e) { return {}; } })(),
     dagen: lees('Dagen'),
     parkeer: lees('Parkeer'),
@@ -166,7 +167,16 @@ function doPost(e) {
       naar_vriezer: () => naarVriezer(d, persoon),
       claude_sleutel: () => claudeSleutel(String(d.sleutel || '')),
       huisregel_zet: () => huisregelZet(d, persoon),
-      bon_bewaren: () => bonBewaren(JSON.parse(d.bon || '{}'))
+      bon_bewaren: () => bonBewaren(JSON.parse(d.bon || '{}')),
+      rondje_klaar: () => {
+        const plek = String(d.plek || '').replace(/[^a-z]/g, '').slice(0, 20);
+        if (!plek) throw new Error('Welke plek?');
+        const props = PropertiesService.getScriptProperties();
+        let r = {};
+        try { r = JSON.parse(props.getProperty('RONDJES') || '{}'); } catch (x) { r = {}; }
+        r[plek] = { op: String(Date.now()), door: persoon };
+        props.setProperty('RONDJES', JSON.stringify(r));
+      }
     };
     if (!acties[actie]) throw new Error('Onbekende actie.');
     // Komt hetzelfde verzoek twee keer binnen (opnieuw verstuurd na wegvallende wifi)? Dan maar één keer uitvoeren.
@@ -468,7 +478,7 @@ function onderwegZet(winkel, persoon) {
 
 // wijzigingen: [{productId, delta}] of [{productId, aantal}] (tellen) of [{productId, niveau}]
 // Bij tellen en checken telt ook een bevestiging ("klopt nog") als bekeken.
-const GETELD_REDENEN = ['geteld', 'check', 'controlerondje'];
+const GETELD_REDENEN = ['geteld', 'check', 'controlerondje', 'rondje'];
 // Wanneer was de laatste ronde bij een winkel? (laatste keer dat er iets in de kar ging)
 function laatsteWinkelRonde(lijst, winkel) {
   let m = 0;
@@ -549,13 +559,15 @@ function productOpslaan(p, persoon) {
     niveau: NIVEAUS.indexOf(p.niveau) !== -1 ? p.niveau : (p.soort === 'niveau' ? 'vol' : ''),
     laatstGeteld: nuTekst(),
     plek: ['kast', 'koelkast', 'vriezer'].includes(p.plek) ? p.plek : '',
-    houdbaarTot: /^\d{4}-\d{2}-\d{2}$/.test(String(p.houdbaarTot || '')) ? String(p.houdbaarTot) : ''
+    houdbaarTot: /^\d{4}-\d{2}-\d{2}$/.test(String(p.houdbaarTot || '')) ? String(p.houdbaarTot) : '',
+    basis: p.basis === 'ja' || p.basis === 'nee' ? p.basis : ''
   };
   const bestaand = producten.find(x => x.id === rij.id);
   if (bestaand) {
     delete rij.aantal; delete rij.niveau; delete rij.laatstGeteld; // voorraad gaat via voorraadWijzig
     if (p.plek === undefined) delete rij.plek;
     if (p.houdbaarTot === undefined) delete rij.houdbaarTot;
+    if (p.basis === undefined) delete rij.basis;
     Object.assign(bestaand, rij);
   } else {
     producten.push(rij);

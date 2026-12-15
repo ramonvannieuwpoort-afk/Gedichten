@@ -156,6 +156,19 @@ async def functies(br):
     UIT["v"]=False
     await pg.evaluate("window.dispatchEvent(new Event('online'))");await pg.wait_for_timeout(2000);await pg.evaluate("laad()");await pg.wait_for_timeout(1000)
     check(await pg.evaluate("D.boodschappen.some(b=>b.naam==='Rooktestcitroen')"),"wachtrij wordt verstuurd zodra er weer wifi is")
+    # Rondje voorraad: plekken, Op met lijstregel, 'De rest klopt'
+    await pg.goto(B+"#rondje");await pg.wait_for_timeout(500)
+    check(await pg.locator(".rondje-plek").count()==6,"rondje: zes plekken")
+    await pg.goto(B+"#rondje/kast");await pg.wait_for_timeout(500)
+    rij=pg.locator(".rondje-rij").first
+    await rij.get_by_role("button",name="Op",exact=True).click();await pg.wait_for_timeout(400)
+    check(await pg.locator(".rondje-lijstregel").count()>=1,"rondje: bij 'Op' staat of het op de lijst komt")
+    await pg.locator(".rondje-lijstregel").first.click();await pg.wait_for_timeout(400)
+    check("Staat op de lijst" in await pg.locator(".rondje-lijstregel").first.inner_text(),"rondje: omzetten naar de lijst werkt")
+    await pg.locator(".rondje-toevoegen input").fill("Claudetest saffraan");await pg.keyboard.press("Enter");await pg.wait_for_timeout(500)
+    check(await pg.evaluate("D.producten.some(p=>p.naam==='Claudetest saffraan')"),"rondje: iets nieuws toevoegen")
+    await pg.locator(".rondje-acties .knop").click();await pg.wait_for_timeout(1200)
+    check(await pg.evaluate("location.hash==='#rondje'&&!!(D.rondjes&&D.rondjes.kast)"),"rondje: 'De rest klopt' sluit de plek af")
     check(not errs,f"functies: geen JavaScript-fouten {errs[:2]}")
 async def main():
     async with async_playwright() as p:
