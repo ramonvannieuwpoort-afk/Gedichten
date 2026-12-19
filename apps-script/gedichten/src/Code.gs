@@ -1,4 +1,5 @@
 // Gedichten – Apps Script
+// Versie 19: het Topo-spel bewaart scores (tabblad Topo-spel) en het lopende spel, gedeeld tussen alle apparaten.
 // Versie 18: kaartjes bij de briefjes (kaart, extra, stickers), reacties, bonnen inwisselen en de bewaardoos.
 // Versie 17: samen lezen (wie heeft welk deel gelezen, lievelingsregels). Eerder: meerdere reeksen, reeksen met gedeelde voortgang, inspringen bewaard, alles in één keer ophalen (sneller), plus briefjes, vaste nummers, reacties en favorieten.
 
@@ -27,7 +28,7 @@ const NOTE_HEADERS = ['Gedicht', 'Passage', 'Aantekening', 'Datum', 'Persoon', '
 function doGet(e) {
   try {
     const params = e && e.parameter ? e.parameter : {};
-    const readActions = ['poems', 'allnotes', 'poemcheck', 'briefjes', 'reeksstand'];
+    const readActions = ['poems', 'allnotes', 'poemcheck', 'briefjes', 'reeksstand', 'topo'];
 
     // Lezen kan alleen met de juiste toegangscode.
     if (readActions.includes(params.action)) {
@@ -48,6 +49,7 @@ function doGet(e) {
           const briefjes = getBriefjes(spreadsheet);
           return jsonpResponse(callback, { success: true, poems: poems.poems, notes: notes.notes, briefjes: briefjes.briefjes, nu: briefjes.nu, reeksStand: getReeksStand(), reeksLezen: getReeksLezen() });
         }
+        if (params.action === 'topo') return jsonpResponse(callback, getTopo(spreadsheet));
         if (params.action === 'reeksstand') return jsonpResponse(callback, { success: true, reeksStand: getReeksStand(), reeksLezen: getReeksLezen() });
         if (params.action === 'poems') return jsonpResponse(callback, getPoems(spreadsheet));
         if (params.action === 'briefjes') return jsonpResponse(callback, getBriefjes(spreadsheet));
@@ -182,6 +184,11 @@ function doPost(e) {
     }
     if (action === 'reeks_lees') {
       return withLock(() => setReeksLezen(data));
+    }
+
+    // Topo-spel: lopend spel en uitslagen, voor alle apparaten hetzelfde.
+    if (action === 'topo_sync') {
+      return withLock(() => topoSync(spreadsheet, data));
     }
 
     // Favorieten zijn van jullie samen: daar is geen naam voor nodig.
@@ -815,4 +822,118 @@ function setReeksLezen(data) {
   }
   props.setProperty(sleutel, JSON.stringify(lezen));
   return jsonResponse({ success: true, reeksLezen: lezen });
+}
+
+
+// ---------- Topo-spel ----------
+// Uitslagen: één rij per gespeeld spel in het tabblad Topo-spel (leesbaar voor jullie).
+// Het lopende spel (stad van de dag en vrij spel) staat als JSON in de scripteigenschap TOPO_STAND.
+// Alles is zo gemaakt dat een bericht twee keer versturen geen kwaad kan.
+const TOPO_SHEET = 'Topo-spel';
+const TOPO_HEADERS = ['ID', 'Datum', 'Soort', 'Stad', 'Gokken', 'Hints', 'Uitslag', 'Wie', 'Gegokt', 'Opgeslagen'];
+
+function getTopoSheet(spreadsheet) {
+  let sheet = spreadsheet.getSheetByName(TOPO_SHEET);
+  if (!sheet) {
+    sheet = spreadsheet.insertSheet(TOPO_SHEET);
+    sheet.getRange(1, 1, 1, TOPO_HEADERS.length).setValues([TOPO_HEADERS]).setFontWeight('bold');
+    sheet.getRange('B:B').setNumberFormat('@');
+    sheet.setFrozenRows(1);
+  }
+  return sheet;
+}
+
+function topoDatum(v) {
+  if (v instanceof Date) return Utilities.formatDate(v, Session.getScriptTimeZone(), 'yyyy-MM-dd');
+  return String(v || '').trim();
+}
+
+function getTopoStand() {
+  const raw = PropertiesService.getScriptProperties().getProperty('TOPO_STAND');
+  if (!raw) return {};
+  try { return JSON.parse(raw) || {}; } catch (e) { return {}; }
+}
+
+function getTopo(spreadsheet) {
+  const sheet = spreadsheet.getSheetByName(TOPO_SHEET);
+  const rijen = [];
+  if (sheet && sheet.getLastRow() > 1) {
+    sheet.getRange(2, 1, sheet.getLastRow() - 1, 8).getValues().forEach(r => {
+      if (!r[0]) return;
+      rijen.push([String(r[0]), topoDatum(r[1]), String(r[2]), String(r[3]), Number(r[4]) || 0, Number(r[5]) || 0, String(r[6]), String(r[7] || '')]);
+    });
+  }
+  return { success: true, stand: getTopoStand(), rijen: rijen };
+}
+
+function topoTekst(v, max) { return String(v === undefined || v === null ? '' : v).slice(0, max); }
+
+function topoSchoonSpel(spel, metId) {
+  if (!spel || typeof spel !== 'object') return null;
+  const uit = {
+    gokken: (Array.isArray(spel.gokken) ? spel.gokken : []).slice(0, 200).map(g => topoTekst(g, 60)),
+    hints: Math.max(0, Math.min(5, Math.round(Number(spel.hints) || 0))),
+    klaar: spel.klaar === 'gewonnen' || spel.klaar === 'opgegeven' ? spel.klaar : null
+  };
+  if (metId) {
+    uit.id = topoTekst(spel.id, 40);
+    uit.doel = topoTekst(spel.doel, 60);
+    uit.gestart = Number(spel.gestart) || 0;
+  } else {
+    uit.datum = topoTekst(spel.datum, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(uit.datum)) return null;
+  }
+  return uit;
+}
+
+// Twee versies van hetzelfde spel samenvoegen: geen gok of hint gaat verloren.
+function topoSamen(a, b) {
+  const gokken = a.gokken.slice();
+  b.gokken.forEach(g => { if (gokken.indexOf(g) < 0) gokken.push(g); });
+  const uit = Object.assign({}, a, { gokken: gokken, hints: Math.max(a.hints, b.hints), klaar: a.klaar || b.klaar });
+  return uit;
+}
+
+function topoSync(spreadsheet, data) {
+  let inkomend;
+  try { inkomend = JSON.parse(String(data.data || '{}')); } catch (e) { throw new Error('Ongeldige gegevens.'); }
+  if (String(data.data || '').length > 60000) throw new Error('Te veel gegevens.');
+  const stand = getTopoStand();
+
+  const dag = topoSchoonSpel(inkomend.dag, false);
+  if (dag) {
+    if (!stand.dag || dag.datum > stand.dag.datum) stand.dag = dag;
+    else if (dag.datum === stand.dag.datum) stand.dag = topoSamen(stand.dag, dag);
+  }
+  const vrij = topoSchoonSpel(inkomend.vrij, true);
+  if (vrij && vrij.id && vrij.doel) {
+    if (!stand.vrij || (stand.vrij.id !== vrij.id && vrij.gestart > (stand.vrij.gestart || 0))) stand.vrij = vrij;
+    else if (stand.vrij.id === vrij.id) stand.vrij = topoSamen(stand.vrij, vrij);
+  }
+  stand.gewijzigd = new Date().toISOString();
+  PropertiesService.getScriptProperties().setProperty('TOPO_STAND', JSON.stringify(stand));
+
+  const rijen = Array.isArray(inkomend.rijen) ? inkomend.rijen.slice(0, 500) : [];
+  if (rijen.length) {
+    const sheet = getTopoSheet(spreadsheet);
+    const bekend = {};
+    if (sheet.getLastRow() > 1) sheet.getRange(2, 1, sheet.getLastRow() - 1, 1).getValues().forEach(r => { bekend[String(r[0])] = true; });
+    const nieuw = [];
+    rijen.forEach(r => {
+      const id = topoTekst(r.id, 40);
+      if (!/^[a-z0-9-]{4,40}$/i.test(id) || bekend[id]) return;
+      const datum = topoTekst(r.d, 10);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(datum)) return;
+      bekend[id] = true;
+      nieuw.push([id, datum, r.m === 'dag' ? 'dag' : 'vrij', topoTekst(r.stad, 60), Math.max(0, Math.round(Number(r.gokken) || 0)),
+        Math.max(0, Math.min(5, Math.round(Number(r.hints) || 0))), r.u === 'gewonnen' ? 'gewonnen' : 'opgegeven',
+        topoTekst(r.wie, 20), (Array.isArray(r.gegokt) ? r.gegokt : []).slice(0, 200).map(g => topoTekst(g, 60)).join(', '), new Date()]);
+    });
+    if (nieuw.length) {
+      const start = sheet.getLastRow() + 1;
+      sheet.getRange(start, 2, nieuw.length, 1).setNumberFormat('@');
+      sheet.getRange(start, 1, nieuw.length, TOPO_HEADERS.length).setValues(nieuw);
+    }
+  }
+  return jsonResponse({ success: true });
 }
