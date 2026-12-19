@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Topo-spel">
+<meta name="theme-color" content="#f7f4ed">
+<meta name="robots" content="noindex,nofollow">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<title>Topo-spel</title>
+<!-- Topo-spel, versie 1.0.0 – zusje van de Gedichten. Globle, maar dan met Nederlandse steden.
+     Gemaakt voor de iPad aan de muur (Safari 14) en jullie telefoons. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Caveat:wght@400;500;600&display=swap" rel="stylesheet" crossorigin="anonymous" media="print" onload="this.media='all'">
+<style>
+/* Let op voor de iPad (Safari 14.0): geen gap bij flexbox, geen :has(), geen aspect-ratio, geen inset. */
+*{box-sizing:border-box}
+:root{--papier:#f7f4ed;--achter:#eee9df;--inkt:#302c26;--zacht:#887e70;--lijn:#d5cdbf;--accent:#b5654a;--accent-donker:#8f4a33;--accent-zacht:rgba(181,101,74,.12);--goed:#5f8f57}
+html{background:#fff;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--achter);color:var(--inkt);font-family:'Cormorant Garamond',Georgia,serif;font-size:19px}
+button,input{font-family:inherit;color:inherit}
+[hidden]{display:none!important}
+.page{max-width:900px;min-height:100vh;margin:0 auto;padding:34px 40px 90px;background:linear-gradient(to bottom,#fff 0,#fff 25px,var(--papier) 75px,var(--achter) 160px)}
+@media(max-width:600px){.page{padding:26px 12px 80px}}
+.terug{position:absolute;left:18px;top:14px;font-size:17px;color:#8a6845;text-decoration:none;border-bottom:1px solid rgba(138,104,69,.4)}
+.datum{margin:14px 0 6px;color:#a3957f;font-size:14px;letter-spacing:.2em;text-transform:uppercase;text-align:center}
+h1{font-size:42px;font-weight:500;line-height:1.1;margin:0 0 4px;text-align:center}
+@media(max-width:600px){h1{font-size:34px}}
+h2{font-size:25px;font-weight:500;margin:0 0 10px}
+.sub{color:var(--zacht);font-style:italic;text-align:center;font-size:20px;margin:0 0 14px}
+.ornament{display:flex;align-items:center;justify-content:center;margin:12px auto 16px;max-width:320px}
+.ornament .l,.ornament .r{flex:1;height:1px}
+.ornament .l{background:linear-gradient(to right,rgba(201,184,156,0),#c9b89c)}
+.ornament .r{background:linear-gradient(to left,rgba(201,184,156,0),#c9b89c)}
+.ornament i{display:block;width:7px;height:7px;margin:0 12px;border:1px solid var(--accent);background:var(--accent-zacht);transform:rotate(45deg)}
+.knop{display:inline-block;min-height:46px;margin:4px 3px;border:1px solid rgba(151,133,108,.45);border-radius:3px;padding:9px 16px;background:#fffdf8;font-size:18px;line-height:1.2;cursor:pointer;-webkit-tap-highlight-color:transparent;color:var(--inkt);vertical-align:middle;text-align:center}
+.knop:active{background:#e9e1d4}
+.knop.hoofd{background:var(--accent);border-color:var(--accent);color:#fffaf4;font-weight:600}
+.knop.hoofd:active{background:var(--accent-donker)}
+.knop.klein{min-height:38px;padding:6px 12px;font-size:16px}
+.knop:disabled{opacity:.45}
+.segmented{display:flex;max-width:460px;margin:0 auto 16px;border:1px solid rgba(151,133,108,.45);border-radius:3px;overflow:hidden;background:rgba(255,253,248,.6)}
+.segmented button{flex:1;min-height:44px;border:0;padding:6px;background:transparent;color:#776d60;font-size:18px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.segmented button+button{border-left:1px solid rgba(151,133,108,.45)}
+.segmented button.active{background:#e9e1d4;color:var(--inkt);font-weight:600}
+.kaart{position:relative;margin:0 0 18px;background:#fffdf8;border:1px solid rgba(151,133,108,.22);border-radius:3px;padding:18px 20px 16px;box-shadow:0 1px 1px rgba(80,60,20,.06),0 8px 20px rgba(80,60,20,.08)}
+@media(max-width:600px){.kaart{padding:14px 12px 12px}}
+.status{text-align:center;font-size:21px;min-height:30px;margin:0 0 10px}
+.status b{font-weight:600}
+.status .hand{font-family:Caveat,cursive;font-size:27px;color:var(--accent-donker)}
+.kaartvak{position:relative;margin:0 -8px;border-radius:3px;overflow:hidden;background:#dfe7e8}
+canvas#kaart{display:block;width:100%;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.zoom{position:absolute;right:8px;top:8px;display:flex;flex-direction:column}
+.zoom button{width:42px;height:42px;margin:0 0 6px;border:1px solid rgba(151,133,108,.45);border-radius:50%;background:rgba(255,253,248,.92);font-size:22px;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent;color:#5f5547}
+.zoom button:active{background:#e9e1d4}
+.bubbel{position:absolute;z-index:5;background:#fffdf8;border:1px solid rgba(151,133,108,.5);border-radius:4px;padding:8px 10px;box-shadow:0 4px 14px rgba(55,45,32,.18);font-size:18px;white-space:nowrap;transform:translate(-50%,-100%);margin-top:-12px}
+.bubbel .knop{min-height:36px;padding:4px 12px;font-size:16px;margin:6px 3px 0}
+.legenda{display:flex;align-items:center;justify-content:center;margin:8px 0 0;color:var(--zacht);font-size:15px;font-style:italic}
+.legenda span.balk{display:inline-block;width:150px;height:10px;margin:0 8px;border-radius:5px;background:linear-gradient(to right,#fbefcf,#f7d98c,#f4b860,#ef8f3a,#e0602e,#c0392b,#8f1d14)}
+.invoer{position:relative;display:flex;margin:14px 0 4px}
+.invoer input{flex:1;min-width:0;min-height:48px;border:1px solid rgba(151,133,108,.55);border-radius:3px;padding:8px 12px;background:#fff;font-size:21px;-webkit-appearance:none}
+.invoer input:focus{outline:2px solid rgba(181,101,74,.45);outline-offset:0}
+.invoer .knop{margin:0 0 0 8px}
+.suggesties{position:absolute;left:0;right:0;top:100%;z-index:20;margin:2px 0 0;padding:0;list-style:none;background:#fffdf8;border:1px solid rgba(151,133,108,.45);border-radius:3px;box-shadow:0 8px 20px rgba(80,60,20,.15)}
+.suggesties li{padding:11px 14px;font-size:20px;border-bottom:1px solid rgba(213,205,191,.7);cursor:pointer}
+.suggesties li:last-child{border-bottom:0}
+.suggesties li.actief,.suggesties li:active{background:#efe7da}
+.suggesties li small{color:var(--zacht);font-style:italic;font-size:15px;margin-left:6px}
+.melding{text-align:center;color:var(--accent-donker);font-style:italic;font-size:17px;min-height:24px;margin:2px 0 0}
+.rij{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;margin:6px 0 0}
+.hints{margin:10px 0 0;padding:0;list-style:none}
+.hints li{position:relative;margin:0 0 7px;padding:8px 12px 8px 40px;background:rgba(181,101,74,.07);border-left:3px solid var(--accent);border-radius:0 3px 3px 0;font-size:19px;line-height:1.3}
+.hints li b{position:absolute;left:12px;top:8px;font-family:Caveat,cursive;font-size:22px;line-height:1;color:var(--accent-donker)}
+.hints li span.soort{display:block;color:var(--zacht);font-size:14px;letter-spacing:.12em;text-transform:uppercase}
+.gokken{margin:0;padding:0;list-style:none}
+.gokken li{display:flex;align-items:center;padding:7px 2px;border-bottom:1px solid rgba(213,205,191,.7);font-size:20px}
+.gokken li:last-child{border-bottom:0}
+.gokken .stip{flex:0 0 18px;width:18px;height:18px;margin-right:12px;border-radius:50%;border:1px solid rgba(0,0,0,.12)}
+.gokken .naam{flex:1;min-width:0}
+.gokken .naam small{color:var(--zacht);font-style:italic;font-size:15px;margin-left:6px}
+.gokken .pijl{flex:0 0 30px;text-align:center;font-size:22px;color:#6f6456}
+.gokken .km{flex:0 0 auto;min-width:74px;text-align:right;font-variant-numeric:tabular-nums}
+.gokken li.nieuw{background:rgba(244,184,96,.16)}
+.leeg{color:var(--zacht);font-style:italic;text-align:center;margin:6px 0}
+.gevonden{text-align:center}
+.gevonden .groot{font-family:Caveat,cursive;font-size:40px;line-height:1.1;color:var(--goed);margin:0 0 4px}
+.gevonden .groot.op{color:var(--accent-donker)}
+.gevonden p{margin:4px 0}
+.gevonden .weetje{font-style:italic;color:#5f5547}
+.cijfers{display:flex;flex-wrap:wrap;justify-content:center;margin:0 0 8px}
+.cijfers div{flex:0 0 auto;min-width:100px;margin:4px 6px;text-align:center}
+.cijfers b{display:block;font-size:34px;font-weight:500;line-height:1.05}
+.cijfers span{color:var(--zacht);font-size:15px;font-style:italic}
+.verdeling{margin:8px auto 4px;max-width:420px}
+.verdeling div{display:flex;align-items:center;margin:3px 0;font-size:16px}
+.verdeling label{flex:0 0 56px;text-align:right;margin-right:8px;color:var(--zacht)}
+.verdeling i{display:block;height:18px;min-width:4px;background:rgba(181,101,74,.55);border-radius:2px}
+.verdeling em{margin-left:6px;font-style:normal;color:var(--zacht)}
+.verloop{margin:10px 0 0;padding:0;list-style:none;font-size:17px}
+.verloop li{display:flex;padding:5px 0;border-bottom:1px solid rgba(213,205,191,.6)}
+.verloop li span:first-child{flex:0 0 108px;color:var(--zacht)}
+.verloop li span.st{flex:1}
+.verloop li span.sc{flex:0 0 auto;color:#5f5547}
+.klein-uitleg{color:#8b8172;font-size:16px;font-style:italic;line-height:1.4;text-align:center;margin:8px 0 0}
+</style>
+</head>
+<body>
+<div class="page" style="position:relative">
+<a class="terug" href="../">← Gedichten</a>
+<p class="datum" id="datum"></p>
+<h1>Topo-spel</h1>
+<p class="sub">Welke stad zoeken we?</p>
+<div class="segmented" role="tablist">
+  <button type="button" id="modusDag" class="active">Stad van de dag</button>
+  <button type="button" id="modusVrij">Vrij spel</button>
+</div>
+
+<section class="kaart">
+  <p class="status" id="status"></p>
+  <div class="kaartvak" id="kaartvak">
+    <canvas id="kaart" aria-label="Kaart van Nederland"></canvas>
+    <div class="zoom">
+      <button type="button" id="zoomIn" aria-label="Inzoomen">+</button>
+      <button type="button" id="zoomUit" aria-label="Uitzoomen">−</button>
+      <button type="button" id="zoomHeel" aria-label="Heel Nederland" style="font-size:17px">⌂</button>
+    </div>
+    <div class="bubbel" id="bubbel" hidden></div>
+  </div>
+  <div class="legenda">ver weg <span class="balk"></span> heel dichtbij</div>
+
+  <div id="speelvak">
+    <div class="invoer">
+      <input id="invoer" type="text" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" placeholder="Typ een plaats, of tik op de kaart">
+      <button type="button" class="knop hoofd" id="gokKnop">Gok</button>
+      <ul class="suggesties" id="suggesties" hidden></ul>
+    </div>
+    <p class="melding" id="melding"></p>
+    <div class="rij">
+      <button type="button" class="knop klein" id="hintKnop">Hint</button>
+      <button type="button" class="knop klein" id="opgeefKnop">Ik geef het op</button>
+    </div>
+  </div>
+  <div class="gevonden" id="gevonden" hidden></div>
+  <ul class="hints" id="hints"></ul>
+</section>
+
+<section class="kaart">
+  <h2>Jullie gokken</h2>
+  <ul class="gokken" id="gokken"></ul>
+  <p class="leeg" id="geenGokken">Nog geen gokken. Hoe roder, hoe dichterbij.</p>
+</section>
+
+<section class="kaart">
+  <h2>Reeksen en scores</h2>
+  <div id="scores"></div>
+  <p class="klein-uitleg">Een reeks telt de dagen achter elkaar dat jullie de stad van de dag vonden. De scores worden op dit apparaat bewaard.</p>
+</section>
+
+<div class="ornament"><span class="l"></span><i></i><span class="r"></span></div>
+<p class="klein-uitleg">113 steden vanaf 30.000 inwoners. Je mag elke plaats in Nederland gokken; de afstand is gemeten van midden tot midden.<br>Kaart: CBS/PDOK (2026) · Plaatsen: GeoNames</p>
+</div>
+
+<script src="topo-data.js?v=1"></script>
+<script>
+(function(){
+"use strict";
+var T=window.TOPO;
+var OPSLAG="topo-spel-v1";
+var STARTDAG=Date.UTC(2026,11,19);
+var MAANDEN=["januari","februari","maart","april","mei","juni","juli","augustus","september","oktober","november","december"];
+var DAGEN=["zondag","maandag","dinsdag","woensdag","donderdag","vrijdag","zaterdag"];
+var HINTSOORTEN=["Provincie","Richting","Weetje","Water","Letters"];
+
+/* ---------- gegevens ---------- */
+var plaatsen=T.plaatsen.map(function(p,i){return {i:i,n:p[0],lon:p[1],lat:p[2],g:p[3],z:norm(p[0])}});
+var doelen=T.doelen.map(function(d){var p=plaatsen[d.i];return {p:p,inw:d.inw,prov:d.prov,weetje:d.weetje,water:d.water,alias:d.alias}});
+var doelVan={};doelen.forEach(function(d,k){doelVan[d.p.i]=k});
+var aliasen=[];doelen.forEach(function(d){d.alias.forEach(function(a){aliasen.push({z:norm(a),p:d.p,a:a})})});
+
+function norm(s){return String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/['’`.]/g,"").replace(/[-\s]+/g," ").trim()}
+
+/* ---------- datum en dagstad ---------- */
+function vandaag(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
+function dagNummer(s){var a=s.split("-");return Math.round((Date.UTC(+a[0],+a[1]-1,+a[2])-STARTDAG)/864e5)}
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+var volgorde=(function(){var r=mulberry(20261219),v=doelen.map(function(_,i){return i});for(var i=v.length-1;i>0;i--){var j=Math.floor(r()*(i+1));var t=v[i];v[i]=v[j];v[j]=t}return v})();
+function dagDoel(s){var n=dagNummer(s),L=volgorde.length;return volgorde[((n%L)+L)%L]}
+function mooieDatum(s){var a=s.split("-"),d=new Date(+a[0],+a[1]-1,+a[2]);return DAGEN[d.getDay()]+" "+d.getDate()+" "+MAANDEN[d.getMonth()]}
+
+/* ---------- opslag ---------- */
+var st;
+function laad(){try{st=JSON.parse(localStorage.getItem(OPSLAG))||{}}catch(e){st={}}
+  if(!st.geschiedenis)st.geschiedenis=[];if(!st.modus)st.modus="dag"}
+function bewaar(){try{localStorage.setItem(OPSLAG,JSON.stringify(st))}catch(e){}}
+function huidig(){
+  var dag=vandaag();
+  if(!st.dag||st.dag.datum!==dag)st.dag={datum:dag,doel:dagDoel(dag),gokken:[],hints:0,klaar:null};
+  if(!st.vrij)st.vrij=nieuwVrij();
+  return st.modus==="dag"?st.dag:st.vrij;
+}
+function nieuwVrij(){
+  var recent=st.geschiedenis.slice(-25).map(function(g){return g.doel});
+  var kies;for(var t=0;t<50;t++){kies=Math.floor(Math.random()*doelen.length);if(recent.indexOf(kies)<0&&(!st.dag||kies!==st.dag.doel))break}
+  return {doel:kies,gokken:[],hints:0,klaar:null,start:vandaag()};
+}
+
+/* ---------- afstand, richting, kleur ---------- */
+var RAD=Math.PI/180;
+function km(a,b){var dl=(b.lat-a.lat)*RAD,dn=(b.lon-a.lon)*RAD;var h=Math.sin(dl/2)*Math.sin(dl/2)+Math.cos(a.lat*RAD)*Math.cos(b.lat*RAD)*Math.sin(dn/2)*Math.sin(dn/2);return 12742*Math.asin(Math.sqrt(h))}
+function richting(a,b){var y=Math.sin((b.lon-a.lon)*RAD)*Math.cos(b.lat*RAD);var x=Math.cos(a.lat*RAD)*Math.sin(b.lat*RAD)-Math.sin(a.lat*RAD)*Math.cos(b.lat*RAD)*Math.cos((b.lon-a.lon)*RAD);var g=(Math.atan2(y,x)/RAD+360)%360;return Math.round(g/45)%8}
+var PIJLEN=["↑","↗","→","↘","↓","↙","←","↖"];
+var WINDSTREKEN=["noorden","noordoosten","oosten","zuidoosten","zuiden","zuidwesten","westen","noordwesten"];
+var SCHAAL=[[0,[143,29,20]],[10,[192,57,43]],[25,[224,96,46]],[45,[239,143,58]],[75,[244,184,96]],[115,[247,217,140]],[170,[251,239,207]]];
+function kleur(d){for(var i=1;i<SCHAAL.length;i++){if(d<=SCHAAL[i][0]){var a=SCHAAL[i-1],b=SCHAAL[i],f=(d-a[0])/(b[0]-a[0]);return "rgb("+[0,1,2].map(function(k){return Math.round(a[1][k]+(b[1][k]-a[1][k])*f)}).join(",")+")"}}var e=SCHAAL[SCHAAL.length-1][1];return "rgb("+e.join(",")+")"}
+function kmTekst(d){return d<1?"< 1 km":Math.round(d).toLocaleString("nl-NL")+" km"}
+
+/* ---------- kaart ---------- */
+var K=Math.cos(52.2*RAD);
+function proj(lon,lat){return [(lon-3.2)*K*100,(53.7-lat)*100]}
+function qpad(rings){var p=new Path2D();rings.forEach(function(r){for(var i=0;i<r.length;i+=2){var c=proj(r[i]/T.Q+T.X0,r[i+1]/T.Q+T.Y0);if(i===0)p.moveTo(c[0],c[1]);else p.lineTo(c[0],c[1])}p.closePath()});return p}
+var gemPad=T.gemR.map(qpad);
+var buurPad=T.buur.map(qpad);
+var provPad=(function(){var p=new Path2D();T.prov.forEach(function(l){for(var i=0;i<l.length;i+=2){var c=proj(l[i]/T.Q+T.X0,l[i+1]/T.Q+T.Y0);if(i===0)p.moveTo(c[0],c[1]);else p.lineTo(c[0],c[1])}});return p})();
+var gemRingen=T.gemR.map(function(rs){return rs.map(function(r){var o=[];for(var i=0;i<r.length;i+=2){o.push(proj(r[i]/T.Q+T.X0,r[i+1]/T.Q+T.Y0))}return o})});
+var gemBox=gemRingen.map(function(rs){var b=[1e9,1e9,-1e9,-1e9];rs.forEach(function(r){r.forEach(function(c){if(c[0]<b[0])b[0]=c[0];if(c[1]<b[1])b[1]=c[1];if(c[0]>b[2])b[2]=c[0];if(c[1]>b[3])b[3]=c[1]})});return b});
+function gemeenteOp(x,y){for(var g=0;g<gemRingen.length;g++){var b=gemBox[g];if(x<b[0]||x>b[2]||y<b[1]||y>b[3])continue;var ins=false;gemRingen[g].forEach(function(r){for(var i=0,j=r.length-1;i<r.length;j=i++){if((r[i][1]>y)!==(r[j][1]>y)&&x<(r[j][0]-r[i][0])*(y-r[i][1])/(r[j][1]-r[i][1])+r[i][0])ins=!ins}});if(ins)return g}return -1}
+plaatsen.forEach(function(p){p.xy=proj(p.lon,p.lat)});
+// grootte van een plaats: doelen zijn groot, de rest naar volgorde in de lijst (grootste eerst)
+plaatsen.forEach(function(p){p.groot=doelVan[p.i]!==undefined?2:(p.i<400?1:0)});
+
+var doek=document.getElementById("kaart"),ctx=doek.getContext("2d"),vak=document.getElementById("kaartvak");
+var W=0,H=0,DPR=1,zicht={s:1,x:0,y:0},NLBOX=[proj(3.3,53.56),proj(7.25,50.74)];
+function maat(){
+  W=vak.clientWidth;var vh=window.innerHeight||700;
+  H=Math.round(Math.min(W*1.12,Math.max(320,vh*0.62)));
+  DPR=Math.min(window.devicePixelRatio||1,2);
+  doek.width=Math.round(W*DPR);doek.height=Math.round(H*DPR);doek.style.height=H+"px";
+}
+function heel(){var bw=NLBOX[1][0]-NLBOX[0][0],bh=NLBOX[1][1]-NLBOX[0][1];var s=Math.min(W/bw,H/bh)*0.96;zicht.s=s;zicht.x=(W-bw*s)/2-NLBOX[0][0]*s;zicht.y=(H-bh*s)/2-NLBOX[0][1]*s}
+function naarScherm(c){return [c[0]*zicht.s+zicht.x,c[1]*zicht.s+zicht.y]}
+function naarKaart(px,py){return [(px-zicht.x)/zicht.s,(py-zicht.y)/zicht.s]}
+function begrens(){var minS=Math.min(W/(NLBOX[1][0]-NLBOX[0][0]),H/(NLBOX[1][1]-NLBOX[0][1]))*0.8;var maxS=minS*14;if(zicht.s<minS)zicht.s=minS;if(zicht.s>maxS)zicht.s=maxS;
+  var a=naarScherm(NLBOX[0]),b=naarScherm(NLBOX[1]);var m=60;
+  if(b[0]<m)zicht.x+=m-b[0];if(a[0]>W-m)zicht.x-=a[0]-(W-m);if(b[1]<m)zicht.y+=m-b[1];if(a[1]>H-m)zicht.y-=a[1]-(H-m)}
+
+var tekenGepland=false;
+function teken(){if(tekenGepland)return;tekenGepland=true;requestAnimationFrame(function(){tekenGepland=false;tekenNu()})}
+function tekenNu(){
+  var spel=huidig(),doel=doelen[spel.doel];
+  ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle="#dfe7e8";ctx.fillRect(0,0,doek.width,doek.height);
+  ctx.setTransform(DPR*zicht.s,0,0,DPR*zicht.s,DPR*zicht.x,DPR*zicht.y);
+  var lw=1/zicht.s;
+  ctx.fillStyle="#ede8df";ctx.strokeStyle="#cfc7ba";ctx.lineWidth=lw;
+  buurPad.forEach(function(p){ctx.fill(p,"evenodd");ctx.stroke(p)});
+  // kleur per gemeente: dichtstbijzijnde gok in die gemeente
+  var kl={};spel.gokken.forEach(function(gi){var p=plaatsen[gi];if(p.g<0)return;var d=km(p,doel.p);if(kl[p.g]===undefined||d<kl[p.g])kl[p.g]=d});
+  for(var g=0;g<gemPad.length;g++){
+    var c="#fcfaf4";
+    if(spel.klaar&&g===doel.p.g)c="#8fbf83";else if(kl[g]!==undefined)c=kleur(kl[g]);
+    ctx.fillStyle=c;ctx.fill(gemPad[g],"evenodd");
+  }
+  ctx.strokeStyle="rgba(150,135,115,.45)";ctx.lineWidth=0.7*lw;gemPad.forEach(function(p){ctx.stroke(p)});
+  ctx.strokeStyle="rgba(110,98,84,.85)";ctx.lineWidth=1.4*lw;ctx.stroke(provPad);
+  // stippen en namen in schermmaat
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  ctx.textBaseline="middle";
+  var labels=[];
+  spel.gokken.forEach(function(gi,k){labels.push({p:plaatsen[gi],d:km(plaatsen[gi],doel.p),laatste:k===spel.gokken.length-1})});
+  labels.forEach(function(l){var c=naarScherm(l.p.xy);ctx.beginPath();ctx.arc(c[0],c[1],l.laatste?5:4,0,6.283);ctx.fillStyle="#302c26";ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle="#fffdf8";ctx.stroke()});
+  ctx.font="600 15px 'Cormorant Garamond',Georgia,serif";
+  labels.forEach(function(l){var c=naarScherm(l.p.xy);var t=l.p.n;ctx.lineWidth=3.5;ctx.strokeStyle="rgba(255,253,248,.92)";ctx.lineJoin="round";ctx.strokeText(t,c[0]+8,c[1]);ctx.fillStyle="#302c26";ctx.fillText(t,c[0]+8,c[1])});
+  if(spel.klaar){var c=naarScherm(doel.p.xy);ster(c[0],c[1]);ctx.font="600 18px 'Cormorant Garamond',Georgia,serif";ctx.lineWidth=4;ctx.strokeStyle="rgba(255,253,248,.95)";ctx.strokeText(doel.p.n,c[0]+12,c[1]-12);ctx.fillStyle="#2f5a29";ctx.fillText(doel.p.n,c[0]+12,c[1]-12)}
+}
+function ster(x,y){ctx.beginPath();for(var i=0;i<10;i++){var r=i%2?4.5:11,a=-Math.PI/2+i*Math.PI/5;ctx.lineTo(x+r*Math.cos(a),y+r*Math.sin(a))}ctx.closePath();ctx.fillStyle="#3f7a37";ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle="#fffdf8";ctx.stroke()}
+
+/* ---------- aanraken: slepen, knijpen, tikken ---------- */
+var aanraak=null;
+function punt(e,i){var r=doek.getBoundingClientRect();var t=e.touches?e.touches[i||0]:e;return [t.clientX-r.left,t.clientY-r.top]}
+doek.addEventListener("touchstart",function(e){e.preventDefault();verbergBubbel(false);
+  if(e.touches.length===1){var p=punt(e);aanraak={x:p[0],y:p[1],sx:p[0],sy:p[1],bewogen:false,knijp:false}}
+  else if(e.touches.length===2){var a=punt(e,0),b=punt(e,1);aanraak={knijp:true,afst:Math.hypot(a[0]-b[0],a[1]-b[1]),mx:(a[0]+b[0])/2,my:(a[1]+b[1])/2,bewogen:true}}
+},{passive:false});
+doek.addEventListener("touchmove",function(e){e.preventDefault();if(!aanraak)return;
+  if(e.touches.length===2){var a=punt(e,0),b=punt(e,1),d=Math.hypot(a[0]-b[0],a[1]-b[1]),mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;
+    if(!aanraak.knijp){aanraak={knijp:true,afst:d,mx:mx,my:my,bewogen:true};return}
+    var f=d/aanraak.afst;zoomOm(aanraak.mx,aanraak.my,f);zicht.x+=mx-aanraak.mx;zicht.y+=my-aanraak.my;aanraak.afst=d;aanraak.mx=mx;aanraak.my=my;begrens();teken();return}
+  if(aanraak.knijp)return;
+  var p=punt(e);if(Math.abs(p[0]-aanraak.sx)+Math.abs(p[1]-aanraak.sy)>8)aanraak.bewogen=true;
+  if(aanraak.bewogen){zicht.x+=p[0]-aanraak.x;zicht.y+=p[1]-aanraak.y;begrens();teken()}
+  aanraak.x=p[0];aanraak.y=p[1];
+},{passive:false});
+doek.addEventListener("touchend",function(e){e.preventDefault();if(!aanraak)return;if(e.touches.length>0)return;var a=aanraak;aanraak=null;if(!a.bewogen)tik(a.sx,a.sy)},{passive:false});
+// muis (voor de computer)
+var muis=null;
+doek.addEventListener("mousedown",function(e){var p=punt(e);muis={x:p[0],y:p[1],sx:p[0],sy:p[1],bewogen:false}});
+window.addEventListener("mousemove",function(e){if(!muis)return;var p=punt(e);if(Math.abs(p[0]-muis.sx)+Math.abs(p[1]-muis.sy)>5)muis.bewogen=true;if(muis.bewogen){zicht.x+=p[0]-muis.x;zicht.y+=p[1]-muis.y;begrens();teken()}muis.x=p[0];muis.y=p[1]});
+window.addEventListener("mouseup",function(){if(muis&&!muis.bewogen)tik(muis.sx,muis.sy);muis=null});
+doek.addEventListener("wheel",function(e){e.preventDefault();var p=punt(e);zoomOm(p[0],p[1],e.deltaY<0?1.2:1/1.2);begrens();teken()},{passive:false});
+function zoomOm(px,py,f){var k=naarKaart(px,py);zicht.s*=f;zicht.x=px-k[0]*zicht.s;zicht.y=py-k[1]*zicht.s}
+document.getElementById("zoomIn").onclick=function(){zoomOm(W/2,H/2,1.6);begrens();teken()};
+document.getElementById("zoomUit").onclick=function(){zoomOm(W/2,H/2,1/1.6);begrens();teken()};
+document.getElementById("zoomHeel").onclick=function(){heel();teken()};
+
+var bubbel=document.getElementById("bubbel"),bubbelPlaats=null;
+function tik(px,py){
+  var spel=huidig();if(spel.klaar)return;
+  var k=naarKaart(px,py),g=gemeenteOp(k[0],k[1]);if(g<0){verbergBubbel(false);return}
+  // dichtstbijzijnde plaats in deze gemeente, grote plaatsen gaan voor
+  var beste=null,bd=1e9;
+  plaatsen.forEach(function(p){if(p.g!==g)return;var d=Math.hypot(p.xy[0]-k[0],p.xy[1]-k[1])*zicht.s-(p.groot*14);if(d<bd){bd=d;beste=p}});
+  if(!beste)return;
+  bubbelPlaats=beste;
+  bubbel.innerHTML="";var t=document.createElement("div");t.textContent="Gokken op "+beste.n+"?";bubbel.appendChild(t);
+  var ja=document.createElement("button");ja.className="knop hoofd";ja.type="button";ja.textContent="Ja, gok";ja.onclick=function(){var p=bubbelPlaats;verbergBubbel(true);gok(p)};
+  var nee=document.createElement("button");nee.className="knop";nee.type="button";nee.textContent="Nee";nee.onclick=function(){verbergBubbel(true)};
+  bubbel.appendChild(ja);bubbel.appendChild(nee);
+  var c=naarScherm(beste.xy);bubbel.style.left=Math.max(90,Math.min(W-90,c[0]))+"px";bubbel.style.top=Math.max(80,c[1])+"px";bubbel.hidden=false;
+  teken();
+}
+function verbergBubbel(){bubbel.hidden=true;bubbelPlaats=null}
+
+/* ---------- typen en suggesties ---------- */
+var invoer=document.getElementById("invoer"),lijst=document.getElementById("suggesties"),melding=document.getElementById("melding");
+var huidigeSug=[],actief=-1;
+function zoek(q){
+  var z=norm(q);if(!z)return [];
+  var uit=[],gezien={};
+  function voeg(p,score,extra){if(gezien[p.i])return;gezien[p.i]=1;uit.push({p:p,s:score,extra:extra})}
+  aliasen.forEach(function(a){if(a.z===z)voeg(a.p,0,a.a);else if(a.z.indexOf(z)===0)voeg(a.p,2,a.a)});
+  plaatsen.forEach(function(p){
+    if(p.z===z)voeg(p,0);else if(p.z.indexOf(z)===0)voeg(p,2);else if(z.length>=3&&p.z.indexOf(" "+z)>=0)voeg(p,3);
+  });
+  uit.sort(function(a,b){return a.s-b.s||b.p.groot-a.p.groot||a.p.i-b.p.i});
+  return uit.slice(0,7);
+}
+function toonSug(){
+  huidigeSug=zoek(invoer.value);actief=huidigeSug.length?0:-1;lijst.innerHTML="";
+  if(!huidigeSug.length){lijst.hidden=true;return}
+  huidigeSug.forEach(function(s,k){var li=document.createElement("li");li.textContent=s.p.n;if(s.extra){var sm=document.createElement("small");sm.textContent="("+s.extra+")";li.appendChild(sm)}if(k===actief)li.className="actief";
+    li.addEventListener("mousedown",function(e){e.preventDefault()});li.addEventListener("click",function(){kiesSug(k)});lijst.appendChild(li)});
+  lijst.hidden=false;
+}
+function kiesSug(k){var s=huidigeSug[k];if(!s)return;invoer.value="";lijst.hidden=true;gok(s.p)}
+invoer.addEventListener("input",function(){melding.textContent="";toonSug()});
+invoer.addEventListener("keydown",function(e){
+  if(e.key==="ArrowDown"||e.key==="ArrowUp"){if(!huidigeSug.length)return;e.preventDefault();actief=(actief+(e.key==="ArrowDown"?1:-1)+huidigeSug.length)%huidigeSug.length;Array.prototype.forEach.call(lijst.children,function(li,k){li.className=k===actief?"actief":""})}
+  else if(e.key==="Enter"){e.preventDefault();gokUitInvoer()}
+  else if(e.key==="Escape"){lijst.hidden=true}
+});
+invoer.addEventListener("blur",function(){setTimeout(function(){lijst.hidden=true},150)});
+document.getElementById("gokKnop").onclick=gokUitInvoer;
+function gokUitInvoer(){
+  var q=invoer.value;if(!norm(q)){invoer.focus();return}
+  var s=zoek(q);
+  if(!s.length){melding.textContent="Die plaats ken ik niet. Probeer een andere schrijfwijze, of tik op de kaart.";return}
+  var exact=s.filter(function(x){return x.s===0});
+  var kies=exact.length?exact[0]:(actief>=0&&huidigeSug[actief]?huidigeSug[actief]:s[0]);
+  invoer.value="";lijst.hidden=true;gok(kies.p);
+}
+
+/* ---------- spelen ---------- */
+var laatsteGok=-1;
+function gok(p){
+  var spel=huidig();if(spel.klaar)return;
+  if(spel.gokken.indexOf(p.i)>=0){melding.textContent=p.n+" hadden jullie al geprobeerd.";return}
+  melding.textContent="";
+  spel.gokken.push(p.i);laatsteGok=p.i;
+  var doel=doelen[spel.doel];
+  if(p.i===doel.p.i){spel.klaar="gewonnen";afronden(spel)}
+  bewaar();toon();
+  if(!spel.klaar&&p.g>=0){var c=naarScherm(p.xy);if(c[0]<20||c[0]>W-20||c[1]<20||c[1]>H-20){zicht.x+=W/2-c[0];zicht.y+=H/2-c[1];begrens();teken()}}
+}
+function afronden(spel){
+  st.geschiedenis.push({d:vandaag(),m:st.modus,doel:spel.doel,gokken:spel.gokken.length,hints:spel.hints,u:spel.klaar});
+  if(st.geschiedenis.length>400)st.geschiedenis=st.geschiedenis.slice(-400);
+}
+var opgeefTimer=null;
+document.getElementById("opgeefKnop").onclick=function(){
+  var b=this,spel=huidig();if(spel.klaar)return;
+  if(!opgeefTimer){b.textContent="Zeker weten? Tik nog eens";opgeefTimer=setTimeout(function(){opgeefTimer=null;b.textContent="Ik geef het op"},3500);return}
+  clearTimeout(opgeefTimer);opgeefTimer=null;b.textContent="Ik geef het op";
+  spel.klaar="opgegeven";afronden(spel);bewaar();toon();
+};
+document.getElementById("hintKnop").onclick=function(){var spel=huidig();if(spel.klaar||spel.hints>=5)return;spel.hints++;bewaar();toon()};
+
+function besteGok(spel){var doel=doelen[spel.doel],b=null,bd=1e9;spel.gokken.forEach(function(gi){var d=km(plaatsen[gi],doel.p);if(d<bd){bd=d;b=plaatsen[gi]}});return b}
+function hintTekst(k,spel){
+  var doel=doelen[spel.doel];
+  if(k===0)return "De stad ligt in "+doel.prov+".";
+  if(k===1){var b=besteGok(spel);if(!b)return "Gok eerst een plaats; dan wijzen pijltjes in de lijst de goede kant op.";return "Vanaf "+b.n+" moet je naar het "+WINDSTREKEN[richting(b,doel.p)]+". Bij elke gok staat nu een pijltje.";}
+  if(k===2)return doel.weetje;
+  if(k===3)return doel.water;
+  var n=doel.p.n,letters=n.replace(/[^A-Za-zÀ-ÿ]/g,"").length,eerste=n.replace(/^'s-/,"").charAt(0).toUpperCase();
+  return "Begint met een "+eerste+" en heeft "+letters+" letters"+(/[ -]/.test(n)?" (meer dan één woord)":"")+".";
+}
+
+/* ---------- scherm bijwerken ---------- */
+function toon(){
+  var spel=huidig(),doel=doelen[spel.doel];
+  document.getElementById("modusDag").className=st.modus==="dag"?"active":"";
+  document.getElementById("modusVrij").className=st.modus==="vrij"?"active":"";
+  document.getElementById("datum").textContent=mooieDatum(vandaag());
+  // status
+  var s=document.getElementById("status"),n=spel.gokken.length;
+  if(spel.klaar==="gewonnen")s.innerHTML='<span class="hand">Gevonden!</span>';
+  else if(spel.klaar)s.innerHTML='<span class="hand">Opgegeven</span>';
+  else if(!n)s.textContent=st.modus==="dag"?"De stad van vandaag zit verstopt op de kaart.":"Een nieuwe stad zit verstopt op de kaart.";
+  else{var b=besteGok(spel);s.innerHTML="Gok "+n+" · dichtstbij: <b></b> ("+kmTekst(km(b,doel.p))+")";s.querySelector("b").textContent=b.n}
+  // speelvak of uitslag
+  document.getElementById("speelvak").hidden=!!spel.klaar;
+  var gv=document.getElementById("gevonden");gv.hidden=!spel.klaar;
+  if(spel.klaar){
+    gv.innerHTML="";
+    var h=document.createElement("p");h.className="groot"+(spel.klaar==="gewonnen"?"":" op");h.textContent=spel.klaar==="gewonnen"?doel.p.n+"!":"Het was "+doel.p.n;gv.appendChild(h);
+    var r=document.createElement("p");r.textContent=spel.klaar==="gewonnen"?("Gevonden in "+n+(n===1?" gok":" gokken")+(spel.hints?", met "+spel.hints+(spel.hints===1?" hint":" hints"):", zonder hints")+"."):"Volgende keer beter.";gv.appendChild(r);
+    var w=document.createElement("p");w.className="weetje";w.textContent=doel.weetje+" "+doel.water+" Ongeveer "+(Math.round(doel.inw/1000)).toLocaleString("nl-NL")+".000 inwoners.";gv.appendChild(w);
+    var rij=document.createElement("div");rij.className="rij";
+    if(st.modus==="dag"){var m=document.createElement("p");m.className="klein-uitleg";m.textContent="Morgen staat er een nieuwe stad klaar.";gv.appendChild(m)}
+    var nk=document.createElement("button");nk.type="button";nk.className="knop hoofd";nk.textContent=st.modus==="dag"?"Nog een, in vrij spel":"Nog een stad";nk.onclick=function(){st.vrij=nieuwVrij();st.modus="vrij";bewaar();heel();toon();window.scrollTo(0,0)};rij.appendChild(nk);gv.appendChild(rij);
+  }
+  // hints
+  var hk=document.getElementById("hintKnop");hk.disabled=spel.hints>=5;hk.textContent=spel.hints>=5?"Alle hints gebruikt":"Hint "+(spel.hints+1)+" van 5: "+HINTSOORTEN[spel.hints].toLowerCase();
+  var hl=document.getElementById("hints");hl.innerHTML="";
+  if(!spel.klaar)for(var k=0;k<spel.hints;k++){var li=document.createElement("li");li.innerHTML="<b>"+(k+1)+"</b><span class=\"soort\"></span><span class=\"tekst\"></span>";li.querySelector(".soort").textContent=HINTSOORTEN[k];li.querySelector(".tekst").textContent=hintTekst(k,spel);hl.appendChild(li)}
+  // gokken, dichtstbij bovenaan
+  var gl=document.getElementById("gokken");gl.innerHTML="";
+  var rijen=spel.gokken.map(function(gi){var p=plaatsen[gi];return {p:p,d:km(p,doel.p)}}).sort(function(a,b){return a.d-b.d});
+  rijen.forEach(function(r){var li=document.createElement("li");if(r.p.i===laatsteGok)li.className="nieuw";
+    var st_=document.createElement("span");st_.className="stip";st_.style.background=r.p.i===doel.p.i?"#5f8f57":kleur(r.d);li.appendChild(st_);
+    var nm=document.createElement("span");nm.className="naam";nm.textContent=r.p.n;if(r.p.g>=0&&norm(T.gem[r.p.g])!==r.p.z){var sm=document.createElement("small");sm.textContent=T.gem[r.p.g].replace(/ \([A-Z.]+\)$/,"");nm.appendChild(sm)}li.appendChild(nm);
+    var pj=document.createElement("span");pj.className="pijl";pj.textContent=(spel.hints>=2||spel.klaar)&&r.p.i!==doel.p.i?PIJLEN[richting(r.p,doel.p)]:"";li.appendChild(pj);
+    var kmS=document.createElement("span");kmS.className="km";kmS.textContent=r.p.i===doel.p.i?"raak!":kmTekst(r.d);li.appendChild(kmS);gl.appendChild(li)});
+  document.getElementById("geenGokken").hidden=rijen.length>0;
+  toonScores();teken();
+}
+function toonScores(){
+  var g=st.geschiedenis,dag=g.filter(function(x){return x.m==="dag"}),gew=dag.filter(function(x){return x.u==="gewonnen"});
+  // reeks: dagen achter elkaar gewonnen, tot en met vandaag of gisteren
+  var gewonnenOp={};gew.forEach(function(x){gewonnenOp[dagNummer(x.d)]=1});
+  var nu=dagNummer(vandaag()),start=gewonnenOp[nu]?nu:nu-1,reeks=0;while(gewonnenOp[start-reeks])reeks++;
+  var beste=0,loop=0,dagen=Object.keys(gewonnenOp).map(Number).sort(function(a,b){return a-b});dagen.forEach(function(d,i){loop=(i&&d===dagen[i-1]+1)?loop+1:1;if(loop>beste)beste=loop});
+  var alleGew=g.filter(function(x){return x.u==="gewonnen"});
+  var gem=alleGew.length?(alleGew.reduce(function(s,x){return s+x.gokken},0)/alleGew.length):0;
+  var el=document.getElementById("scores");el.innerHTML="";
+  var c=document.createElement("div");c.className="cijfers";
+  [[reeks,"huidige reeks"],[beste,"beste reeks"],[gew.length+" / "+dag.length,"dagsteden gevonden"],[alleGew.length?gem.toFixed(1).replace(".",","):"–","gokken gemiddeld"]].forEach(function(x){var d=document.createElement("div");var b=document.createElement("b");b.textContent=x[0];var s=document.createElement("span");s.textContent=x[1];d.appendChild(b);d.appendChild(s);c.appendChild(d)});
+  el.appendChild(c);
+  if(alleGew.length){
+    var bak=[["1–3",0,3],["4–6",4,6],["7–10",7,10],["11–15",11,15],["16+",16,1e9]],max=1;
+    bak.forEach(function(b){b.n=alleGew.filter(function(x){return x.gokken>=b[1]&&x.gokken<=b[2]}).length;if(b.n>max)max=b.n});
+    var v=document.createElement("div");v.className="verdeling";
+    bak.forEach(function(b){var r=document.createElement("div");var l=document.createElement("label");l.textContent=b[0];var i=document.createElement("i");i.style.width=Math.round(b.n/max*260)+"px";var e=document.createElement("em");e.textContent=b.n;r.appendChild(l);r.appendChild(i);r.appendChild(e);v.appendChild(r)});
+    el.appendChild(v);
+  }
+  var recent=g.slice(-8).reverse();
+  if(recent.length){var ul=document.createElement("ul");ul.className="verloop";recent.forEach(function(x){var li=document.createElement("li");
+    var a=document.createElement("span");a.textContent=(x.m==="dag"?"☀ ":"")+korteDatum(x.d);
+    var b=document.createElement("span");b.className="st";b.textContent=doelen[x.doel]?doelen[x.doel].p.n:"?";
+    var c2=document.createElement("span");c2.className="sc";c2.textContent=x.u==="gewonnen"?(x.gokken+(x.gokken===1?" gok":" gokken")+(x.hints?" · "+x.hints+" hint"+(x.hints===1?"":"s"):"")):"opgegeven";
+    li.appendChild(a);li.appendChild(b);li.appendChild(c2);ul.appendChild(li)});el.appendChild(ul)}
+}
+function korteDatum(s){var a=s.split("-");return (+a[2])+" "+MAANDEN[+a[1]-1].slice(0,3)}
+
+document.getElementById("modusDag").onclick=function(){if(st.modus==="dag")return;st.modus="dag";bewaar();laatsteGok=-1;verbergBubbel();heel();toon()};
+document.getElementById("modusVrij").onclick=function(){if(st.modus==="vrij")return;st.modus="vrij";bewaar();laatsteGok=-1;verbergBubbel();heel();toon()};
+
+/* ---------- start ---------- */
+laad();huidig();bewaar();
+maat();heel();toon();
+var breedte=window.innerWidth;
+window.addEventListener("resize",function(){if(Math.abs(window.innerWidth-breedte)<2&&doek.width)return;breedte=window.innerWidth;maat();heel();teken()});
+// na middernacht vanzelf de nieuwe dagstad
+setInterval(function(){if(st.dag&&st.dag.datum!==vandaag()){huidig();bewaar();if(st.modus==="dag"){heel();toon()}}},60000);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(teken);
+})();
+</script>
+</body>
+</html>

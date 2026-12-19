@@ -530,6 +530,7 @@ body.sausje-bloesem .spriet .blad{display:none}
 <button type="button" class="briefje-button" id="briefjeButton" aria-label="Nieuw briefje" title="Nieuw briefje"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 4.5h14v10.5l-4.5 4.5H5Z"/><path d="M14.5 19.5V15H19"/><path d="M8.5 9h7M8.5 12h4.5"/></svg></button>
 <button type="button" class="prikbord-knop reeks-knop" id="reeksWallButton" aria-label="Reeksen" title="Reeks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 20.5V11"/><path d="M12 14c-3.6 0-5.6-2.3-6-6 3.6.2 5.8 2.2 6 6Z"/><path d="M12 11.5c.2-3.6 2.2-5.8 6-6-.3 3.7-2.4 5.9-6 6Z"/><path d="M7 20.5h10"/></svg></button>
 <button type="button" class="prikbord-knop" id="prikbordWallButton" aria-label="Prikbord met alle briefjes" title="Prikbord"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="1.5"/><path d="M7 9h4.5v4H7Z"/><path d="M13.5 11h3.5v4.5h-3.5Z"/><circle cx="9.2" cy="9" r=".9" fill="currentColor"/><circle cx="15.2" cy="11" r=".9" fill="currentColor"/></svg></button>
+<button type="button" class="prikbord-knop" id="topoButton" aria-label="Topo-spel" title="Topo-spel" onclick="location.href='topo/'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3.5 6.5l5-2 7 2.5 5-2v13l-5 2-7-2.5-5 2Z"/><path d="M8.5 4.5v13M15.5 7v13"/></svg></button>
 <script src="kaartjes.js?v=1.9.1"></script>
 <script>
 // Los van de rest: deze twee knoppen werken altijd, ook als elders iets misgaat.
@@ -3919,7 +3920,7 @@ const knop=document.getElementById("parapluKnop"),scherm=document.getElementById
 if(!knop)return;
 try{if(typeof buildHamsaIcon==="function")knop.insertBefore(buildHamsaIcon(),stip)}catch(e){knop.textContent="✋"}
 // Van links naar rechts over de boog.
-const items=[["settingsButton","Instellingen"],["poemMenuButton","Gedichten"],["reeksWallButton","Reeks"],["briefjeButton","Briefje"],["prikbordWallButton","Prikbord"],["resetHandsButton","Handjes"],["readingModeButton","Lezen"]];
+const items=[["settingsButton","Instellingen"],["poemMenuButton","Gedichten"],["reeksWallButton","Reeks"],["briefjeButton","Briefje"],["prikbordWallButton","Prikbord"],["topoButton","Topo-spel"],["resetHandsButton","Handjes"],["readingModeButton","Lezen"]];
 const els=items.map(([id,kort])=>{const el=document.getElementById(id);if(el){el.classList.add("fan-item");el.setAttribute("data-kort",kort)}return el}).filter(Boolean);
 function plaats(){
 const smal=window.innerWidth<=600;
