@@ -1,4 +1,5 @@
 // Gedichten – Apps Script
+// Versie 20: Topo-spel 1.2 – opwarmer en aanwijzen (rijen met soort opwarmer/aanwijzen en punten).
 // Versie 19: het Topo-spel bewaart scores (tabblad Topo-spel) en het lopende spel, gedeeld tussen alle apparaten.
 // Versie 18: kaartjes bij de briefjes (kaart, extra, stickers), reacties, bonnen inwisselen en de bewaardoos.
 // Versie 17: samen lezen (wie heeft welk deel gelezen, lievelingsregels). Eerder: meerdere reeksen, reeksen met gedeelde voortgang, inspringen bewaard, alles in één keer ophalen (sneller), plus briefjes, vaste nummers, reacties en favorieten.
@@ -858,9 +859,12 @@ function getTopo(spreadsheet) {
   const sheet = spreadsheet.getSheetByName(TOPO_SHEET);
   const rijen = [];
   if (sheet && sheet.getLastRow() > 1) {
-    sheet.getRange(2, 1, sheet.getLastRow() - 1, 8).getValues().forEach(r => {
+    sheet.getRange(2, 1, sheet.getLastRow() - 1, 9).getValues().forEach(r => {
       if (!r[0]) return;
-      rijen.push([String(r[0]), topoDatum(r[1]), String(r[2]), String(r[3]), Number(r[4]) || 0, Number(r[5]) || 0, String(r[6]), String(r[7] || '')]);
+      const soort = String(r[2]);
+      // Bij aanwijzen staan in 'Gegokt' de afstanden per plaats; die heeft het spel nodig om te herhalen wat moeilijk was.
+      const extra = soort === 'opwarmer' || soort === 'aanwijzen' ? String(r[8] || '') : '';
+      rijen.push([String(r[0]), topoDatum(r[1]), soort, String(r[3]), Number(r[4]) || 0, Number(r[5]) || 0, String(r[6]), String(r[7] || ''), extra]);
     });
   }
   return { success: true, stand: getTopoStand(), rijen: rijen };
@@ -882,6 +886,13 @@ function topoSchoonSpel(spel, metId) {
   } else {
     uit.datum = topoTekst(spel.datum, 10);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(uit.datum)) return null;
+    const o = spel.opwarm;
+    if (o && typeof o === 'object') {
+      uit.opwarm = {
+        over: !!o.over,
+        antw: (Array.isArray(o.antw) ? o.antw : []).slice(0, 3).map(a => ({ n: topoTekst(a && a.n, 60), km: Math.max(0, Math.min(1000, Number(a && a.km) || 0)), aan: topoTekst(a && a.aan, 60) }))
+      };
+    }
   }
   return uit;
 }
@@ -891,6 +902,10 @@ function topoSamen(a, b) {
   const gokken = a.gokken.slice();
   b.gokken.forEach(g => { if (gokken.indexOf(g) < 0) gokken.push(g); });
   const uit = Object.assign({}, a, { gokken: gokken, hints: Math.max(a.hints, b.hints), klaar: a.klaar || b.klaar });
+  if (a.opwarm || b.opwarm) {
+    const oa = a.opwarm || { antw: [], over: false }, ob = b.opwarm || { antw: [], over: false };
+    uit.opwarm = { over: oa.over || ob.over, antw: (ob.antw.length > oa.antw.length ? ob : oa).antw };
+  }
   return uit;
 }
 
@@ -925,8 +940,10 @@ function topoSync(spreadsheet, data) {
       const datum = topoTekst(r.d, 10);
       if (!/^\d{4}-\d{2}-\d{2}$/.test(datum)) return;
       bekend[id] = true;
-      nieuw.push([id, datum, r.m === 'dag' ? 'dag' : 'vrij', topoTekst(r.stad, 60), Math.max(0, Math.round(Number(r.gokken) || 0)),
-        Math.max(0, Math.min(5, Math.round(Number(r.hints) || 0))), r.u === 'gewonnen' ? 'gewonnen' : 'opgegeven',
+      const soort = ['dag', 'vrij', 'opwarmer', 'aanwijzen'].indexOf(r.m) >= 0 ? r.m : 'vrij';
+      const uitslag = ['gewonnen', 'opgegeven', 'klaar'].indexOf(r.u) >= 0 ? r.u : 'opgegeven';
+      nieuw.push([id, datum, soort, topoTekst(r.stad, 200), Math.max(0, Math.min(1000, Math.round(Number(r.gokken) || 0))),
+        Math.max(0, Math.min(5, Math.round(Number(r.hints) || 0))), uitslag,
         topoTekst(r.wie, 20), (Array.isArray(r.gegokt) ? r.gegokt : []).slice(0, 200).map(g => topoTekst(g, 60)).join(', '), new Date()]);
     });
     if (nieuw.length) {

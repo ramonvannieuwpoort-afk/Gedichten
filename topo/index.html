@@ -10,7 +10,9 @@
 <meta name="robots" content="noindex,nofollow">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <title>Topo-spel</title>
-<!-- Topo-spel, versie 1.1.0 (scores en lopend spel gedeeld via Google Sheets) – zusje van de Gedichten. Globle, maar dan met Nederlandse steden.
+<!-- Topo-spel, versie 1.2.0 – zusje van de Gedichten. Globle met Nederlandse woonplaatsen, plus aanwijzen.
+     1.2: geen gemeenten meer (alleen woonplaatsen), omgeving na afloop, verkennen, opwarmer en aanwijzen,
+          moeilijke plaatsen vaker terug, provincie-overzicht, pittig niveau (15.000+).
      Gemaakt voor de iPad aan de muur (Safari 14) en jullie telefoons. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -23,13 +25,14 @@ html{background:#fff;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--achter);color:var(--inkt);font-family:'Cormorant Garamond',Georgia,serif;font-size:19px}
 button,input{font-family:inherit;color:inherit}
 [hidden]{display:none!important}
-.page{max-width:900px;min-height:100vh;margin:0 auto;padding:34px 40px 90px;background:linear-gradient(to bottom,#fff 0,#fff 25px,var(--papier) 75px,var(--achter) 160px)}
+.page{position:relative;max-width:900px;min-height:100vh;margin:0 auto;padding:34px 40px 90px;background:linear-gradient(to bottom,#fff 0,#fff 25px,var(--papier) 75px,var(--achter) 160px)}
 @media(max-width:600px){.page{padding:26px 12px 80px}}
 .terug{position:absolute;left:18px;top:14px;font-size:17px;color:#8a6845;text-decoration:none;border-bottom:1px solid rgba(138,104,69,.4)}
 .datum{margin:14px 0 6px;color:#a3957f;font-size:14px;letter-spacing:.2em;text-transform:uppercase;text-align:center}
 h1{font-size:42px;font-weight:500;line-height:1.1;margin:0 0 4px;text-align:center}
 @media(max-width:600px){h1{font-size:34px}}
 h2{font-size:25px;font-weight:500;margin:0 0 10px}
+h3{font-size:20px;font-weight:600;margin:14px 0 6px}
 .sub{color:var(--zacht);font-style:italic;text-align:center;font-size:20px;margin:0 0 14px}
 .ornament{display:flex;align-items:center;justify-content:center;margin:12px auto 16px;max-width:320px}
 .ornament .l,.ornament .r{flex:1;height:1px}
@@ -42,21 +45,29 @@ h2{font-size:25px;font-weight:500;margin:0 0 10px}
 .knop.hoofd:active{background:var(--accent-donker)}
 .knop.klein{min-height:38px;padding:6px 12px;font-size:16px}
 .knop:disabled{opacity:.45}
-.segmented{display:flex;max-width:460px;margin:0 auto 16px;border:1px solid rgba(151,133,108,.45);border-radius:3px;overflow:hidden;background:rgba(255,253,248,.6)}
-.segmented button{flex:1;min-height:44px;border:0;padding:6px;background:transparent;color:#776d60;font-size:18px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.segmented{display:flex;max-width:560px;margin:0 auto 16px;border:1px solid rgba(151,133,108,.45);border-radius:3px;overflow:hidden;background:rgba(255,253,248,.6)}
+.segmented button{flex:1;min-height:44px;border:0;padding:6px 4px;background:transparent;color:#776d60;font-size:18px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .segmented button+button{border-left:1px solid rgba(151,133,108,.45)}
 .segmented button.active{background:#e9e1d4;color:var(--inkt);font-weight:600}
+.segmented.klein{max-width:380px;margin:0 auto 10px}
+.segmented.klein button{min-height:36px;font-size:16px}
+@media(max-width:600px){.segmented button{font-size:16px}}
 .kaart{position:relative;margin:0 0 18px;background:#fffdf8;border:1px solid rgba(151,133,108,.22);border-radius:3px;padding:18px 20px 16px;box-shadow:0 1px 1px rgba(80,60,20,.06),0 8px 20px rgba(80,60,20,.08)}
 @media(max-width:600px){.kaart{padding:14px 12px 12px}}
 .status{text-align:center;font-size:21px;min-height:30px;margin:0 0 10px}
 .status b{font-weight:600}
-.status .hand{font-family:Caveat,cursive;font-size:27px;color:var(--accent-donker)}
+.hand{font-family:Caveat,cursive;font-size:28px;color:var(--accent-donker)}
+.vraag{text-align:center;margin:0 0 10px}
+.vraag .wijs{color:var(--zacht);font-style:italic;font-size:18px;display:block}
+.vraag .plaatsnaam{display:block;font-size:34px;font-weight:600;line-height:1.15}
+.vraag .teller{color:#a3957f;font-size:14px;letter-spacing:.15em;text-transform:uppercase;display:block;margin-bottom:2px}
 .kaartvak{position:relative;margin:0 -8px;border-radius:3px;overflow:hidden;background:#dfe7e8}
 canvas#kaart{display:block;width:100%;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .zoom{position:absolute;right:8px;top:8px;display:flex;flex-direction:column}
 .zoom button{width:42px;height:42px;margin:0 0 6px;border:1px solid rgba(151,133,108,.45);border-radius:50%;background:rgba(255,253,248,.92);font-size:22px;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent;color:#5f5547}
 .zoom button:active{background:#e9e1d4}
-.bubbel{position:absolute;z-index:5;background:#fffdf8;border:1px solid rgba(151,133,108,.5);border-radius:4px;padding:8px 10px;box-shadow:0 4px 14px rgba(55,45,32,.18);font-size:18px;white-space:nowrap;transform:translate(-50%,-100%);margin-top:-12px}
+.bubbel{position:absolute;z-index:5;background:#fffdf8;border:1px solid rgba(151,133,108,.5);border-radius:4px;padding:8px 10px;box-shadow:0 4px 14px rgba(55,45,32,.18);font-size:18px;white-space:nowrap;transform:translate(-50%,-100%);margin-top:-12px;text-align:center}
+.bubbel small{display:block;color:var(--zacht);font-style:italic;font-size:15px}
 .bubbel .knop{min-height:36px;padding:4px 12px;font-size:16px;margin:6px 3px 0}
 .legenda{display:flex;align-items:center;justify-content:center;margin:8px 0 0;color:var(--zacht);font-size:15px;font-style:italic}
 .legenda span.balk{display:inline-block;width:150px;height:10px;margin:0 8px;border-radius:5px;background:linear-gradient(to right,#fbefcf,#f7d98c,#f4b860,#ef8f3a,#e0602e,#c0392b,#8f1d14)}
@@ -68,7 +79,7 @@ canvas#kaart{display:block;width:100%;touch-action:none;-webkit-user-select:none
 .suggesties li{padding:11px 14px;font-size:20px;border-bottom:1px solid rgba(213,205,191,.7);cursor:pointer}
 .suggesties li:last-child{border-bottom:0}
 .suggesties li.actief,.suggesties li:active{background:#efe7da}
-.suggesties li small{color:var(--zacht);font-style:italic;font-size:15px;margin-left:6px}
+.suggesties li small{color:var(--zacht);font-style:italic;font-size:15px;margin-left:8px}
 .melding{text-align:center;color:var(--accent-donker);font-style:italic;font-size:17px;min-height:24px;margin:2px 0 0}
 .rij{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;margin:6px 0 0}
 .hints{margin:10px 0 0;padding:0;list-style:none}
@@ -80,46 +91,53 @@ canvas#kaart{display:block;width:100%;touch-action:none;-webkit-user-select:none
 .gokken li:last-child{border-bottom:0}
 .gokken .stip{flex:0 0 18px;width:18px;height:18px;margin-right:12px;border-radius:50%;border:1px solid rgba(0,0,0,.12)}
 .gokken .naam{flex:1;min-width:0}
-.gokken .naam small{color:var(--zacht);font-style:italic;font-size:15px;margin-left:6px}
 .gokken .pijl{flex:0 0 30px;text-align:center;font-size:22px;color:#6f6456}
 .gokken .km{flex:0 0 auto;min-width:74px;text-align:right;font-variant-numeric:tabular-nums}
 .gokken li.nieuw{background:rgba(244,184,96,.16)}
 .leeg{color:var(--zacht);font-style:italic;text-align:center;margin:6px 0}
-.gevonden{text-align:center}
-.gevonden .groot{font-family:Caveat,cursive;font-size:40px;line-height:1.1;color:var(--goed);margin:0 0 4px}
-.gevonden .groot.op{color:var(--accent-donker)}
-.gevonden p{margin:4px 0}
-.gevonden .weetje{font-style:italic;color:#5f5547}
+.uitslag{text-align:center;margin-top:10px}
+.uitslag .groot{font-family:Caveat,cursive;font-size:40px;line-height:1.1;color:var(--goed);margin:0 0 4px}
+.uitslag .groot.op{color:var(--accent-donker)}
+.uitslag p{margin:4px 0}
+.uitslag .weetje{font-style:italic;color:#5f5547}
+.uitslag .buren{color:#5f5547;font-size:17px}
+.oordeel{font-family:Caveat,cursive;font-size:36px;line-height:1.1;margin:0 0 2px}
+.punten{display:inline-block;margin:4px 0 0;padding:2px 10px;border-radius:12px;background:rgba(95,143,87,.12);color:#3f6b38;font-size:17px}
+.bolletjes{text-align:center;margin:0 0 6px;font-size:18px;letter-spacing:4px;color:#c9b89c}
+.bolletjes b{color:var(--accent)}
 .cijfers{display:flex;flex-wrap:wrap;justify-content:center;margin:0 0 8px}
-.cijfers div{flex:0 0 auto;min-width:100px;margin:4px 6px;text-align:center}
+.cijfers div{flex:0 0 auto;min-width:110px;max-width:150px;margin:4px 6px;text-align:center}
 .cijfers b{display:block;font-size:34px;font-weight:500;line-height:1.05}
 .cijfers span{color:var(--zacht);font-size:15px;font-style:italic}
-.verdeling{margin:8px auto 4px;max-width:420px}
+.verdeling{margin:8px auto 4px;max-width:560px}
 .verdeling div{display:flex;align-items:center;margin:3px 0;font-size:16px}
-.verdeling label{flex:0 0 56px;text-align:right;margin-right:8px;color:var(--zacht)}
-.verdeling i{display:block;height:18px;min-width:4px;background:rgba(181,101,74,.55);border-radius:2px}
-.verdeling em{margin-left:6px;font-style:normal;color:var(--zacht)}
+.verdeling label{flex:0 0 120px;text-align:right;margin-right:8px;color:var(--zacht);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.verdeling i{display:block;height:16px;min-width:4px;background:rgba(181,101,74,.55);border-radius:2px}
+.verdeling i.goed{background:rgba(95,143,87,.55)}
+.verdeling em{margin-left:6px;font-style:normal;color:var(--zacht);white-space:nowrap}
+.tip{margin:8px auto 0;max-width:520px;text-align:center;font-size:18px;color:#5f5547}
 .verloop{margin:10px 0 0;padding:0;list-style:none;font-size:17px}
 .verloop li{display:flex;padding:5px 0;border-bottom:1px solid rgba(213,205,191,.6)}
-.verloop li span:first-child{flex:0 0 108px;color:var(--zacht)}
-.verloop li span.st{flex:1}
+.verloop li span:first-child{flex:0 0 118px;color:var(--zacht)}
+.verloop li span.st{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:8px}
 .verloop li span.sc{flex:0 0 auto;color:#5f5547}
 .klein-uitleg{color:#8b8172;font-size:16px;font-style:italic;line-height:1.4;text-align:center;margin:8px 0 0}
 </style>
 </head>
 <body>
-<div class="page" style="position:relative">
+<div class="page">
 <a class="terug" href="../">← Gedichten</a>
 <p class="datum" id="datum"></p>
 <h1>Topo-spel</h1>
-<p class="sub">Welke stad zoeken we?</p>
-<div class="segmented" role="tablist">
+<p class="sub" id="ondertitel">Welke stad zoeken we?</p>
+<div class="segmented" id="modi">
   <button type="button" id="modusDag" class="active">Stad van de dag</button>
   <button type="button" id="modusVrij">Vrij spel</button>
+  <button type="button" id="modusWijs">Aanwijzen</button>
 </div>
 
-<section class="kaart">
-  <p class="status" id="status"></p>
+<section class="kaart" id="spelkaart">
+  <div id="kop"></div>
   <div class="kaartvak" id="kaartvak">
     <canvas id="kaart" aria-label="Kaart van Nederland"></canvas>
     <div class="zoom">
@@ -129,7 +147,7 @@ canvas#kaart{display:block;width:100%;touch-action:none;-webkit-user-select:none
     </div>
     <div class="bubbel" id="bubbel" hidden></div>
   </div>
-  <div class="legenda">ver weg <span class="balk"></span> heel dichtbij</div>
+  <div class="legenda" id="legenda">ver weg <span class="balk"></span> heel dichtbij</div>
 
   <div id="speelvak">
     <div class="invoer">
@@ -143,11 +161,11 @@ canvas#kaart{display:block;width:100%;touch-action:none;-webkit-user-select:none
       <button type="button" class="knop klein" id="opgeefKnop">Ik geef het op</button>
     </div>
   </div>
-  <div class="gevonden" id="gevonden" hidden></div>
+  <div id="onder"></div>
   <ul class="hints" id="hints"></ul>
 </section>
 
-<section class="kaart">
+<section class="kaart" id="gokkenKaart">
   <h2>Jullie gokken</h2>
   <ul class="gokken" id="gokken"></ul>
   <p class="leeg" id="geenGokken">Nog geen gokken. Hoe roder, hoe dichterbij.</p>
@@ -156,15 +174,15 @@ canvas#kaart{display:block;width:100%;touch-action:none;-webkit-user-select:none
 <section class="kaart">
   <h2>Reeksen en scores</h2>
   <div id="scores"></div>
-  <p class="klein-uitleg">Een reeks telt de dagen achter elkaar dat jullie de stad van de dag vonden. De scores staan in Google Sheets (tabblad Topo-spel) en zijn op elk apparaat hetzelfde.</p>
+  <p class="klein-uitleg">Een reeks telt de dagen achter elkaar dat jullie de stad van de dag vonden. Alles staat in Google Sheets (tabblad Topo-spel) en is op elk apparaat hetzelfde.</p>
   <p class="klein-uitleg" id="syncStatus"></p>
 </section>
 
 <div class="ornament"><span class="l"></span><i></i><span class="r"></span></div>
-<p class="klein-uitleg">113 steden vanaf 30.000 inwoners. Je mag elke plaats in Nederland gokken; de afstand is gemeten van midden tot midden.<br>Kaart: CBS/PDOK (2026) · Plaatsen: GeoNames</p>
+<p class="klein-uitleg">Normaal: 113 steden vanaf 30.000 inwoners. Pittig: daar komen 109 plaatsen vanaf 15.000 inwoners bij.<br>Je mag elke woonplaats gokken; de afstand is gemeten van midden tot midden. Na afloop kun je op elke stip tikken.<br>Kaart: CBS/PDOK (2026), Natural Earth · Plaatsen: GeoNames</p>
 </div>
 
-<script src="topo-data.js?v=1"></script>
+<script src="topo-data.js?v=3"></script>
 <script>
 (function(){
 "use strict";
@@ -173,43 +191,69 @@ var OPSLAG="topo-spel-v1";
 var STARTDAG=Date.UTC(2026,11,19);
 var MAANDEN=["januari","februari","maart","april","mei","juni","juli","augustus","september","oktober","november","december"];
 var DAGEN=["zondag","maandag","dinsdag","woensdag","donderdag","vrijdag","zaterdag"];
-var HINTSOORTEN=["Provincie","Richting","Weetje","Water","Letters"];
+var RONDE=5,OPWARM=3;
 
 /* ---------- gegevens ---------- */
-var plaatsen=T.plaatsen.map(function(p,i){return {i:i,n:p[0],lon:p[1],lat:p[2],g:p[3],z:norm(p[0])}});
-var doelen=T.doelen.map(function(d){var p=plaatsen[d.i];return {p:p,inw:d.inw,prov:d.prov,weetje:d.weetje,water:d.water,alias:d.alias}});
-var doelVan={};doelen.forEach(function(d,k){doelVan[d.p.i]=k});
-var aliasen=[];doelen.forEach(function(d){d.alias.forEach(function(a){aliasen.push({z:norm(a),p:d.p,a:a})})});
-
+// plaatsen: [naam, lengte, breedte, inwoners/100, provincie-index]
+var plaatsen=T.plaatsen.map(function(p,i){return {i:i,n:p[0],lon:p[1],lat:p[2],inw:p[3]*100,prov:p[4],z:norm(p[0])}});
+var info={};// per plaatsindex: gegevens van de plaatsen die het antwoord kunnen zijn
+T.doelen.forEach(function(d){info[d.i]={inw:d.inw,weetje:d.weetje,water:d.water,alias:d.alias,pittig:false}});
+T.pittig.forEach(function(d){info[d.i]={inw:d.inw,alias:d.alias,pittig:true}});
+var normaal=T.doelen.map(function(d){return d.i});
+var alleenPittig=T.pittig.map(function(d){return d.i});
+var pittig=normaal.concat(alleenPittig);
+var aliasen=[];Object.keys(info).forEach(function(k){info[k].alias.forEach(function(a){aliasen.push({z:norm(a),p:plaatsen[k],a:a})})});
+var plaatsOpNaam={};plaatsen.forEach(function(p){plaatsOpNaam[p.n]=p.i});
+function provNaam(p){return T.provNamen[p.prov]||""}
+function inwoners(p){var k=info[p.i];return k?k.inw:p.inw}
 function norm(s){return String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/['’`.]/g,"").replace(/[-\s]+/g," ").trim()}
+function el(tag,tekst,cls){var e=document.createElement(tag);if(tekst!==undefined)e.textContent=tekst;if(cls)e.className=cls;return e}
 
-/* ---------- datum en dagstad ---------- */
+/* ---------- datum, dagstad en opwarmer ---------- */
 function vandaag(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
 function dagNummer(s){var a=s.split("-");return Math.round((Date.UTC(+a[0],+a[1]-1,+a[2])-STARTDAG)/864e5)}
 function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-var volgorde=(function(){var r=mulberry(20261219),v=doelen.map(function(_,i){return i});for(var i=v.length-1;i>0;i--){var j=Math.floor(r()*(i+1));var t=v[i];v[i]=v[j];v[j]=t}return v})();
-function dagDoel(s){var n=dagNummer(s),L=volgorde.length;return volgorde[((n%L)+L)%L]}
+function schud(lijst,r){var v=lijst.slice();for(var i=v.length-1;i>0;i--){var j=Math.floor(r()*(i+1));var t=v[i];v[i]=v[j];v[j]=t}return v}
+var volgorde=schud(normaal.map(function(_,i){return i}),mulberry(20261219));
+function dagDoel(s){var n=dagNummer(s),L=volgorde.length;return normaal[volgorde[((n%L)+L)%L]]}
+// drie plaatsen om op te warmen: een stad, een kleinere plaats en nog een; op elk apparaat dezelfde, nooit de stad van de dag
+function opwarmPlaatsen(s){
+  var r=mulberry(9000+dagNummer(s)),doel=dagDoel(s),uit=[],bron=[normaal,alleenPittig,pittig];
+  for(var k=0;k<OPWARM;k++){for(var t=0;t<40;t++){var l=bron[k],c=l[Math.floor(r()*l.length)];if(c!==doel&&uit.indexOf(c)<0){uit.push(c);break}}}
+  return uit;
+}
 function mooieDatum(s){var a=s.split("-"),d=new Date(+a[0],+a[1]-1,+a[2]);return DAGEN[d.getDay()]+" "+d.getDate()+" "+MAANDEN[d.getMonth()]}
+function korteDatum(s){var a=s.split("-");return (+a[2])+" "+MAANDEN[+a[1]-1].slice(0,3)}
 
 /* ---------- opslag ---------- */
 var st;
+function nieuwId(){return Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8)}
 function laad(){try{st=JSON.parse(localStorage.getItem(OPSLAG))||{}}catch(e){st={}}
-  if(!st.geschiedenis)st.geschiedenis=[];if(!st.modus)st.modus="dag";if(!st.uit)st.uit=[];
-  // oudere uitslagen zonder nummer krijgen er een en gaan alsnog naar Google
+  if(!st.geschiedenis)st.geschiedenis=[];if(!st.modus)st.modus="dag";if(!st.uit)st.uit=[];if(!st.niveau)st.niveau="normaal";
   st.geschiedenis.forEach(function(g){if(!g.id){g.id=nieuwId();st.uit.push(g.id)}});
   if(st.vrij&&!st.vrij.id){st.vrij.id=nieuwId();st.vrij.gestart=Date.now()}}
-function nieuwId(){return Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8)}
 function bewaar(){try{localStorage.setItem(OPSLAG,JSON.stringify(st))}catch(e){}}
-function huidig(){
-  var dag=vandaag();
-  if(!st.dag||st.dag.datum!==dag)st.dag={datum:dag,doel:dagDoel(dag),gokken:[],hints:0,klaar:null};
-  if(!st.vrij)st.vrij=nieuwVrij();
-  return st.modus==="dag"?st.dag:st.vrij;
+function zorgDag(){var dag=vandaag();if(!st.dag||st.dag.datum!==dag)st.dag={datum:dag,doel:dagDoel(dag),gokken:[],hints:0,klaar:null};if(!st.dag.opwarm)st.dag.opwarm={antw:[],over:false,toon:null};if(st.dag.opwarm.toon===undefined)st.dag.opwarm.toon=null;return st.dag}
+function huidig(){zorgDag();if(!st.vrij)st.vrij=nieuwVrij();return st.modus==="vrij"?st.vrij:st.dag}
+
+/* ---------- leren: moeilijke plaatsen vaker terug ---------- */
+function gewicht(pi,soort){
+  // "raad": hoe moeilijk was het om deze plaats te raden; "wijs": hoe ver zaten jullie ernaast bij aanwijzen
+  var naam=plaatsen[pi].n,w=1.2;
+  st.geschiedenis.forEach(function(g){
+    if(soort==="raad"&&(g.m==="dag"||g.m==="vrij")&&g.doel===pi)w=g.u==="opgegeven"?4:g.gokken>10?2.5:g.gokken>5?1.4:0.5;
+    if(soort==="wijs"&&g.antw)g.antw.forEach(function(a){if(a.n===naam)w=a.km>40?4:a.km>20?2.5:a.km>8?1.3:0.4});
+  });
+  return w;
+}
+function kiesGewogen(lijst,soort,vermijd){
+  var tot=0,ws=lijst.map(function(pi){var w=vermijd.indexOf(pi)>=0?0:gewicht(pi,soort);tot+=w;return w});
+  if(!tot)return lijst[Math.floor(Math.random()*lijst.length)];
+  var r=Math.random()*tot;for(var i=0;i<lijst.length;i++){r-=ws[i];if(r<=0)return lijst[i]}return lijst[lijst.length-1];
 }
 function nieuwVrij(){
-  var recent=st.geschiedenis.slice(-25).map(function(g){return g.doel});
-  var kies;for(var t=0;t<50;t++){kies=Math.floor(Math.random()*doelen.length);if(recent.indexOf(kies)<0&&(!st.dag||kies!==st.dag.doel))break}
-  return {id:nieuwId(),gestart:Date.now(),doel:kies,gokken:[],hints:0,klaar:null,start:vandaag()};
+  var recent=st.geschiedenis.slice(-25).map(function(g){return g.doel});if(st.dag)recent.push(st.dag.doel);
+  return {id:nieuwId(),gestart:Date.now(),doel:kiesGewogen(st.niveau==="pittig"?pittig:normaal,"raad",recent),gokken:[],hints:0,klaar:null,start:vandaag()};
 }
 
 /* ---------- afstand, richting, kleur ---------- */
@@ -219,113 +263,177 @@ function richting(a,b){var y=Math.sin((b.lon-a.lon)*RAD)*Math.cos(b.lat*RAD);var
 var PIJLEN=["↑","↗","→","↘","↓","↙","←","↖"];
 var WINDSTREKEN=["noorden","noordoosten","oosten","zuidoosten","zuiden","zuidwesten","westen","noordwesten"];
 var SCHAAL=[[0,[143,29,20]],[10,[192,57,43]],[25,[224,96,46]],[45,[239,143,58]],[75,[244,184,96]],[115,[247,217,140]],[170,[251,239,207]]];
-function kleur(d){for(var i=1;i<SCHAAL.length;i++){if(d<=SCHAAL[i][0]){var a=SCHAAL[i-1],b=SCHAAL[i],f=(d-a[0])/(b[0]-a[0]);return "rgb("+[0,1,2].map(function(k){return Math.round(a[1][k]+(b[1][k]-a[1][k])*f)}).join(",")+")"}}var e=SCHAAL[SCHAAL.length-1][1];return "rgb("+e.join(",")+")"}
+function kleurRgb(d){for(var i=1;i<SCHAAL.length;i++){if(d<=SCHAAL[i][0]){var a=SCHAAL[i-1],b=SCHAAL[i],f=(d-a[0])/(b[0]-a[0]);return [0,1,2].map(function(k){return Math.round(a[1][k]+(b[1][k]-a[1][k])*f)})}}return SCHAAL[SCHAAL.length-1][1]}
+function kleur(d,a){var c=kleurRgb(d);return a===undefined?"rgb("+c.join(",")+")":"rgba("+c.join(",")+","+a+")"}
 function kmTekst(d){return d<1?"< 1 km":Math.round(d).toLocaleString("nl-NL")+" km"}
+function punten(d){return Math.max(0,Math.round(100-d*2))}
+function oordeel(d){return d<=3?"Precies raak!":d<=10?"Bijna!":d<=25?"Warm":d<=50?"Lauw":"Koud…"}
 
 /* ---------- kaart ---------- */
 var K=Math.cos(52.2*RAD);
 function proj(lon,lat){return [(lon-3.2)*K*100,(53.7-lat)*100]}
-function qpad(rings){var p=new Path2D();rings.forEach(function(r){for(var i=0;i<r.length;i+=2){var c=proj(r[i]/T.Q+T.X0,r[i+1]/T.Q+T.Y0);if(i===0)p.moveTo(c[0],c[1]);else p.lineTo(c[0],c[1])}p.closePath()});return p}
-var gemPad=T.gemR.map(qpad);
-var buurPad=T.buur.map(qpad);
-var provPad=(function(){var p=new Path2D();T.prov.forEach(function(l){for(var i=0;i<l.length;i+=2){var c=proj(l[i]/T.Q+T.X0,l[i+1]/T.Q+T.Y0);if(i===0)p.moveTo(c[0],c[1]);else p.lineTo(c[0],c[1])}});return p})();
-var gemRingen=T.gemR.map(function(rs){return rs.map(function(r){var o=[];for(var i=0;i<r.length;i+=2){o.push(proj(r[i]/T.Q+T.X0,r[i+1]/T.Q+T.Y0))}return o})});
-var gemBox=gemRingen.map(function(rs){var b=[1e9,1e9,-1e9,-1e9];rs.forEach(function(r){r.forEach(function(c){if(c[0]<b[0])b[0]=c[0];if(c[1]<b[1])b[1]=c[1];if(c[0]>b[2])b[2]=c[0];if(c[1]>b[3])b[3]=c[1]})});return b});
-function gemeenteOp(x,y){for(var g=0;g<gemRingen.length;g++){var b=gemBox[g];if(x<b[0]||x>b[2]||y<b[1]||y>b[3])continue;var ins=false;gemRingen[g].forEach(function(r){for(var i=0,j=r.length-1;i<r.length;j=i++){if((r[i][1]>y)!==(r[j][1]>y)&&x<(r[j][0]-r[i][0])*(y-r[i][1])/(r[j][1]-r[i][1])+r[i][0])ins=!ins}});if(ins)return g}return -1}
+function terug(x,y){return {lon:x/(K*100)+3.2,lat:53.7-y/100}}
+function qp(x,y){return proj(x/T.Q+T.X0,y/T.Q+T.Y0)}
+function vlakPad(rings){var p=new Path2D();rings.forEach(function(r){for(var i=0;i<r.length;i+=2){var c=qp(r[i],r[i+1]);if(i===0)p.moveTo(c[0],c[1]);else p.lineTo(c[0],c[1])}p.closePath()});return p}
+function lijnPad(lijnen){var p=new Path2D();lijnen.forEach(function(l){for(var i=0;i<l.length;i+=2){var c=qp(l[i],l[i+1]);if(i===0)p.moveTo(c[0],c[1]);else p.lineTo(c[0],c[1])}});return p}
+var provPad=T.provVlak.map(vlakPad);
+var provTint=["#f8f3e6","#f1f0e2","#f6efe6","#eef1e5","#f7f1e1","#f3ede4","#f5f2e3","#f0efe7","#f7f0e4","#f2f2e1","#f6efe3","#f0efe4"];
+var provMidden=T.provVlak.map(function(rs){var best=null,ba=0;rs.forEach(function(r){var a=0,cx=0,cy=0;for(var i=0;i<r.length-2;i+=2){var x1=r[i],y1=r[i+1],x2=r[i+2],y2=r[i+3],f=x1*y2-x2*y1;a+=f;cx+=(x1+x2)*f;cy+=(y1+y2)*f}if(Math.abs(a)>ba){ba=Math.abs(a);best=qp(cx/(3*a),cy/(3*a))}});return best});
+var PROVPLEK={"Noord-Holland":[4.85,52.68],"Zuid-Holland":[4.55,51.95],"Zeeland":[3.85,51.5],"Friesland":[5.8,53.05],"Groningen":[6.75,53.25],"Flevoland":[5.55,52.5]};
+T.provNamen.forEach(function(n,k){if(PROVPLEK[n])provMidden[k]=proj(PROVPLEK[n][0],PROVPLEK[n][1])});
+var buurPad=T.buur.map(vlakPad);
+var grensPad=lijnPad(T.prov);
+var rivierPad=lijnPad(T.rivieren.map(function(r){return r[1]}));
+var waterLabels=T.water.map(function(w){return {n:w[0],xy:proj(w[1],w[2]),niveau:w[3]}});
 plaatsen.forEach(function(p){p.xy=proj(p.lon,p.lat)});
-// grootte van een plaats: doelen zijn groot, de rest naar volgorde in de lijst (grootste eerst)
-plaatsen.forEach(function(p){p.groot=doelVan[p.i]!==undefined?2:(p.i<400?1:0)});
 
 var doek=document.getElementById("kaart"),ctx=doek.getContext("2d"),vak=document.getElementById("kaartvak");
 var W=0,H=0,DPR=1,zicht={s:1,x:0,y:0},NLBOX=[proj(3.3,53.56),proj(7.25,50.74)];
 function maat(){
   W=vak.clientWidth;var vh=window.innerHeight||700;
-  H=Math.round(Math.min(W*1.12,Math.max(320,vh*0.62)));
+  H=Math.round(Math.min(W*1.12,Math.max(320,vh*0.6)));
   DPR=Math.min(window.devicePixelRatio||1,2);
   doek.width=Math.round(W*DPR);doek.height=Math.round(H*DPR);doek.style.height=H+"px";
 }
-function heel(){var bw=NLBOX[1][0]-NLBOX[0][0],bh=NLBOX[1][1]-NLBOX[0][1];var s=Math.min(W/bw,H/bh)*0.96;zicht.s=s;zicht.x=(W-bw*s)/2-NLBOX[0][0]*s;zicht.y=(H-bh*s)/2-NLBOX[0][1]*s}
+function heelZicht(){var bw=NLBOX[1][0]-NLBOX[0][0],bh=NLBOX[1][1]-NLBOX[0][1];var s=Math.min(W/bw,H/bh)*0.96;return {s:s,x:(W-bw*s)/2-NLBOX[0][0]*s,y:(H-bh*s)/2-NLBOX[0][1]*s}}
+function heel(){stopAnim();var z=heelZicht();zicht.s=z.s;zicht.x=z.x;zicht.y=z.y}
 function naarScherm(c){return [c[0]*zicht.s+zicht.x,c[1]*zicht.s+zicht.y]}
 function naarKaart(px,py){return [(px-zicht.x)/zicht.s,(py-zicht.y)/zicht.s]}
-function begrens(){var minS=Math.min(W/(NLBOX[1][0]-NLBOX[0][0]),H/(NLBOX[1][1]-NLBOX[0][1]))*0.8;var maxS=minS*14;if(zicht.s<minS)zicht.s=minS;if(zicht.s>maxS)zicht.s=maxS;
+function begrens(){var minS=heelZicht().s*0.85,maxS=minS*25;if(zicht.s<minS)zicht.s=minS;if(zicht.s>maxS)zicht.s=maxS;
   var a=naarScherm(NLBOX[0]),b=naarScherm(NLBOX[1]);var m=60;
   if(b[0]<m)zicht.x+=m-b[0];if(a[0]>W-m)zicht.x-=a[0]-(W-m);if(b[1]<m)zicht.y+=m-b[1];if(a[1]>H-m)zicht.y-=a[1]-(H-m)}
+function zichtOp(xy,straalKm){var s=Math.max(heelZicht().s,Math.min(W,H)/2/(straalKm/111*100)*0.92);return {s:s,x:W/2-xy[0]*s,y:H/2-xy[1]*s}}
+// rustig inzoomen; met 'ook' komt dat punt ook in beeld
+var anim=null;
+function stopAnim(){if(anim){cancelAnimationFrame(anim.raf);anim=null}}
+function vliegNaar(xy,straalKm,ook){
+  stopAnim();
+  var doelZ=zichtOp(xy,straalKm);
+  if(ook){var cx=(xy[0]+ook[0])/2,cy=(xy[1]+ook[1])/2,dx=Math.abs(xy[0]-ook[0])+20,dy=Math.abs(xy[1]-ook[1])+20;var s2=Math.min(W/dx,H/dy)*0.85;if(s2<doelZ.s)doelZ={s:Math.max(heelZicht().s,s2),x:0,y:0},doelZ.x=W/2-cx*doelZ.s,doelZ.y=H/2-cy*doelZ.s}
+  var van={s:zicht.s,x:zicht.x,y:zicht.y},t0=null;
+  var vm=[(W/2-van.x)/van.s,(H/2-van.y)/van.s],dm=[(W/2-doelZ.x)/doelZ.s,(H/2-doelZ.y)/doelZ.s];
+  anim={raf:0};
+  function stap(t){if(!anim)return;if(t0===null)t0=t;var f=Math.min(1,(t-t0)/750),e=f<.5?2*f*f:1-Math.pow(-2*f+2,2)/2;
+    zicht.s=Math.exp(Math.log(van.s)+(Math.log(doelZ.s)-Math.log(van.s))*e);
+    zicht.x=W/2-(vm[0]+(dm[0]-vm[0])*e)*zicht.s;zicht.y=H/2-(vm[1]+(dm[1]-vm[1])*e)*zicht.s;
+    tekenNu();if(f<1)anim.raf=requestAnimationFrame(stap);else anim=null}
+  anim.raf=requestAnimationFrame(stap);
+}
 
+/* ---------- wat staat er op de kaart ---------- */
+function scene(){
+  var sc={stippen:[],doel:null,omgeving:null,lijn:null,verkennen:false};
+  var w=wijsStaat();
+  if(w){
+    if(w.toon!==null){var a=w.antw[w.toon],echt=plaatsen[plaatsOpNaam[a.n]];
+      sc.doel=echt;sc.omgeving=echt;sc.lijn=[a.xy,echt.xy];sc.kmKleur=a.km;sc.verkennen=true;
+      if(a.aan&&plaatsOpNaam[a.aan]!==undefined)sc.aangewezen=plaatsen[plaatsOpNaam[a.aan]]}
+    return sc;
+  }
+  var spel=huidig(),doel=plaatsen[spel.doel];
+  spel.gokken.forEach(function(gi,k){var p=plaatsen[gi];sc.stippen.push({p:p,d:km(p,doel),laatste:k===spel.gokken.length-1})});
+  if(spel.klaar){sc.doel=doel;sc.omgeving=doel;sc.verkennen=true}
+  return sc;
+}
 var tekenGepland=false;
 function teken(){if(tekenGepland)return;tekenGepland=true;requestAnimationFrame(function(){tekenGepland=false;tekenNu()})}
+var bezet=[];
+function reserveer(a,b,c,d){bezet.push([a,b,c,d])}
+function vrijVak(a,b,c,d){if(b<2||d>H-2)return false;for(var i=0;i<bezet.length;i++){var r=bezet[i];if(a<r[2]&&c>r[0]&&b<r[3]&&d>r[1])return false}return true}
+function label(t,x,y,kl){ctx.textBaseline="middle";ctx.lineWidth=3.5;ctx.strokeStyle="rgba(255,253,248,.92)";ctx.lineJoin="round";ctx.strokeText(t,x,y);ctx.fillStyle=kl;ctx.fillText(t,x,y)}
+function ster(x,y){ctx.beginPath();for(var i=0;i<10;i++){var r=i%2?5:12,a=-Math.PI/2+i*Math.PI/5;ctx.lineTo(x+r*Math.cos(a),y+r*Math.sin(a))}ctx.closePath();ctx.fillStyle="#3f7a37";ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle="#fffdf8";ctx.stroke()}
 function tekenNu(){
-  var spel=huidig(),doel=doelen[spel.doel];
-  ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle="#dfe7e8";ctx.fillRect(0,0,doek.width,doek.height);
+  var sc=scene();bezet=[];
+  ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle="#dbe5e7";ctx.fillRect(0,0,doek.width,doek.height);
   ctx.setTransform(DPR*zicht.s,0,0,DPR*zicht.s,DPR*zicht.x,DPR*zicht.y);
   var lw=1/zicht.s;
-  ctx.fillStyle="#ede8df";ctx.strokeStyle="#cfc7ba";ctx.lineWidth=lw;
+  ctx.fillStyle="#ece7de";ctx.strokeStyle="#cfc7ba";ctx.lineWidth=lw;
   buurPad.forEach(function(p){ctx.fill(p,"evenodd");ctx.stroke(p)});
-  // kleur per gemeente: dichtstbijzijnde gok in die gemeente
-  var kl={};spel.gokken.forEach(function(gi){var p=plaatsen[gi];if(p.g<0)return;var d=km(p,doel.p);if(kl[p.g]===undefined||d<kl[p.g])kl[p.g]=d});
-  for(var g=0;g<gemPad.length;g++){
-    var c="#fcfaf4";
-    if(spel.klaar&&g===doel.p.g)c="#8fbf83";else if(kl[g]!==undefined)c=kleur(kl[g]);
-    ctx.fillStyle=c;ctx.fill(gemPad[g],"evenodd");
-  }
-  ctx.strokeStyle="rgba(150,135,115,.45)";ctx.lineWidth=0.7*lw;gemPad.forEach(function(p){ctx.stroke(p)});
-  ctx.strokeStyle="rgba(110,98,84,.85)";ctx.lineWidth=1.4*lw;ctx.stroke(provPad);
-  // stippen en namen in schermmaat
+  provPad.forEach(function(p,k){ctx.fillStyle=provTint[k%provTint.length];ctx.fill(p,"evenodd")});
+  ctx.strokeStyle="#9fc3cf";ctx.lineWidth=Math.max(1.6,Math.min(4,zicht.s/9))*lw;ctx.lineJoin="round";ctx.lineCap="round";ctx.stroke(rivierPad);
+  ctx.strokeStyle="rgba(140,125,105,.55)";ctx.lineWidth=0.8*lw;provPad.forEach(function(p){ctx.stroke(p)});
+  ctx.strokeStyle="rgba(120,106,90,.7)";ctx.lineWidth=1.3*lw;ctx.setLineDash([4*lw,3*lw]);ctx.stroke(grensPad);ctx.setLineDash([]);
   ctx.setTransform(DPR,0,0,DPR,0,0);
-  ctx.textBaseline="middle";
-  var labels=[];
-  spel.gokken.forEach(function(gi,k){labels.push({p:plaatsen[gi],d:km(plaatsen[gi],doel.p),laatste:k===spel.gokken.length-1})});
-  labels.forEach(function(l){var c=naarScherm(l.p.xy);ctx.beginPath();ctx.arc(c[0],c[1],l.laatste?5:4,0,6.283);ctx.fillStyle="#302c26";ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle="#fffdf8";ctx.stroke()});
-  ctx.font="600 15px 'Cormorant Garamond',Georgia,serif";
-  labels.forEach(function(l){var c=naarScherm(l.p.xy);var t=l.p.n;ctx.lineWidth=3.5;ctx.strokeStyle="rgba(255,253,248,.92)";ctx.lineJoin="round";ctx.strokeText(t,c[0]+8,c[1]);ctx.fillStyle="#302c26";ctx.fillText(t,c[0]+8,c[1])});
-  if(spel.klaar){var c=naarScherm(doel.p.xy);ster(c[0],c[1]);ctx.font="600 18px 'Cormorant Garamond',Georgia,serif";ctx.lineWidth=4;ctx.strokeStyle="rgba(255,253,248,.95)";ctx.strokeText(doel.p.n,c[0]+12,c[1]-12);ctx.fillStyle="#2f5a29";ctx.fillText(doel.p.n,c[0]+12,c[1]-12)}
+  var zoomNiveau=zicht.s/heelZicht().s,F=" 'Cormorant Garamond',Georgia,serif",labels=[];
+  // 1. stippen en lijnen
+  var rond=[];
+  if(sc.omgeving&&zoomNiveau>=2.5){
+    rond=plaatsen.filter(function(p){return p!==sc.omgeving&&km(p,sc.omgeving)<=17&&(inwoners(p)>=2000||info[p.i])}).sort(function(a,b){return inwoners(b)-inwoners(a)});
+    rond.forEach(function(p){var c=naarScherm(p.xy);if(c[0]<-20||c[0]>W+20||c[1]<-20||c[1]>H+20)return;var groot=inwoners(p)>=30000;
+      ctx.beginPath();ctx.arc(c[0],c[1],groot?4:2.8,0,6.283);ctx.fillStyle="#6f6456";ctx.fill();ctx.lineWidth=1;ctx.strokeStyle="#fffdf8";ctx.stroke();reserveer(c[0]-3,c[1]-3,c[0]+3,c[1]+3)});
+  }
+  if(sc.lijn){var a=naarScherm(sc.lijn[0]),b=naarScherm(sc.lijn[1]);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.setLineDash([6,5]);ctx.lineWidth=2;ctx.strokeStyle="#8f4a33";ctx.stroke();ctx.setLineDash([]);
+    ctx.beginPath();ctx.arc(a[0],a[1],7,0,6.283);ctx.fillStyle=kleur(sc.kmKleur);ctx.fill();ctx.lineWidth=2;ctx.strokeStyle="#302c26";ctx.stroke();
+    if(sc.aangewezen&&sc.aangewezen!==sc.doel)labels.push({t:"jullie tik (bij "+sc.aangewezen.n+")",c:a,f:"italic 600 14px",kl:"#7a3d28",onder:true,moet:true})}
+  sc.stippen.forEach(function(s){var c=naarScherm(s.p.xy);var g=ctx.createRadialGradient(c[0],c[1],2,c[0],c[1],24);g.addColorStop(0,kleur(s.d,.7));g.addColorStop(1,kleur(s.d,0));ctx.fillStyle=g;ctx.beginPath();ctx.arc(c[0],c[1],24,0,6.283);ctx.fill()});
+  sc.stippen.forEach(function(s){var c=naarScherm(s.p.xy);ctx.beginPath();ctx.arc(c[0],c[1],s.laatste?7.5:6,0,6.283);ctx.fillStyle=kleur(s.d);ctx.fill();ctx.lineWidth=s.laatste?2.2:1.5;ctx.strokeStyle="#302c26";ctx.stroke();reserveer(c[0]-7,c[1]-7,c[0]+7,c[1]+7)});
+  if(sc.doel){var dc=naarScherm(sc.doel.xy);ster(dc[0],dc[1]);reserveer(dc[0]-12,dc[1]-12,dc[0]+12,dc[1]+12)}
+  // 2. namen, belangrijkste eerst; wat niet past, valt weg
+  if(sc.doel)labels.unshift({t:sc.doel.n,c:naarScherm(sc.doel.xy),f:"600 19px",kl:"#2f5a29",moet:true,afstand:14});
+  sc.stippen.forEach(function(s){if(sc.doel&&s.p===sc.doel)return;labels.push({t:s.p.n,c:naarScherm(s.p.xy),f:"600 15px",kl:"#302c26",moet:true,afstand:11})});
+  rond.forEach(function(p){labels.push({t:p.n,c:naarScherm(p.xy),f:inwoners(p)>=30000?"600 15px":"500 13px",kl:"#4e463c",afstand:6})});
+  waterLabels.forEach(function(w){if(w.niveau===3&&zoomNiveau<2.5)return;if(w.niveau===2&&zoomNiveau<1.3)return;labels.push({t:w.n,c:naarScherm(w.xy),f:"italic 15px",kl:"#6f8f99",midden:true})});
+  if(zoomNiveau<2.2)T.provNamen.forEach(function(n,k){labels.push({t:n.toUpperCase(),c:naarScherm(provMidden[k]),f:"600 12px",kl:"rgba(120,106,90,.6)",midden:true,zacht:true})});
+  reserveer(W-58,0,W,160);
+  labels.forEach(function(l){
+    if(l.c[0]<-4||l.c[0]>W+4||l.c[1]<-4||l.c[1]>H+4)return;
+    ctx.font=l.f+F;var tw=ctx.measureText(l.t).width,x=l.c[0],y=l.c[1],d=l.afstand||8;
+    var plekken=l.midden?[[x-tw/2,y]]:l.onder?[[x-tw/2,y+18],[x-tw/2,y-18]]:[[x+d,y-(l.afstand>12?13:0)],[x-d-tw,y],[x-tw/2,y-d-6],[x-tw/2,y+d+6]];
+    for(var k=0;k<plekken.length;k++){var px=Math.min(W-tw-4,Math.max(4,plekken[k][0])),py=plekken[k][1];
+      if(l.moet&&k===plekken.length-1||vrijVak(px,py-8,px+tw,py+8)){reserveer(px,py-8,px+tw,py+8);
+        if(l.zacht){ctx.fillStyle=l.kl;ctx.textBaseline="middle";ctx.fillText(l.t,px,py)}else label(l.t,px,py,l.kl);break}}
+  });
 }
-function ster(x,y){ctx.beginPath();for(var i=0;i<10;i++){var r=i%2?4.5:11,a=-Math.PI/2+i*Math.PI/5;ctx.lineTo(x+r*Math.cos(a),y+r*Math.sin(a))}ctx.closePath();ctx.fillStyle="#3f7a37";ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle="#fffdf8";ctx.stroke()}
 
 /* ---------- aanraken: slepen, knijpen, tikken ---------- */
-var aanraak=null;
+var aanraak=null,muis=null;
 function punt(e,i){var r=doek.getBoundingClientRect();var t=e.touches?e.touches[i||0]:e;return [t.clientX-r.left,t.clientY-r.top]}
-doek.addEventListener("touchstart",function(e){e.preventDefault();verbergBubbel(false);
+doek.addEventListener("touchstart",function(e){e.preventDefault();stopAnim();verbergBubbel();
   if(e.touches.length===1){var p=punt(e);aanraak={x:p[0],y:p[1],sx:p[0],sy:p[1],bewogen:false,knijp:false}}
   else if(e.touches.length===2){var a=punt(e,0),b=punt(e,1);aanraak={knijp:true,afst:Math.hypot(a[0]-b[0],a[1]-b[1]),mx:(a[0]+b[0])/2,my:(a[1]+b[1])/2,bewogen:true}}
 },{passive:false});
 doek.addEventListener("touchmove",function(e){e.preventDefault();if(!aanraak)return;
   if(e.touches.length===2){var a=punt(e,0),b=punt(e,1),d=Math.hypot(a[0]-b[0],a[1]-b[1]),mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;
     if(!aanraak.knijp){aanraak={knijp:true,afst:d,mx:mx,my:my,bewogen:true};return}
-    var f=d/aanraak.afst;zoomOm(aanraak.mx,aanraak.my,f);zicht.x+=mx-aanraak.mx;zicht.y+=my-aanraak.my;aanraak.afst=d;aanraak.mx=mx;aanraak.my=my;begrens();teken();return}
+    zoomOm(aanraak.mx,aanraak.my,d/aanraak.afst);zicht.x+=mx-aanraak.mx;zicht.y+=my-aanraak.my;aanraak.afst=d;aanraak.mx=mx;aanraak.my=my;begrens();teken();return}
   if(aanraak.knijp)return;
   var p=punt(e);if(Math.abs(p[0]-aanraak.sx)+Math.abs(p[1]-aanraak.sy)>8)aanraak.bewogen=true;
   if(aanraak.bewogen){zicht.x+=p[0]-aanraak.x;zicht.y+=p[1]-aanraak.y;begrens();teken()}
   aanraak.x=p[0];aanraak.y=p[1];
 },{passive:false});
-doek.addEventListener("touchend",function(e){e.preventDefault();if(!aanraak)return;if(e.touches.length>0)return;var a=aanraak;aanraak=null;if(!a.bewogen)tik(a.sx,a.sy)},{passive:false});
-// muis (voor de computer)
-var muis=null;
-doek.addEventListener("mousedown",function(e){var p=punt(e);muis={x:p[0],y:p[1],sx:p[0],sy:p[1],bewogen:false}});
+doek.addEventListener("touchend",function(e){e.preventDefault();if(!aanraak||e.touches.length>0)return;var a=aanraak;aanraak=null;if(!a.bewogen)tik(a.sx,a.sy)},{passive:false});
+doek.addEventListener("mousedown",function(e){stopAnim();var p=punt(e);muis={x:p[0],y:p[1],sx:p[0],sy:p[1],bewogen:false}});
 window.addEventListener("mousemove",function(e){if(!muis)return;var p=punt(e);if(Math.abs(p[0]-muis.sx)+Math.abs(p[1]-muis.sy)>5)muis.bewogen=true;if(muis.bewogen){zicht.x+=p[0]-muis.x;zicht.y+=p[1]-muis.y;begrens();teken()}muis.x=p[0];muis.y=p[1]});
 window.addEventListener("mouseup",function(){if(muis&&!muis.bewogen)tik(muis.sx,muis.sy);muis=null});
-doek.addEventListener("wheel",function(e){e.preventDefault();var p=punt(e);zoomOm(p[0],p[1],e.deltaY<0?1.2:1/1.2);begrens();teken()},{passive:false});
+doek.addEventListener("wheel",function(e){e.preventDefault();stopAnim();var p=punt(e);zoomOm(p[0],p[1],e.deltaY<0?1.2:1/1.2);begrens();teken()},{passive:false});
 function zoomOm(px,py,f){var k=naarKaart(px,py);zicht.s*=f;zicht.x=px-k[0]*zicht.s;zicht.y=py-k[1]*zicht.s}
-document.getElementById("zoomIn").onclick=function(){zoomOm(W/2,H/2,1.6);begrens();teken()};
-document.getElementById("zoomUit").onclick=function(){zoomOm(W/2,H/2,1/1.6);begrens();teken()};
+document.getElementById("zoomIn").onclick=function(){stopAnim();zoomOm(W/2,H/2,1.6);begrens();teken()};
+document.getElementById("zoomUit").onclick=function(){stopAnim();zoomOm(W/2,H/2,1/1.6);begrens();teken()};
 document.getElementById("zoomHeel").onclick=function(){heel();teken()};
 
-var bubbel=document.getElementById("bubbel"),bubbelPlaats=null;
-function tik(px,py){
-  var spel=huidig();if(spel.klaar)return;
-  var k=naarKaart(px,py),g=gemeenteOp(k[0],k[1]);if(g<0){verbergBubbel(false);return}
-  // dichtstbijzijnde plaats in deze gemeente, grote plaatsen gaan voor
-  var beste=null,bd=1e9;
-  plaatsen.forEach(function(p){if(p.g!==g)return;var d=Math.hypot(p.xy[0]-k[0],p.xy[1]-k[1])*zicht.s-(p.groot*14);if(d<bd){bd=d;beste=p}});
-  if(!beste)return;
-  bubbelPlaats=beste;
-  bubbel.innerHTML="";var t=document.createElement("div");t.textContent="Gokken op "+beste.n+"?";bubbel.appendChild(t);
-  var ja=document.createElement("button");ja.className="knop hoofd";ja.type="button";ja.textContent="Ja, gok";ja.onclick=function(){var p=bubbelPlaats;verbergBubbel(true);gok(p)};
-  var nee=document.createElement("button");nee.className="knop";nee.type="button";nee.textContent="Nee";nee.onclick=function(){verbergBubbel(true)};
-  bubbel.appendChild(ja);bubbel.appendChild(nee);
-  var c=naarScherm(beste.xy);bubbel.style.left=Math.max(90,Math.min(W-90,c[0]))+"px";bubbel.style.top=Math.max(80,c[1])+"px";bubbel.hidden=false;
-  teken();
+// plaats bij een tik; grote plaatsen winnen bij twijfel
+function plaatsBij(px,py,maxPx){
+  var k=naarKaart(px,py),beste=null,bd=1e9;
+  plaatsen.forEach(function(p){var d=Math.hypot(p.xy[0]-k[0],p.xy[1]-k[1])*zicht.s;var bonus=info[p.i]?(info[p.i].pittig?6:12):Math.min(6,inwoners(p)/5000);if(d<=maxPx&&d-bonus<bd){bd=d-bonus;beste=p}});
+  return beste;
 }
+var bubbel=document.getElementById("bubbel"),bubbelPlaats=null;
+function toonBubbel(p,inhoud){bubbel.innerHTML="";inhoud.forEach(function(e){bubbel.appendChild(e)});var c=naarScherm(p.xy);bubbel.style.left=Math.max(110,Math.min(W-110,c[0]))+"px";bubbel.style.top=Math.max(90,c[1])+"px";bubbel.hidden=false}
 function verbergBubbel(){bubbel.hidden=true;bubbelPlaats=null}
+function tik(px,py){
+  verbergBubbel();
+  var w=wijsStaat();
+  if(w&&w.toon===null&&w.antw.length<w.vragen.length){beantwoord(px,py);return}
+  var sc=scene();
+  if(sc.verkennen){var p=plaatsBij(px,py,26);if(!p)return;var i=inwoners(p);toonBubbel(p,[el("div",p.n),el("small",provNaam(p)+(info[p.i]?" · ca. "+(Math.round(i/1000)).toLocaleString("nl-NL")+".000 inwoners":""))]);return}
+  if(w)return;
+  var spel=huidig();if(spel.klaar)return;
+  var beste=plaatsBij(px,py,45);if(!beste)return;
+  bubbelPlaats=beste;
+  var ja=el("button","Ja, gok","knop hoofd");ja.type="button";ja.onclick=function(){var p=bubbelPlaats;verbergBubbel();gok(p)};
+  var nee=el("button","Nee","knop");nee.type="button";nee.onclick=verbergBubbel;
+  toonBubbel(beste,[el("div","Gokken op "+beste.n+"?"),ja,nee]);
+}
 
 /* ---------- typen en suggesties ---------- */
 var invoer=document.getElementById("invoer"),lijst=document.getElementById("suggesties"),melding=document.getElementById("melding");
@@ -335,16 +443,14 @@ function zoek(q){
   var uit=[],gezien={};
   function voeg(p,score,extra){if(gezien[p.i])return;gezien[p.i]=1;uit.push({p:p,s:score,extra:extra})}
   aliasen.forEach(function(a){if(a.z===z)voeg(a.p,0,a.a);else if(a.z.indexOf(z)===0)voeg(a.p,2,a.a)});
-  plaatsen.forEach(function(p){
-    if(p.z===z)voeg(p,0);else if(p.z.indexOf(z)===0)voeg(p,2);else if(z.length>=3&&p.z.indexOf(" "+z)>=0)voeg(p,3);
-  });
-  uit.sort(function(a,b){return a.s-b.s||b.p.groot-a.p.groot||a.p.i-b.p.i});
+  plaatsen.forEach(function(p){if(p.z===z)voeg(p,0);else if(p.z.indexOf(z)===0)voeg(p,2);else if(z.length>=3&&p.z.indexOf(" "+z)>=0)voeg(p,3)});
+  uit.sort(function(a,b){return a.s-b.s||inwoners(b.p)-inwoners(a.p)||a.p.i-b.p.i});
   return uit.slice(0,7);
 }
 function toonSug(){
   huidigeSug=zoek(invoer.value);actief=huidigeSug.length?0:-1;lijst.innerHTML="";
   if(!huidigeSug.length){lijst.hidden=true;return}
-  huidigeSug.forEach(function(s,k){var li=document.createElement("li");li.textContent=s.p.n;if(s.extra){var sm=document.createElement("small");sm.textContent="("+s.extra+")";li.appendChild(sm)}if(k===actief)li.className="actief";
+  huidigeSug.forEach(function(s,k){var li=el("li",s.p.n);li.appendChild(el("small",s.extra?"("+s.extra+")":provNaam(s.p)));if(k===actief)li.className="actief";
     li.addEventListener("mousedown",function(e){e.preventDefault()});li.addEventListener("click",function(){kiesSug(k)});lijst.appendChild(li)});
   lijst.hidden=false;
 }
@@ -366,17 +472,17 @@ function gokUitInvoer(){
   invoer.value="";lijst.hidden=true;gok(kies.p);
 }
 
-/* ---------- spelen ---------- */
+/* ---------- raden ---------- */
 var laatsteGok=-1;
 function gok(p){
-  var spel=huidig();if(spel.klaar)return;
+  var spel=huidig();if(spel.klaar||wijsStaat())return;
   if(spel.gokken.indexOf(p.i)>=0){melding.textContent=p.n+" hadden jullie al geprobeerd.";return}
   melding.textContent="";
   spel.gokken.push(p.i);laatsteGok=p.i;
-  var doel=doelen[spel.doel];
-  if(p.i===doel.p.i){spel.klaar="gewonnen";afronden(spel)}
+  if(p.i===spel.doel){spel.klaar="gewonnen";afronden(spel)}
   verander();toon();
-  if(!spel.klaar&&p.g>=0){var c=naarScherm(p.xy);if(c[0]<20||c[0]>W-20||c[1]<20||c[1]>H-20){zicht.x+=W/2-c[0];zicht.y+=H/2-c[1];begrens();teken()}}
+  if(spel.klaar){vliegNaar(plaatsen[spel.doel].xy,17);return}
+  var c=naarScherm(p.xy);if(c[0]<20||c[0]>W-20||c[1]<20||c[1]>H-20){zicht.x+=W/2-c[0];zicht.y+=H/2-c[1];begrens();teken()}
 }
 function afronden(spel){
   var id=nieuwId();
@@ -388,111 +494,218 @@ document.getElementById("opgeefKnop").onclick=function(){
   var b=this,spel=huidig();if(spel.klaar)return;
   if(!opgeefTimer){b.textContent="Zeker weten? Tik nog eens";opgeefTimer=setTimeout(function(){opgeefTimer=null;b.textContent="Ik geef het op"},3500);return}
   clearTimeout(opgeefTimer);opgeefTimer=null;b.textContent="Ik geef het op";
-  spel.klaar="opgegeven";afronden(spel);verander();toon();
+  spel.klaar="opgegeven";afronden(spel);verander();toon();vliegNaar(plaatsen[spel.doel].xy,17);
 };
-document.getElementById("hintKnop").onclick=function(){var spel=huidig();if(spel.klaar||spel.hints>=5)return;spel.hints++;verander();toon()};
+document.getElementById("hintKnop").onclick=function(){var spel=huidig();if(spel.klaar||spel.hints>=hintSoorten(spel).length)return;spel.hints++;verander();toon()};
 
-function besteGok(spel){var doel=doelen[spel.doel],b=null,bd=1e9;spel.gokken.forEach(function(gi){var d=km(plaatsen[gi],doel.p);if(d<bd){bd=d;b=plaatsen[gi]}});return b}
-function hintTekst(k,spel){
-  var doel=doelen[spel.doel];
-  if(k===0)return "De stad ligt in "+doel.prov+".";
-  if(k===1){var b=besteGok(spel);if(!b)return "Gok eerst een plaats; dan wijzen pijltjes in de lijst de goede kant op.";return "Vanaf "+b.n+" moet je naar het "+WINDSTREKEN[richting(b,doel.p)]+". Bij elke gok staat nu een pijltje.";}
-  if(k===2)return doel.weetje;
-  if(k===3)return doel.water;
-  var n=doel.p.n,letters=n.replace(/[^A-Za-zÀ-ÿ]/g,"").length,eerste=n.replace(/^'s-/,"").charAt(0).toUpperCase();
+function hintSoorten(spel){return info[spel.doel]&&!info[spel.doel].pittig?["Provincie","Richting","Weetje","Water","Letters"]:["Provincie","Richting","Letters"]}
+function besteGok(spel){var doel=plaatsen[spel.doel],b=null,bd=1e9;spel.gokken.forEach(function(gi){var d=km(plaatsen[gi],doel);if(d<bd){bd=d;b=plaatsen[gi]}});return b}
+function hintTekst(soort,spel){
+  var doel=plaatsen[spel.doel],k=info[spel.doel]||{};
+  if(soort==="Provincie")return "De plaats ligt in "+provNaam(doel)+".";
+  if(soort==="Richting"){var b=besteGok(spel);if(!b)return "Gok eerst een plaats; dan wijzen pijltjes in de lijst de goede kant op.";return "Vanaf "+b.n+" moet je naar het "+WINDSTREKEN[richting(b,doel)]+". Bij elke gok staat nu een pijltje.";}
+  if(soort==="Weetje")return k.weetje;
+  if(soort==="Water")return k.water;
+  var n=doel.n,letters=n.replace(/[^A-Za-zÀ-ÿ]/g,"").length,eerste=n.replace(/^'s-/,"").charAt(0).toUpperCase();
   return "Begint met een "+eerste+" en heeft "+letters+" letters"+(/[ -]/.test(n)?" (meer dan één woord)":"")+".";
+}
+// de grotere plaatsen in de buurt, dichtstbijzijnde eerst
+function buren(p){
+  return plaatsen.filter(function(q){return q!==p&&(info[q.i]||inwoners(q)>=5000)&&km(q,p)<=17}).sort(function(a,b){return inwoners(b)-inwoners(a)}).slice(0,5).sort(function(a,b){return km(a,p)-km(b,p)}).map(function(q){return q.n});
+}
+
+/* ---------- aanwijzen: opwarmer (3 per dag) en oefenrondjes (5) ---------- */
+// opwarmer: st.dag.opwarm = {antw:[{n,km,aan,xy}], over, toon}; rondje: st.wijs = {id,vragen,antw,toon,klaar}
+function opwarmBezig(){var o=zorgDag().opwarm;return !o.over&&(o.antw.length<OPWARM||o.toon!==null)}
+function wijsStaat(){
+  if(st.modus==="wijs")return st.wijs;
+  if(st.modus==="dag"&&opwarmBezig()){var o=st.dag.opwarm;return {vragen:opwarmPlaatsen(st.dag.datum),antw:o.antw,toon:o.toon,opwarm:true}}
+  return null;
+}
+function nieuwRondje(){
+  var l=st.niveau==="pittig"?pittig:normaal,v=[];
+  for(var k=0;k<RONDE;k++)v.push(kiesGewogen(l,"wijs",v));
+  st.wijs={id:nieuwId(),vragen:v,antw:[],toon:null,klaar:false};
+}
+function beantwoord(px,py){
+  var w=wijsStaat();if(!w)return;
+  var k=naarKaart(px,py),echt=plaatsen[w.vragen[w.antw.length]];
+  var d=km(terug(k[0],k[1]),echt),aan=plaatsBij(px,py,1e9);
+  var a={n:echt.n,km:Math.round(d*10)/10,aan:aan?aan.n:"",xy:k};
+  if(w.opwarm){st.dag.opwarm.antw.push(a);st.dag.opwarm.toon=st.dag.opwarm.antw.length-1}
+  else{w.antw.push(a);w.toon=w.antw.length-1}
+  verander();toon();vliegNaar(echt.xy,14,k);
+}
+function volgendeVraag(){
+  var w=wijsStaat();if(!w)return;
+  if(w.opwarm){st.dag.opwarm.toon=null;if(st.dag.opwarm.antw.length>=OPWARM)rondjeKlaar(true)}
+  else{w.toon=null;if(w.antw.length>=w.vragen.length)rondjeKlaar(false)}
+  verander();heel();toon();window.scrollTo(0,0);
+}
+function rondjeKlaar(opwarm){
+  var antw=opwarm?st.dag.opwarm.antw:st.wijs.antw,id=opwarm?"opw-"+st.dag.datum:st.wijs.id;
+  if(!opwarm)st.wijs.klaar=true;
+  if(st.geschiedenis.some(function(g){return g.id===id}))return;
+  var tot=antw.reduce(function(s,a){return s+punten(a.km)},0);
+  st.geschiedenis.push({id:id,d:opwarm?st.dag.datum:vandaag(),m:opwarm?"opwarmer":"aanwijzen",doel:-1,gokken:tot,hints:0,u:"klaar",wie:eigenaar(),antw:antw.map(function(a){return {n:a.n,km:a.km}})});
+  st.uit.push(id);
 }
 
 /* ---------- scherm bijwerken ---------- */
 function toon(){
-  var spel=huidig(),doel=doelen[spel.doel];
-  document.getElementById("modusDag").className=st.modus==="dag"?"active":"";
-  document.getElementById("modusVrij").className=st.modus==="vrij"?"active":"";
+  zorgDag();
+  ["Dag","Vrij","Wijs"].forEach(function(m){document.getElementById("modus"+m).className=st.modus===m.toLowerCase()?"active":""});
   document.getElementById("datum").textContent=mooieDatum(vandaag());
-  // status
-  var s=document.getElementById("status"),n=spel.gokken.length;
-  if(spel.klaar==="gewonnen")s.innerHTML='<span class="hand">Gevonden!</span>';
-  else if(spel.klaar)s.innerHTML='<span class="hand">Opgegeven</span>';
-  else if(!n)s.textContent=st.modus==="dag"?"De stad van vandaag zit verstopt op de kaart.":"Een nieuwe stad zit verstopt op de kaart.";
-  else{var b=besteGok(spel);s.innerHTML="Gok "+n+" · dichtstbij: <b></b> ("+kmTekst(km(b,doel.p))+")";s.querySelector("b").textContent=b.n}
-  // speelvak of uitslag
-  document.getElementById("speelvak").hidden=!!spel.klaar;
-  var gv=document.getElementById("gevonden");gv.hidden=!spel.klaar;
-  if(spel.klaar){
-    gv.innerHTML="";
-    var h=document.createElement("p");h.className="groot"+(spel.klaar==="gewonnen"?"":" op");h.textContent=spel.klaar==="gewonnen"?doel.p.n+"!":"Het was "+doel.p.n;gv.appendChild(h);
-    var r=document.createElement("p");r.textContent=spel.klaar==="gewonnen"?("Gevonden in "+n+(n===1?" gok":" gokken")+(spel.hints?", met "+spel.hints+(spel.hints===1?" hint":" hints"):", zonder hints")+"."):"Volgende keer beter.";gv.appendChild(r);
-    var w=document.createElement("p");w.className="weetje";w.textContent=doel.weetje+" "+doel.water+" Ongeveer "+(Math.round(doel.inw/1000)).toLocaleString("nl-NL")+".000 inwoners.";gv.appendChild(w);
-    var rij=document.createElement("div");rij.className="rij";
-    if(st.modus==="dag"){var m=document.createElement("p");m.className="klein-uitleg";m.textContent="Morgen staat er een nieuwe stad klaar.";gv.appendChild(m)}
-    var nk=document.createElement("button");nk.type="button";nk.className="knop hoofd";nk.textContent=st.modus==="dag"?"Nog een, in vrij spel":"Nog een stad";nk.onclick=function(){st.vrij=nieuwVrij();st.modus="vrij";verander();heel();toon();window.scrollTo(0,0)};rij.appendChild(nk);gv.appendChild(rij);
-  }
-  // hints
-  var hk=document.getElementById("hintKnop");hk.disabled=spel.hints>=5;hk.textContent=spel.hints>=5?"Alle hints gebruikt":"Hint "+(spel.hints+1)+" van 5: "+HINTSOORTEN[spel.hints].toLowerCase();
-  var hl=document.getElementById("hints");hl.innerHTML="";
-  if(!spel.klaar)for(var k=0;k<spel.hints;k++){var li=document.createElement("li");li.innerHTML="<b>"+(k+1)+"</b><span class=\"soort\"></span><span class=\"tekst\"></span>";li.querySelector(".soort").textContent=HINTSOORTEN[k];li.querySelector(".tekst").textContent=hintTekst(k,spel);hl.appendChild(li)}
-  // gokken, dichtstbij bovenaan
-  var gl=document.getElementById("gokken");gl.innerHTML="";
-  var rijen=spel.gokken.map(function(gi){var p=plaatsen[gi];return {p:p,d:km(p,doel.p)}}).sort(function(a,b){return a.d-b.d});
-  rijen.forEach(function(r){var li=document.createElement("li");if(r.p.i===laatsteGok)li.className="nieuw";
-    var st_=document.createElement("span");st_.className="stip";st_.style.background=r.p.i===doel.p.i?"#5f8f57":kleur(r.d);li.appendChild(st_);
-    var nm=document.createElement("span");nm.className="naam";nm.textContent=r.p.n;if(r.p.g>=0&&norm(T.gem[r.p.g])!==r.p.z){var sm=document.createElement("small");sm.textContent=T.gem[r.p.g].replace(/ \([A-Z.]+\)$/,"");nm.appendChild(sm)}li.appendChild(nm);
-    var pj=document.createElement("span");pj.className="pijl";pj.textContent=(spel.hints>=2||spel.klaar)&&r.p.i!==doel.p.i?PIJLEN[richting(r.p,doel.p)]:"";li.appendChild(pj);
-    var kmS=document.createElement("span");kmS.className="km";kmS.textContent=r.p.i===doel.p.i?"raak!":kmTekst(r.d);li.appendChild(kmS);gl.appendChild(li)});
-  document.getElementById("geenGokken").hidden=rijen.length>0;
+  var w=wijsStaat();
+  document.getElementById("ondertitel").textContent=w?(w.opwarm?"Eerst even opwarmen":"Waar ligt het?"):(st.modus==="dag"?"Welke stad zoeken we?":"Welke plaats zoeken we?");
+  document.getElementById("gokkenKaart").hidden=!!w;
+  document.getElementById("legenda").hidden=!!w;
+  if(w)toonWijs(w);else toonRaden();
   toonScores();teken();
 }
+function niveauKnoppen(){
+  var s=el("div",undefined,"segmented klein");
+  [["normaal","Normaal"],["pittig","Pittig (15.000+)"]].forEach(function(n){var b=el("button",n[1]);b.type="button";if(st.niveau===n[0])b.className="active";b.onclick=function(){if(st.niveau===n[0])return;st.niveau=n[0];
+    if(st.modus==="vrij"&&!st.vrij.gokken.length&&!st.vrij.klaar)st.vrij=nieuwVrij();
+    if(st.modus==="wijs"&&(!st.wijs||!st.wijs.antw.length))nieuwRondje();
+    verander();heel();toon()};s.appendChild(b)});
+  return s;
+}
+function toonRaden(){
+  var spel=huidig(),doel=plaatsen[spel.doel],n=spel.gokken.length;
+  var kop=document.getElementById("kop");kop.innerHTML="";
+  if(st.modus==="vrij")kop.appendChild(niveauKnoppen());
+  var s=el("p",undefined,"status");kop.appendChild(s);
+  if(spel.klaar==="gewonnen")s.appendChild(el("span","Gevonden!","hand"));
+  else if(spel.klaar)s.appendChild(el("span","Opgegeven","hand"));
+  else if(!n)s.textContent=st.modus==="dag"?"De stad van vandaag zit verstopt op de kaart.":"Een "+(info[spel.doel]&&info[spel.doel].pittig?"plaats":"stad")+" zit verstopt op de kaart.";
+  else{var b=besteGok(spel);s.appendChild(document.createTextNode("Gok "+n+" · dichtstbij: "));s.appendChild(el("b",b.n));s.appendChild(document.createTextNode(" ("+kmTekst(km(b,doel))+")"))}
+  document.getElementById("speelvak").hidden=!!spel.klaar;
+  var onder=document.getElementById("onder");onder.innerHTML="";
+  if(spel.klaar){
+    var u=el("div",undefined,"uitslag");
+    u.appendChild(el("p",spel.klaar==="gewonnen"?doel.n+"!":"Het was "+doel.n,"groot"+(spel.klaar==="gewonnen"?"":" op")));
+    u.appendChild(el("p",spel.klaar==="gewonnen"?("Gevonden in "+n+(n===1?" gok":" gokken")+(spel.hints?", met "+spel.hints+(spel.hints===1?" hint":" hints"):", zonder hints")+"."):"Deze komt vanzelf nog eens terug."));
+    var k=info[spel.doel]||{},tekst=[];if(k.weetje)tekst.push(k.weetje);if(k.water)tekst.push(k.water);tekst.push("Ligt in "+provNaam(doel)+", ca. "+(Math.round(inwoners(doel)/1000)).toLocaleString("nl-NL")+".000 inwoners.");
+    u.appendChild(el("p",tekst.join(" "),"weetje"));
+    var bu=buren(doel);if(bu.length)u.appendChild(el("p","In de buurt: "+bu.join(", ")+".","buren"));
+    u.appendChild(el("p","Tik op de stippen op de kaart om de omgeving te verkennen."+(st.modus==="dag"?" Morgen staat er een nieuwe stad klaar.":""),"klein-uitleg"));
+    var rij=el("div",undefined,"rij");
+    var nk=el("button",st.modus==="dag"?"Nog een, in vrij spel":"Nog een","knop hoofd");nk.type="button";nk.onclick=function(){st.vrij=nieuwVrij();st.modus="vrij";verander();heel();toon();window.scrollTo(0,0)};rij.appendChild(nk);
+    var aw=el("button","Aanwijzen oefenen","knop");aw.type="button";aw.onclick=function(){naarModus("wijs")};rij.appendChild(aw);
+    u.appendChild(rij);onder.appendChild(u);
+  }
+  var soorten=hintSoorten(spel);
+  var hk=document.getElementById("hintKnop");hk.disabled=spel.hints>=soorten.length;hk.textContent=spel.hints>=soorten.length?"Alle hints gebruikt":"Hint "+(spel.hints+1)+" van "+soorten.length+": "+soorten[spel.hints].toLowerCase();
+  var hl=document.getElementById("hints");hl.innerHTML="";
+  if(!spel.klaar)for(var h=0;h<spel.hints;h++){var li=el("li");li.appendChild(el("b",String(h+1)));li.appendChild(el("span",soorten[h],"soort"));li.appendChild(el("span",hintTekst(soorten[h],spel)));hl.appendChild(li)}
+  var gl=document.getElementById("gokken");gl.innerHTML="";
+  var rijen=spel.gokken.map(function(gi){var p=plaatsen[gi];return {p:p,d:km(p,doel)}}).sort(function(a,b){return a.d-b.d});
+  rijen.forEach(function(r){var li=el("li");if(r.p.i===laatsteGok)li.className="nieuw";
+    var stip=el("span",undefined,"stip");stip.style.background=r.p.i===doel.i?"#5f8f57":kleur(r.d);li.appendChild(stip);
+    li.appendChild(el("span",r.p.n,"naam"));
+    li.appendChild(el("span",(spel.hints>=2||spel.klaar)&&r.p.i!==doel.i?PIJLEN[richting(r.p,doel)]:"","pijl"));
+    li.appendChild(el("span",r.p.i===doel.i?"raak!":kmTekst(r.d),"km"));gl.appendChild(li)});
+  document.getElementById("geenGokken").hidden=rijen.length>0;
+}
+function toonWijs(w){
+  document.getElementById("speelvak").hidden=true;document.getElementById("hints").innerHTML="";
+  var kop=document.getElementById("kop"),onder=document.getElementById("onder");kop.innerHTML="";onder.innerHTML="";
+  var totaal=w.antw.reduce(function(s,a){return s+punten(a.km)},0);
+  if(!w.opwarm&&!w.antw.length)kop.appendChild(niveauKnoppen());
+  var bol=el("p",undefined,"bolletjes");for(var i=0;i<w.vragen.length;i++){bol.appendChild(i<w.antw.length?el("b","●"):document.createTextNode("○"))}kop.appendChild(bol);
+  if(w.toon===null&&w.antw.length<w.vragen.length){
+    var v=el("div",undefined,"vraag");v.appendChild(el("span",(w.opwarm?"Opwarmer ":"Vraag ")+(w.antw.length+1)+" van "+w.vragen.length,"teller"));
+    v.appendChild(el("span","Wijs aan op de kaart:","wijs"));v.appendChild(el("span",plaatsen[w.vragen[w.antw.length]].n,"plaatsnaam"));kop.appendChild(v);
+    onder.appendChild(el("p","Zoom gerust eerst in. Eén tik op de kaart is jullie antwoord."+(w.opwarm?" Daarna volgt de stad van de dag.":""),"klein-uitleg"));
+    if(w.opwarm){var r=el("div",undefined,"rij"),ov=el("button","Opwarmer overslaan","knop klein");ov.type="button";ov.onclick=function(){st.dag.opwarm.over=true;verander();heel();toon()};r.appendChild(ov);onder.appendChild(r)}
+    return;
+  }
+  if(w.toon!==null){
+    var a=w.antw[w.toon],echt=plaatsen[plaatsOpNaam[a.n]];
+    var u=el("div",undefined,"uitslag");
+    var o=el("p",oordeel(a.km),"oordeel");o.style.color=a.km<=10?"#3f6b38":a.km<=25?"#a5521f":"#8f4a33";u.appendChild(o);
+    u.appendChild(el("p",a.km<=3?"Daar ligt "+echt.n+" inderdaad.":"Jullie zaten "+kmTekst(a.km)+" naast "+echt.n+(a.aan&&a.aan!==echt.n?"; jullie tikten bij "+a.aan+".":".")));
+    u.appendChild(el("span","+"+punten(a.km)+" punten","punten"));
+    var bu=buren(echt);u.appendChild(el("p",echt.n+" ligt in "+provNaam(echt)+(bu.length?", vlak bij "+bu.slice(0,4).join(", "):"")+".","buren"));
+    var laatste=w.antw.length>=w.vragen.length;
+    if(laatste)u.appendChild(el("p","Samen "+totaal+" van de "+w.vragen.length*100+" punten.","weetje"));
+    var vk=el("button",laatste?(w.opwarm?"Door naar de stad van de dag":"Uitslag"):"Volgende","knop hoofd");vk.type="button";vk.onclick=volgendeVraag;
+    var rr=el("div",undefined,"rij");rr.appendChild(vk);u.appendChild(rr);onder.appendChild(u);
+    return;
+  }
+  // oefenrondje klaar
+  var eerder=st.geschiedenis.filter(function(g){return g.m==="aanwijzen"&&g.id!==w.id}).reduce(function(m,g){return Math.max(m,g.gokken)},0);
+  var u2=el("div",undefined,"uitslag");
+  u2.appendChild(el("p",totaal+" van de "+w.vragen.length*100+" punten","groot"));
+  u2.appendChild(el("p",totaal>eerder&&eerder>0?"Nieuw record! Het oude was "+eerder+".":eerder?"Jullie record: "+eerder+" punten.":"Het eerste rondje staat erop."));
+  u2.appendChild(el("p",w.antw.map(function(a){return a.n+" "+kmTekst(a.km)}).join(" · "),"buren"));
+  u2.appendChild(el("p","Plaatsen waar jullie ver naast zaten, komen vaker terug.","klein-uitleg"));
+  var r2=el("div",undefined,"rij");var nb=el("button","Nog een rondje","knop hoofd");nb.type="button";nb.onclick=function(){nieuwRondje();verander();heel();toon()};r2.appendChild(nb);u2.appendChild(r2);
+  onder.appendChild(u2);
+}
+function record(m){var r=0;st.geschiedenis.forEach(function(g){if(g.m===m&&g.gokken>r)r=g.gokken});return r}
 function toonScores(){
   var g=st.geschiedenis,perDag={};
-  // de stad van de dag telt één keer per dag, ook als twee apparaten tegelijk klaar waren (gewonnen gaat voor)
   g.forEach(function(x){if(x.m!=="dag")return;var o=perDag[x.d];if(!o||(o.u!=="gewonnen"&&x.u==="gewonnen"))perDag[x.d]=x});
   var dag=Object.keys(perDag).map(function(k){return perDag[k]}),gew=dag.filter(function(x){return x.u==="gewonnen"});
-  // reeks: dagen achter elkaar gewonnen, tot en met vandaag of gisteren
   var gewonnenOp={};gew.forEach(function(x){gewonnenOp[dagNummer(x.d)]=1});
   var nu=dagNummer(vandaag()),start=gewonnenOp[nu]?nu:nu-1,reeks=0;while(gewonnenOp[start-reeks])reeks++;
   var beste=0,loop=0,dagen=Object.keys(gewonnenOp).map(Number).sort(function(a,b){return a-b});dagen.forEach(function(d,i){loop=(i&&d===dagen[i-1]+1)?loop+1:1;if(loop>beste)beste=loop});
-  var alleGew=g.filter(function(x){return x.u==="gewonnen"});
-  var gem=alleGew.length?(alleGew.reduce(function(s,x){return s+x.gokken},0)/alleGew.length):0;
-  var el=document.getElementById("scores");el.innerHTML="";
-  var c=document.createElement("div");c.className="cijfers";
-  [[reeks,"huidige reeks"],[beste,"beste reeks"],[gew.length+" / "+dag.length,"dagsteden gevonden"],[alleGew.length?gem.toFixed(1).replace(".",","):"–","gokken gemiddeld"]].forEach(function(x){var d=document.createElement("div");var b=document.createElement("b");b.textContent=x[0];var s=document.createElement("span");s.textContent=x[1];d.appendChild(b);d.appendChild(s);c.appendChild(d)});
-  el.appendChild(c);
-  if(alleGew.length){
-    var bak=[["1–3",0,3],["4–6",4,6],["7–10",7,10],["11–15",11,15],["16+",16,1e9]],max=1;
-    bak.forEach(function(b){b.n=alleGew.filter(function(x){return x.gokken>=b[1]&&x.gokken<=b[2]}).length;if(b.n>max)max=b.n});
-    var v=document.createElement("div");v.className="verdeling";
-    bak.forEach(function(b){var r=document.createElement("div");var l=document.createElement("label");l.textContent=b[0];var i=document.createElement("i");i.style.width=Math.round(b.n/max*260)+"px";var e=document.createElement("em");e.textContent=b.n;r.appendChild(l);r.appendChild(i);r.appendChild(e);v.appendChild(r)});
-    el.appendChild(v);
+  var raad=g.filter(function(x){return (x.m==="dag"||x.m==="vrij")&&x.u==="gewonnen"});
+  var gem=raad.length?(raad.reduce(function(s,x){return s+x.gokken},0)/raad.length):0;
+  var box=document.getElementById("scores");box.innerHTML="";
+  var c=el("div",undefined,"cijfers");
+  [[reeks,"huidige reeks"],[beste,"beste reeks"],[gew.length+" / "+dag.length,"dagsteden gevonden"],[raad.length?gem.toFixed(1).replace(".",","):"–","gokken gemiddeld"],[record("opwarmer")||"–","beste opwarmer (van 300)"],[record("aanwijzen")||"–","beste rondje (van 500)"]].forEach(function(x){var d=el("div");d.appendChild(el("b",String(x[0])));d.appendChild(el("span",x[1]));c.appendChild(d)});
+  box.appendChild(c);
+  // per provincie: hoeveel gokken nodig en hoe ver ernaast bij aanwijzen
+  var prov=T.provNamen.map(function(n){return {n:n,gok:[],km:[]}});
+  g.forEach(function(x){if((x.m==="dag"||x.m==="vrij")&&x.doel>=0&&plaatsen[x.doel])prov[plaatsen[x.doel].prov].gok.push(x.u==="gewonnen"?x.gokken:20);
+    if(x.antw)x.antw.forEach(function(a){var pi=plaatsOpNaam[a.n];if(pi!==undefined)prov[plaatsen[pi].prov].km.push(a.km)})});
+  prov.forEach(function(p){p.gemGok=p.gok.length?p.gok.reduce(function(s,v){return s+v},0)/p.gok.length:null;p.gemKm=p.km.length?p.km.reduce(function(s,v){return s+v},0)/p.km.length:null;
+    var a=[];if(p.gemGok!==null)a.push(Math.min(1,p.gemGok/15));if(p.gemKm!==null)a.push(Math.min(1,p.gemKm/50));p.moeite=a.length?a.reduce(function(s,v){return s+v},0)/a.length:null});
+  var bekend=prov.filter(function(p){return p.moeite!==null}).sort(function(a,b){return b.moeite-a.moeite});
+  if(bekend.length>=2){
+    box.appendChild(el("h3","Per provincie"));
+    var v=el("div",undefined,"verdeling");
+    bekend.forEach(function(p){var r=el("div");r.appendChild(el("label",p.n));var i=el("i");i.style.width=Math.round(20+p.moeite*200)+"px";if(p.moeite<0.3)i.className="goed";r.appendChild(i);
+      var t=[];if(p.gemGok!==null)t.push(p.gemGok.toFixed(1).replace(".",",")+" gokken");if(p.gemKm!==null)t.push(Math.round(p.gemKm)+" km ernaast");r.appendChild(el("em",t.join(" · ")));v.appendChild(r)});
+    box.appendChild(v);
+    box.appendChild(el("p","Hier valt het meest te leren: "+bekend.slice(0,2).map(function(p){return p.n}).join(" en ")+". Plaatsen die jullie moeilijk vonden, komen vanzelf vaker terug.","tip"));
   }
   var recent=g.slice(-8).reverse();
-  if(recent.length){var ul=document.createElement("ul");ul.className="verloop";recent.forEach(function(x){var li=document.createElement("li");
-    var a=document.createElement("span");a.textContent=(x.m==="dag"?"☀ ":"")+korteDatum(x.d);
-    var b=document.createElement("span");b.className="st";b.textContent=doelen[x.doel]?doelen[x.doel].p.n:"?";
-    var c2=document.createElement("span");c2.className="sc";c2.textContent=x.u==="gewonnen"?(x.gokken+(x.gokken===1?" gok":" gokken")+(x.hints?" · "+x.hints+" hint"+(x.hints===1?"":"s"):"")):"opgegeven";
-    li.appendChild(a);li.appendChild(b);li.appendChild(c2);ul.appendChild(li)});el.appendChild(ul)}
+  if(recent.length){var ul=el("ul",undefined,"verloop");recent.forEach(function(x){var li=el("li");
+    li.appendChild(el("span",(x.m==="dag"||x.m==="opwarmer"?"☀ ":"")+korteDatum(x.d)));
+    li.appendChild(el("span",x.m==="opwarmer"?"Opwarmer":x.m==="aanwijzen"?"Aanwijzen":(plaatsen[x.doel]?plaatsen[x.doel].n:"?"),"st"));
+    li.appendChild(el("span",x.u==="klaar"?x.gokken+" punten":x.u==="gewonnen"?(x.gokken+(x.gokken===1?" gok":" gokken")+(x.hints?" · "+x.hints+" hint"+(x.hints===1?"":"s"):"")):"opgegeven","sc"));
+    ul.appendChild(li)});box.appendChild(ul)}
 }
-function korteDatum(s){var a=s.split("-");return (+a[2])+" "+MAANDEN[+a[1]-1].slice(0,3)}
 
-document.getElementById("modusDag").onclick=function(){if(st.modus==="dag")return;st.modus="dag";bewaar();laatsteGok=-1;verbergBubbel();heel();toon()};
-document.getElementById("modusVrij").onclick=function(){if(st.modus==="vrij")return;st.modus="vrij";bewaar();laatsteGok=-1;verbergBubbel();heel();toon()};
+function naarModus(m){if(st.modus===m)return;st.modus=m;if(m==="wijs"&&(!st.wijs||st.wijs.klaar))nieuwRondje();bewaar();laatsteGok=-1;verbergBubbel();heel();toon();window.scrollTo(0,0)}
+document.getElementById("modusDag").onclick=function(){naarModus("dag")};
+document.getElementById("modusVrij").onclick=function(){naarModus("vrij")};
+document.getElementById("modusWijs").onclick=function(){naarModus("wijs")};
 
 /* ---------- samen met Google Sheets ----------
    Eerst altijd meteen spelen met wat op dit apparaat staat; Google loopt op de achtergrond mee.
    Ophalen: bij openen, bij terugkomen in het spel (hooguit eens per 20 s) en elke 3 minuten zolang het spel open staat.
-   Versturen: kort na elke gok of hint, alles in één bericht. Dubbel versturen kan geen kwaad. */
+   Versturen: kort na elke gok, hint of aanwijzing, alles in één bericht. Dubbel versturen kan geen kwaad. */
 var GOOGLE="https://script.google.com/macros/s/AKfycbximcSly2Yp2TyiIzJWdNZ2gt5QcQ5Is9rf4ITK3SHQfMaWQH6NCAUGYMw3kgJvHl36kQ/exec";
 var sync={bezig:false,laatsteOphaal:0,laatsteGoed:0,fout:"",timer:null,nogEens:false};
 function token(){try{return localStorage.getItem("gedichten_access_token")||""}catch(e){return ""}}
 function eigenaar(){try{var o=JSON.parse(localStorage.getItem("gedichten_instellingen_v1")||"{}");return o.owner||""}catch(e){return ""}}
-var plaatsOpNaam={};plaatsen.forEach(function(p){plaatsOpNaam[p.n]=p.i});
-var doelOpNaam={};doelen.forEach(function(d,k){doelOpNaam[d.p.n]=k});
-function verander(){bewaar();st.teVersturen=true;bewaar();clearTimeout(sync.timer);sync.timer=setTimeout(synchroniseer,700)}
+function verander(){st.teVersturen=true;bewaar();clearTimeout(sync.timer);sync.timer=setTimeout(synchroniseer,700)}
+function naamVan(i){return plaatsen[i]?plaatsen[i].n:""}
 function pakket(){
   var rij={};st.geschiedenis.forEach(function(g){rij[g.id]=g});
+  var o=st.dag?st.dag.opwarm:null;
   return {
-    dag:st.dag?{datum:st.dag.datum,gokken:st.dag.gokken.map(function(i){return plaatsen[i].n}),hints:st.dag.hints,klaar:st.dag.klaar}:null,
-    vrij:st.vrij?{id:st.vrij.id,gestart:st.vrij.gestart,doel:doelen[st.vrij.doel].p.n,gokken:st.vrij.gokken.map(function(i){return plaatsen[i].n}),hints:st.vrij.hints,klaar:st.vrij.klaar}:null,
-    rijen:st.uit.map(function(id){var g=rij[id];if(!g)return null;return {id:g.id,d:g.d,m:g.m,stad:doelen[g.doel]?doelen[g.doel].p.n:"",gokken:g.gokken,hints:g.hints,u:g.u,wie:g.wie||"",gegokt:g.gegokt||[]}}).filter(Boolean)
+    dag:st.dag?{datum:st.dag.datum,gokken:st.dag.gokken.map(naamVan),hints:st.dag.hints,klaar:st.dag.klaar,opwarm:o?{antw:o.antw.map(function(a){return {n:a.n,km:a.km,aan:a.aan}}),over:!!o.over}:null}:null,
+    vrij:st.vrij?{id:st.vrij.id,gestart:st.vrij.gestart,doel:naamVan(st.vrij.doel),gokken:st.vrij.gokken.map(naamVan),hints:st.vrij.hints,klaar:st.vrij.klaar}:null,
+    rijen:st.uit.map(function(id){var g=rij[id];if(!g)return null;
+      var r={id:g.id,d:g.d,m:g.m,stad:g.doel>=0?naamVan(g.doel):"",gokken:g.gokken,hints:g.hints,u:g.u,wie:g.wie||"",gegokt:g.gegokt||[]};
+      if(g.antw){r.stad=g.antw.map(function(a){return a.n}).join(" · ");r.gegokt=g.antw.map(function(a){return a.n+" "+a.km+" km"})}
+      return r}).filter(Boolean)
   };
 }
 function versturen(){
@@ -511,24 +724,27 @@ function ophalen(){
   });
 }
 function samenSpel(lokaal,ander){
-  // geen gok of hint gaat verloren; volgorde van dit apparaat eerst
-  ander.gokken.forEach(function(n){var i=plaatsOpNaam[n];if(i!==undefined&&lokaal.gokken.indexOf(i)<0)lokaal.gokken.push(i)});
+  (ander.gokken||[]).forEach(function(n){var i=plaatsOpNaam[n];if(i!==undefined&&lokaal.gokken.indexOf(i)<0)lokaal.gokken.push(i)});
   if(ander.hints>lokaal.hints)lokaal.hints=ander.hints;
   if(!lokaal.klaar&&ander.klaar)lokaal.klaar=ander.klaar;
 }
+function parseAntw(tekst){return String(tekst||"").split(/,\s*/).map(function(s){var m=/^(.+) ([\d.]+) km$/.exec(s.trim());return m?{n:m[1],km:+m[2]}:null}).filter(Boolean)}
 function verwerk(d){
   var voor=JSON.stringify([st.dag,st.vrij,st.geschiedenis.length]);
   var s=d.stand||{};
-  if(s.dag&&st.dag){if(s.dag.datum===st.dag.datum)samenSpel(st.dag,s.dag)}
-  if(s.vrij&&doelOpNaam[s.vrij.doel]!==undefined){
-    if(!st.vrij||(s.vrij.id!==st.vrij.id&&(s.vrij.gestart||0)>(st.vrij.gestart||0))){st.vrij={id:s.vrij.id,gestart:s.vrij.gestart,doel:doelOpNaam[s.vrij.doel],gokken:[],hints:0,klaar:null,start:vandaag()};samenSpel(st.vrij,s.vrij)}
+  if(s.dag&&st.dag&&s.dag.datum===st.dag.datum){samenSpel(st.dag,s.dag);
+    var so=s.dag.opwarm,lo=st.dag.opwarm;
+    if(so){if(so.over)lo.over=true;
+      if(so.antw&&so.antw.length>lo.antw.length){lo.antw=so.antw.map(function(a){var p=plaatsen[plaatsOpNaam[a.n]];return {n:a.n,km:a.km,aan:a.aan,xy:p?p.xy:[0,0]}});lo.toon=null;if(lo.antw.length>=OPWARM)rondjeKlaar(true)}}}
+  if(s.vrij&&plaatsOpNaam[s.vrij.doel]!==undefined){
+    if(!st.vrij||(s.vrij.id!==st.vrij.id&&(s.vrij.gestart||0)>(st.vrij.gestart||0))){st.vrij={id:s.vrij.id,gestart:s.vrij.gestart,doel:plaatsOpNaam[s.vrij.doel],gokken:[],hints:0,klaar:null,start:vandaag()};samenSpel(st.vrij,s.vrij)}
     else if(s.vrij.id===st.vrij.id)samenSpel(st.vrij,s.vrij);
   }
-  // uitslagen: wat Google heeft plus wat hier nog niet verstuurd is
   var hier={};st.geschiedenis.forEach(function(g){hier[g.id]=g});
   var opGoogle={},nieuw=[];
-  (d.rijen||[]).forEach(function(r){opGoogle[r[0]]=1;var k=doelOpNaam[r[3]];if(k===undefined)return;
-    var g=hier[r[0]]||{id:r[0]};g.d=r[1];g.m=r[2];g.doel=k;g.gokken=r[4];g.hints=r[5];g.u=r[6];g.wie=r[7];nieuw.push(g)});
+  (d.rijen||[]).forEach(function(r){opGoogle[r[0]]=1;var g=hier[r[0]]||{id:r[0]};g.d=r[1];g.m=r[2];g.gokken=r[4];g.hints=r[5];g.u=r[6];g.wie=r[7];
+    if(r[2]==="opwarmer"||r[2]==="aanwijzen"){g.doel=-1;if(!g.antw)g.antw=parseAntw(r[8])}else{var k=plaatsOpNaam[r[3]];if(k===undefined)return;g.doel=k}
+    nieuw.push(g)});
   st.geschiedenis.forEach(function(g){if(!opGoogle[g.id])nieuw.push(g)});
   nieuw.sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0});
   st.geschiedenis=nieuw;
@@ -543,21 +759,21 @@ function synchroniseer(){
   var stap=st.teVersturen||st.uit.length?versturen():Promise.resolve();
   stap.then(ophalen).then(function(d){
     sync.laatsteOphaal=Date.now();sync.laatsteGoed=Date.now();sync.fout="";
-    // was er intussen een nieuwe gok? die gaat in de volgende ronde mee
+    var w0=wijsStaat(),wasKlaar=!w0&&!!huidig().klaar;
     var veranderd=verwerk(d);
-    if(veranderd&&!aanraak&&!muis)toon();
+    if(veranderd&&!aanraak&&!muis){toon();var w1=wijsStaat();if(!w1&&!wasKlaar&&huidig().klaar)vliegNaar(plaatsen[huidig().doel].xy,17)}
     if(st.teVersturen||st.uit.length)sync.nogEens=true;
   }).catch(function(e){sync.laatsteOphaal=Date.now();sync.fout=e&&e.message||"mislukt"})
   .then(function(){sync.bezig=false;toonSync();if(sync.nogEens){sync.nogEens=false;clearTimeout(sync.timer);sync.timer=setTimeout(synchroniseer,1500)}});
 }
 function toonSync(){
-  var el=document.getElementById("syncStatus");if(!el)return;
-  if(sync.fout==="geen-token"){el.textContent="Nog niet gekoppeld aan Google: open op dit apparaat één keer de Gedichten-app. Tot die tijd blijven de scores alleen hier.";return}
+  var e=document.getElementById("syncStatus");if(!e)return;
+  if(sync.fout==="geen-token"){e.textContent="Nog niet gekoppeld aan Google: open op dit apparaat één keer de Gedichten-app. Tot die tijd blijven de scores alleen hier.";return}
   var wacht=st.uit.length+(st.teVersturen?1:0);
-  if(sync.bezig)el.textContent="Bezig met bijwerken…";
-  else if(sync.fout)el.textContent="Google is nu niet bereikbaar"+(wacht?"; jullie spel is wel hier bewaard en gaat later mee.":".");
-  else if(sync.laatsteGoed){var d=new Date(sync.laatsteGoed);el.textContent="Bijgewerkt met Google om "+d.getHours()+":"+("0"+d.getMinutes()).slice(-2)+"."}
-  else el.textContent="";
+  if(sync.bezig)e.textContent="Bezig met bijwerken…";
+  else if(sync.fout)e.textContent="Google is nu niet bereikbaar"+(wacht?"; jullie spel is wel hier bewaard en gaat later mee.":".");
+  else if(sync.laatsteGoed){var d=new Date(sync.laatsteGoed);e.textContent="Bijgewerkt met Google om "+d.getHours()+":"+("0"+d.getMinutes()).slice(-2)+"."}
+  else e.textContent="";
 }
 document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&Date.now()-sync.laatsteOphaal>20000)synchroniseer()});
 window.addEventListener("pageshow",function(e){if(e.persisted&&Date.now()-sync.laatsteOphaal>20000)synchroniseer()});
@@ -565,12 +781,13 @@ window.addEventListener("online",function(){synchroniseer()});
 setInterval(function(){if(document.visibilityState==="visible"&&Date.now()-sync.laatsteOphaal>170000)synchroniseer()},30000);
 
 /* ---------- start ---------- */
-laad();huidig();bewaar();
-maat();heel();toon();
+laad();zorgDag();huidig();if(st.modus==="wijs"&&!st.wijs)nieuwRondje();bewaar();
+maat();heel();
+(function(){var w=wijsStaat(),xy=null;if(w&&w.toon!==null)xy=plaatsen[plaatsOpNaam[w.antw[w.toon].n]].xy;else if(!w&&huidig().klaar)xy=plaatsen[huidig().doel].xy;if(xy){var z=zichtOp(xy,17);zicht.s=z.s;zicht.x=z.x;zicht.y=z.y}})();
+toon();
 var breedte=window.innerWidth;
 window.addEventListener("resize",function(){if(Math.abs(window.innerWidth-breedte)<2&&doek.width)return;breedte=window.innerWidth;maat();heel();teken()});
-// na middernacht vanzelf de nieuwe dagstad
-setInterval(function(){if(st.dag&&st.dag.datum!==vandaag()){huidig();bewaar();if(st.modus==="dag"){heel();toon()}}},60000);
+setInterval(function(){if(st.dag&&st.dag.datum!==vandaag()){zorgDag();bewaar();if(st.modus==="dag"){heel();toon()}}},60000);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(teken);
 setTimeout(synchroniseer,50);
 })();

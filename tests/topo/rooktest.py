@@ -38,7 +38,17 @@ async def main():
     offA={"v":False};offB={"v":False}
     a,ea=await apparaat(br,{"width":768,"height":1024},"Ramon",offA)
     b,eb=await apparaat(br,{"width":390,"height":800},"Sanne",offB)
-    doel=await a.evaluate("TOPO.plaatsen[TOPO.doelen[JSON.parse(localStorage.getItem('topo-spel-v1')).dag.doel].i][0]")
+    doel=await a.evaluate("TOPO.plaatsen[JSON.parse(localStorage.getItem('topo-spel-v1')).dag.doel][0]")
+    # opwarmer: de iPad wijst drie plaatsen aan, de telefoon ziet daarna meteen de stad van de dag
+    check(await a.is_visible(".vraag .plaatsnaam"),"de dag begint met de opwarmer")
+    box=await a.eval_on_selector("#kaart","e=>{var r=e.getBoundingClientRect();return [r.x,r.y,r.width,r.height]}")
+    for k in range(3):
+        await a.touchscreen.tap(box[0]+box[2]*(0.4+0.1*k),box[1]+box[3]*0.5);await a.wait_for_timeout(900)
+        check(await a.is_visible(".oordeel"),"opwarmer %d: oordeel na tik (%s)"%(k+1,(await a.text_content(".uitslag p:nth-child(2)"))))
+        await a.click(".uitslag .knop.hoofd");await a.wait_for_timeout(300)
+    check(await a.is_visible("#invoer"),"na de opwarmer: invoer voor de stad van de dag")
+    await a.wait_for_timeout(1500);await sync(b)
+    check(await b.is_visible("#invoer"),"telefoon slaat de al gedane opwarmer over")
     andere=[n for n in ["Amsterdam","Groningen","Maastricht","Middelburg","Enschede","Den Helder"] if n!=doel]
     await gok(a,andere[0]);await gok(a,andere[1]);await a.click("#hintKnop");await a.wait_for_timeout(1500)
     await sync(b)
@@ -56,17 +66,32 @@ async def main():
     check(andere[4] in await gokken(b),"offline gok komt later toch bij de telefoon")
     # winnen op de telefoon
     await gok(b,doel);await b.wait_for_timeout(1500);await sync(a)
-    check(not await a.is_hidden("#gevonden"),"iPad ziet dat de stad gevonden is")
+    check("gevonden" in (await a.text_content("#kop")).lower(),"iPad ziet dat de stad gevonden is")
     sa=(await a.inner_text("#scores"));sb=(await b.inner_text("#scores"))
     check(sa==sb,"scores op beide apparaten gelijk")
     check("1 / 1" in sa,"dagstad telt één keer")
     srv=json.loads(urllib.request.urlopen("http://localhost:8098/stand").read())
     rijen=srv["rijen"][1:]
-    check(len(rijen)==1 and rijen[0][3]==doel and rijen[0][6]=="gewonnen" and rijen[0][7]=="Sanne","rij in de sheet: "+json.dumps(rijen[0][:8] if rijen else None))
+    dagrij=[r for r in rijen if r[2]=="dag"];opw=[r for r in rijen if r[2]=="opwarmer"]
+    check(len(dagrij)==1 and dagrij[0][3]==doel and dagrij[0][6]=="gewonnen" and dagrij[0][7]=="Sanne","dagrij in de sheet: "+json.dumps(dagrij[0][:8] if dagrij else None))
+    check(len(opw)==1 and opw[0][6]=="klaar" and " km" in opw[0][8],"opwarmer in de sheet: "+json.dumps(opw[0][:9] if opw else None))
     # vrij spel op de iPad, telefoon volgt
-    await a.click("#gevonden .knop.hoofd");await a.wait_for_timeout(1200);await gok(a,"Utrecht");await a.wait_for_timeout(1200)
+    await a.screenshot(path="/tmp/topo-gevonden.png")
+    await a.click("#onder .uitslag .knop.hoofd");await a.wait_for_timeout(1200);await gok(a,"Utrecht");await a.wait_for_timeout(1200)
     await b.click("#modusVrij");await sync(b)
     check("Utrecht" in await gokken(b),"vrij spel loopt ook gelijk op")
+    # aanwijzen: rondje van vijf op de telefoon, uitslag en rij in de sheet
+    await b.click("#modusWijs");await b.wait_for_timeout(300)
+    bb=await b.eval_on_selector("#kaart","e=>{var r=e.getBoundingClientRect();return [r.x,r.y,r.width,r.height]}")
+    for k in range(5):
+        await b.touchscreen.tap(bb[0]+bb[2]*0.5,bb[1]+bb[3]*(0.3+0.1*k));await b.wait_for_timeout(900)
+        await b.click(".uitslag .knop.hoofd");await b.wait_for_timeout(300)
+    t=await b.inner_text("#onder");check("van de 500 punten" in t,"rondje aanwijzen klaar: "+t.split(chr(10))[0])
+    await b.wait_for_timeout(1500);await sync(b);await sync(a)
+    srv=json.loads(urllib.request.urlopen("http://localhost:8098/stand").read())
+    check(any(r[2]=="aanwijzen" for r in srv["rijen"][1:]),"aanwijsrondje in de sheet")
+    check(("beste rondje" in await a.inner_text("#scores")) and (await a.inner_text("#scores"))==(await b.inner_text("#scores")),"scores met aanwijzen op beide gelijk")
+    await b.click("#modusVrij");await b.wait_for_timeout(300)
     # herladen: meteen spelbaar uit eigen geheugen, zonder op Google te wachten
     offB["v"]=True;await b.reload();await b.wait_for_timeout(600)
     check("Utrecht" in await gokken(b),"na herladen zonder internet staat alles er nog")
