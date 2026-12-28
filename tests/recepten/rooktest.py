@@ -29,7 +29,7 @@ async def pagina(br,vp):
 async def schermen(br,vp,tag):
     pg,errs=await pagina(br,vp)
     rid=await pg.evaluate("D.recepten[0].id")
-    for r in ["vanavond","weekmenu","recepten","recept/"+rid,"koken/"+rid,"lijst","kast","weekboodschappen","rondje","ranglijst","instellingen","bewerk/"+rid,"bewerk/nieuw"]:
+    for r in ["vanavond","weekmenu","recepten","recept/"+rid,"koken/"+rid,"lijst","smaakmakers","weekboodschappen","kast","ranglijst","instellingen","bewerk/"+rid,"bewerk/nieuw"]:
         await pg.goto(B+"#"+r);await pg.wait_for_timeout(500)
         w=await pg.evaluate("[document.documentElement.scrollWidth,innerWidth]")
         check(w[0]<=w[1],f"{tag} {r}: geen zijwaarts scrollen")
@@ -118,9 +118,24 @@ async def functies(br):
     check(await pg.locator(".tabbalk .tab").count()==5,"onderbalk met vijf knoppen");await pg.goto(B+"#vanavond");await pg.wait_for_timeout(400)
     await pg.evaluate("startBoodschappen()");await pg.wait_for_timeout(600)
     check(await pg.evaluate("wbStap")==3 and await pg.locator(".wb-zet").count()==1,"boodschappen: meteen de weeklijst, geen check")
-    # kast: in huis / op, en wat op is komt alleen op de lijst als een gerecht het nodig heeft
+    # geen voorraad meer: oude adressen gaan naar Smaakmakers; vers staat aan, smaakmakers niet
     await pg.goto(B+"#kast");await pg.wait_for_timeout(500)
-    check(await pg.locator(".kast-seg").count()>0,"kast: knoppen 'In huis' en 'Op'")
+    check(await pg.evaluate("location.hash")=="#smaakmakers","voorraad: oud adres gaat naar Smaakmakers")
+    await pg.evaluate("""async()=>{await post({action:'recept_opslaan',persoon:'Ramon',basisVersie:'',recept:{id:'rsmaaktest1',titel:'Smaaktest curry',personen:3,tijd:20,tags:'curry',ingredienten:[{hoeveelheid:'2',eenheid:'st',naam:'courgette'},{hoeveelheid:'1',eenheid:'el',naam:'garam masala'},{hoeveelheid:'2',eenheid:'el',naam:'bruine miso'},{hoeveelheid:'1',eenheid:'st',naam:'limoen'},{hoeveelheid:'300',eenheid:'g',naam:'basmatirijst'}],stappen:[{tekst:'Bak alles.'}]}});await post({action:'weekmenu_zet',id:'wsmaaktest1',datum:plusDagen(vandaag(),1),receptId:'rsmaaktest1',personen:2});await laad(true);render()}""")
+    await pg.wait_for_timeout(600)
+    r=await pg.evaluate("lijstRijen([{receptId:'rsmaaktest1',f:1}]).rijen.map(x=>[x.item.naam.toLowerCase(),x.aan||/staat al/.test(x.noot)&&!x.smaak])")
+    aan={n for n,a in r if a};uit={n for n,a in r if not a}
+    check(aan=={"courgette","limoen"} and len(uit)==3,f"lijst: vers aan, smaakmakers uit {sorted(aan)}")
+    await pg.goto(B+"#smaakmakers");await pg.wait_for_timeout(500)
+    rij=pg.locator(".smaak-rij",has_text="aram masala")
+    check(await rij.count()==1 and "morgen" in (await rij.inner_text()).lower(),"smaakmakers: garam masala met de dag erbij")
+    await rij.click();await pg.wait_for_timeout(400)
+    check(await pg.evaluate("D.boodschappen.some(b=>/garam masala/i.test(b.naam)&&b.winkel==='AH'&&b.status==='open')"),"smaakmakers: 'Op' zet het op de AH-lijst")
+    await rij.click();await pg.wait_for_timeout(400)
+    check(not await pg.evaluate("D.boodschappen.some(b=>/garam masala/i.test(b.naam)&&b.status==='open')"),"smaakmakers: nog eens tikken haalt het eraf")
+    await pg.evaluate("afronden('rsmaaktest1',1,D.weekmenu.find(w=>w.receptId==='rsmaaktest1'))");await pg.wait_for_timeout(500)
+    check("voorraad" not in (await pg.locator("#modal").inner_text()).lower() and await pg.evaluate("D.weekmenu.find(w=>w.receptId==='rsmaaktest1').gekookt==='ja'"),"na het koken: meteen het cijfer, geen voorraadvragen")
+    await pg.evaluate("modalOpen&&modalOpen.sluit()");await pg.wait_for_timeout(200)
     # boodschappenlijst (To Do-stijl, winkelacties, winkelstand)
     await pg.goto(B+"#lijst");await pg.wait_for_timeout(500)
     await pg.locator(".todo-toevoegen input").fill("2 citroenen");await pg.keyboard.press("Enter");await pg.wait_for_timeout(300)
@@ -138,8 +153,7 @@ async def functies(br):
     # restjes
     await pg.evaluate("""async()=>{await post({action:'product_opslaan',persoon:'Ramon',product:{naam:'Broccoli',synoniemen:'broccoli',soort:'telbaar',verpakking:'st',aantal:2,plek:'koelkast',afdeling:'Groente & fruit',houdbaarTot:plusDagen(vandaag(),2)}});await post({action:'recept_opslaan',persoon:'Ramon',basisVersie:'',recept:{id:'rrsttest01',titel:'Restjestest broccoli',personen:3,tijd:20,tags:'restjes',ingredienten:[{hoeveelheid:'1',eenheid:'st',naam:'broccoli',schalen:'ja'}],stappen:[{tekst:'Rooster.',timer:''}]}});await laad(true)}""")
     await pg.goto(B+"#weekmenu");await pg.wait_for_timeout(600)
-    check(await pg.locator(".over-strook",has_text="Broccoli").count()==1,"restjes: 'Blijft over' toont de broccoli")
-    await pg.locator(".over-strook button").click();await pg.wait_for_timeout(300)
+    await pg.evaluate("restjesDialoog(null)");await pg.wait_for_timeout(300)
     check(await pg.locator("#modal .mp-keus",has_text="Restjestest broccoli").count()==1,"restjes: app stelt zelf een recept voor")
     await pg.evaluate("modalOpen&&modalOpen.sluit()");await pg.wait_for_timeout(200)
     # kookwekker
@@ -157,24 +171,6 @@ async def functies(br):
     await pg.evaluate("window.dispatchEvent(new Event('online'))");await pg.wait_for_timeout(2000);await pg.evaluate("laad()");await pg.wait_for_timeout(1000)
     check(await pg.evaluate("D.boodschappen.some(b=>b.naam==='Rooktestcitroen')"),"wachtrij wordt verstuurd zodra er weer wifi is")
     # Rondje voorraad: plekken, Op met lijstregel, 'De rest klopt'
-    await pg.goto(B+"#rondje");await pg.wait_for_timeout(500)
-    check(await pg.locator(".rondje-plek").count()==6,"rondje: zes plekken")
-    await pg.goto(B+"#rondje/kast");await pg.wait_for_timeout(500)
-    rij=pg.locator(".rondje-rij").first
-    await rij.get_by_role("button",name="Op",exact=True).click();await pg.wait_for_timeout(400)
-    check(await pg.locator(".rondje-lijstregel").count()>=1,"rondje: bij 'Op' staat of het op de lijst komt")
-    voor_t=await pg.locator(".rondje-lijstregel").first.inner_text()
-    await pg.locator(".rondje-lijstregel").first.click();await pg.wait_for_timeout(400)
-    na_t=await pg.locator(".rondje-lijstregel").first.inner_text()
-    check(("Staat op de lijst" in na_t)!=("Staat op de lijst" in voor_t),"rondje: omzetten naar de lijst werkt")
-    await pg.locator(".rondje-toevoegen input").fill("Claudetest saffraan");await pg.keyboard.press("Enter");await pg.wait_for_timeout(500)
-    check(await pg.evaluate("D.producten.some(p=>p.naam==='Claudetest saffraan')"),"rondje: iets nieuws toevoegen")
-    await pg.locator(".rondje-acties .knop").click();await pg.wait_for_timeout(1200)
-    check(await pg.evaluate("location.hash==='#rondje'&&!!(D.rondjes&&D.rondjes.kast)"),"rondje: 'De rest klopt' sluit de plek af")
-    await pg.goto(B+"#rondje/koelkast");await pg.wait_for_timeout(400)
-    await pg.locator(".rondje-toevoegen input").fill("Claudetest kipdij");await pg.keyboard.press("Enter");await pg.wait_for_timeout(600)
-    await pg.locator(".rondje-rij",has_text="Claudetest kipdij").locator(".rondje-verplaats").click();await pg.wait_for_timeout(600)
-    check(await pg.evaluate("D.producten.some(p=>p.naam==='Claudetest kipdij'&&p.plek==='vriezer')"),"rondje: van koelkast naar vriezer")
     check(not errs,f"functies: geen JavaScript-fouten {errs[:2]}")
 async def main():
     async with async_playwright() as p:

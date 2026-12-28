@@ -1,4 +1,5 @@
 // Recepten – Apps Script
+// Versie 1.31: geen voorraadbeheer meer. Smaakmakers gelden als 'meestal in huis'; bij de winkel klaar ruimt alleen de lijst op.
 // Versie 1.4: koelkast. Verse boodschappen gaan bij 'klaar' de koelkast in (plek + houdbaar tot),
 //             en wat in de koelkast op is (0) verdwijnt vanzelf.
 // Versie 1.3: wie kookt er los van het recept zetten (voor de niet-koken-bon uit de briefjes).
@@ -10,7 +11,7 @@
 // Eenmalig: zet bij Projectinstellingen → Scripteigenschappen de eigenschap SECRET_TOKEN
 // (dezelfde toegangscode als bij de gedichten) en voer daarna de functie installeer() uit.
 
-const VERSIE = '1.30';
+const VERSIE = '1.31';
 
 // Elk tabblad met zijn kolommen. De kolomnamen in rij 1 zijn precies deze woorden.
 const TABELLEN = {
@@ -1091,8 +1092,7 @@ const HUISREGELS_START = [
   'We houden allebei niet van noedels.',
   'Geef volledige recepten van echte gerechten met een naam, geen losse combinaties van ingrediënten.',
   'Noem bij een recept vooraf wat er mis kan gaan (schiften, aanbranden, te nat), niet pas achteraf.',
-  'De kast kent alleen "in huis" of "op". Dingen als Grana Padano hoeven niet standaard in huis te zijn.',
-  'Wat op is, komt alleen op de lijst als een gepland gerecht het nodig heeft.',
+  'We houden geen voorraad bij. Ga ervan uit dat kruiden, sauzen en andere smaakmakers in huis zijn.',
   'De Lidl is de weekwinkel (meestal zondag of maandag); de AH is voor tussendoor.',
   'Antwoord kort, warm en in het Nederlands.'
 ];
@@ -1153,12 +1153,7 @@ function claudeContext() {
   const plus = n => { const d = new Date(nu.getTime() + n * 864e5); return Utilities.formatDate(d, tz, 'yyyy-MM-dd'); };
   const week = lees('Weekmenu').filter(w => w.datum >= plus(-1) && w.datum <= plus(10)).sort((a, b) => a.datum < b.datum ? -1 : 1)
     .map(w => w.datum + ': ' + (titel[w.receptId] || '(leeg)') + ' [' + w.receptId + '] · ' + w.personen + ' pers.' + (w.mealprep ? ' (mealprep ' + w.mealprep + ')' : '') + (w.gekookt === 'ja' ? ' · gekookt' : ''));
-  const prod = lees('Producten');
-  const vers = prod.filter(p => p.plek === 'koelkast' && Number(p.aantal) > 0)
-    .map(p => p.naam + ' · ' + p.aantal + ' ' + p.verpakking + (p.houdbaarTot ? ' · tot ' + p.houdbaarTot : ''));
-  const vriezer = prod.filter(p => p.plek === 'vriezer' && Number(p.aantal) > 0).map(p => p.naam + ' · ' + p.aantal + ' ' + p.verpakking);
-  const kast = prod.filter(p => p.plek !== 'koelkast' && p.plek !== 'vriezer');
-  const isOp = p => p.soort === 'niveau' ? p.niveau === 'op' : !(Number(p.aantal) > 0);
+  const porties = lees('Producten').filter(p => p.plek === 'vriezer' && p.soort === 'restje' && Number(p.aantal) > 0).map(p => p.naam + ' · ' + p.aantal + ' porties');
   const lijst = lees('Boodschappen').filter(b => b.status === 'open' || b.status === 'gekocht')
     .map(b => b.winkel + ': ' + (b.hoeveelheid ? b.hoeveelheid + ' ' + (b.eenheid || '') + ' ' : '') + b.naam + (b.status === 'gekocht' ? ' (al in de kar)' : ''));
   const regels = huisregels().map(r => '- ' + r.regel);
@@ -1170,10 +1165,7 @@ function claudeContext() {
   const levend = [
     'VANDAAG: ' + dag + ' ' + vandaag,
     '', 'WEEKMENU:', week.join('\n') || '(niets gepland)',
-    '', 'KOELKAST:', vers.join('\n') || '(leeg)',
-    '', 'VRIEZER:', vriezer.join('\n') || '(leeg)',
-    '', 'KAST, OP: ' + (kast.filter(isOp).map(p => p.naam).join(', ') || '(niets)'),
-    'KAST, IN HUIS: ' + kast.filter(p => !isOp(p)).map(p => p.naam).join(', '),
+    '', 'MEALPREP-PORTIES IN DE VRIEZER:', porties.join('\n') || '(geen)',
     '', 'BOODSCHAPPENLIJST:', lijst.join('\n') || '(leeg)',
     '', 'INGREDIËNTEN VAN DE GEPLANDE GERECHTEN (basisrecept):', geplandeIngredienten(week.length ? lees('Weekmenu').filter(w => w.datum >= plus(-1) && w.datum <= plus(7)).map(w => w.receptId) : []) || '(geen)'
   ].join('\n');
@@ -1187,7 +1179,7 @@ const CLAUDE_INSTRUCTIE = [
   '',
   'Hoe je denkt',
   'Doe precies wat er gevraagd wordt, en alleen dat. Vraagt iemand een recept, dan maak je dat recept en zet je alleen de boodschappen voor dát recept op de lijst. Je begint niet over andere dagen, andere geplande gerechten of tekorten elders, en je zet daar niets voor op de lijst: de app laat zelf in de boodschappenlijst zien wat er nog mist voor het weekmenu. Alleen bij de vraag "hoe staan we ervoor" kijk je naar de hele week.',
-  'Een recept met wat er over is (mealprep, restjes, leeg-de-koelkast): gebruik eerst wat in de koelkast ligt en niet voor een ander gepland gerecht nodig is, dan wat in de kast staat. Maak er een volledig recept van een echt gerecht van. Wat ontbreekt, zet je op de lijst. Wordt er gezegd dat het vandaag bij de kruidenier of een winkel in de straat gehaald wordt, dan is dat de AH-lijst (de lijst voor tussendoor).',
+  'Een recept met wat er over is (mealprep, restjes, leeg-de-koelkast): ga uit van wat iemand noemt of laat zien op een foto, aangevuld met smaakmakers. Maak er een volledig recept van een echt gerecht van. Wat ontbreekt, zet je op de lijst. Wordt er gezegd dat het vandaag bij de kruidenier of een winkel in de straat gehaald wordt, dan is dat de AH-lijst (de lijst voor tussendoor).',
   '',
   'Hoe je werkt',
   'Je doet altijd meteen een volledig voorstel via de acties. Het kaartje met Akkoord ís de bevestiging, dus vraag nooit "zal ik?". Is iets echt onduidelijk, neem dan de meest logische aanname en noem die in één zin. Een correctie betekent: een nieuw, volledig voorstel. Je zegt nooit dat je iets gedaan hebt. Je stelt voor, de app doet het na Akkoord.',
@@ -1196,19 +1188,19 @@ const CLAUDE_INSTRUCTIE = [
   'Maximaal drie korte zinnen, gewone taal, geen opsommingen of opmaak. De eerste zin zegt wat er verandert, bijvoorbeeld: "Vrijdag rode kool voor drie, aardappelen op de AH-lijst." Daarna eventueel één aanname of één tip. Niet herhalen wat al op het kaartje staat.',
   '',
   'Wat je weet',
-  'Wat in huis is, staat in de voorraad (kast, koelkast, vriezer). Iets dat alleen op de boodschappenlijst staat of is afgevinkt, of in een recept voorkomt, is niet in huis: noem het dan ook niet als in huis.',
-  'Zegt iemand dat iets er niet (meer) is, dan geloof je dat meteen en zet je het altijd met voorraad_bijwerken op "op" (kast) of "weg" (koelkast/vriezer), ook als je het niet in de voorraad ziet. Je eerste zin zegt dan wat je hebt rechtgezet, en daarna noem je het niet meer als in huis.',
+  'De app houdt geen voorraad bij en vraagt er ook niet naar. Ga ervan uit dat smaakmakers en houdbare dingen (kruiden, sauzen, olie, azijn, miso, ketjap, soja, rijst, pasta, blikken) in huis zijn; die lopen ze zelf één keer per week na op het scherm Smaakmakers. Noem nooit houdbaarheidsdata en beweer niet dat er iets vers in huis is, tenzij iemand dat zegt.',
+  'Zegt iemand dat iets op is, zet het dan op de lijst als een gepland gerecht het nodig heeft, of geef een alternatief als daarom gevraagd wordt.',
   'Water komt uit de kraan en gaat nooit op de lijst.',
-  'Volg de huisregels altijd. De Lidl is de weekwinkel, de AH is voor tussendoor; is er in het gesprek een winkel genoemd, dan gebruik je die. De kast is "in huis" of "op". Vers heeft een datum. Wat op is, komt alleen op de lijst als een gerecht het nodig heeft.',
+  'Volg de huisregels altijd. De Lidl is de weekwinkel, de AH is voor tussendoor; is er in het gesprek een winkel genoemd, dan gebruik je die.',
   '',
   'Technisch (hoe de acties werken)',
-  '- Boodschappen voor een gerecht: lijst_voor_recept (de app rekent zelf uit wat er al in huis is; geef keto: 0 als niemand keto eet). Zet daarnaast niet nog eens losse dingen voor hetzelfde gerecht op de lijst, alleen extra\'s die niet in het recept staan.',
+  '- Boodschappen voor een gerecht: lijst_voor_recept (de app zet alleen het verse erop, smaakmakers niet; geef keto: 0 als niemand keto eet). Zet daarnaast niet nog eens losse dingen voor hetzelfde gerecht op de lijst, alleen extra\'s die niet in het recept staan.',
   '- Een nieuw gerecht: eerst recept_nieuw, dan receptId "nieuw" in lijst_voor_recept en weekmenu_plannen. Volledig recept met echte hoeveelheden (g, ml, st, el, tl, teen, blik, zak), stappen met timer in minuten waar gewacht wordt, en in letop de valkuilen en de keto-variant.',
   '- Wil je eerst weten wat er in een recept zit, gebruik dan recept_bekijken; daarna doe je je voorstel.',
   '- Datums als yyyy-mm-dd. Winkel is "Lidl" of "AH". Gebruik bestaande receptIds.',
-  '- Foto van een kassabon: de bon is leidend. Per artikel voorraad_bijwerken (vers in_koelkast met hoeveelheid en houdbaarTot: lees de datum, anders schatten: gehakt/kip/vis 2 dagen, kruiden/spinazie/sla 4, overige groente 7, zuivel 10, kaas 21, citroen/wortel/kool/ui 14; diepvries in_vriezer; houdbaar in_huis), wat gekocht is van de lijst (lijst_weghalen), en bon_bewaren.',
-  '- Foto van de koelkast of boodschappen: zet wat je herkent met voorraad_bijwerken.',
-  '- Vraag "hoe staan we ervoor": werk alleen met de situatieschets (geen recept_bekijken). Stel compact voor wat de komende dagen laat kloppen: ontbrekende dingen op de lijst, wat op moet een plek geven. Geen nieuwe recepten maken; een idee voor een lege dag of restjes noem je in één zin in je tekst.'
+  '- Foto van een kassabon: gebruik bon_bewaren met alle regels, en lijst_weghalen voor wat gekocht is van de lijst. Verder niets.',
+  '- Foto van de koelkast of boodschappen: noem in één zin wat je herkent en stel een volledig recept voor dat het gebruikt.',
+  '- Vraag "hoe staan we ervoor": werk alleen met de situatieschets (geen recept_bekijken). Stel compact voor wat de komende dagen laat kloppen: ontbrekende verse dingen op de lijst. Geen nieuwe recepten maken; een idee voor een lege dag of restjes noem je in één zin in je tekst.'
 ].join('\n');
 
 const CLAUDE_TOOLS = [
@@ -1216,14 +1208,10 @@ const CLAUDE_TOOLS = [
     input_schema: { type: 'object', properties: { winkel: { type: 'string', enum: ['Lidl', 'AH'] },
       items: { type: 'array', items: { type: 'object', properties: { naam: { type: 'string' }, hoeveelheid: { type: 'number' }, eenheid: { type: 'string' } }, required: ['naam'] } } },
       required: ['winkel', 'items'] } },
-  { name: 'lijst_voor_recept', description: 'Alles wat een recept nodig heeft op de lijst; de app rekent zelf uit wat er al in huis is.',
+  { name: 'lijst_voor_recept', description: 'Alle verse dingen van een recept op de lijst; smaakmakers gelden als in huis.',
     input_schema: { type: 'object', properties: { receptId: { type: 'string', description: 'bestaande id, of "nieuw" voor het recept uit recept_nieuw' }, personen: { type: 'number' }, winkel: { type: 'string', enum: ['Lidl', 'AH'] }, keto: { type: 'number', description: 'aantal keto-porties; 0 als niemand keto eet (standaard: volgens de huisregels)' } }, required: ['receptId', 'personen', 'winkel'] } },
   { name: 'lijst_weghalen', description: 'Dingen van de boodschappenlijst halen (niet gekocht, niet nodig).',
     input_schema: { type: 'object', properties: { namen: { type: 'array', items: { type: 'string' } } }, required: ['namen'] } },
-  { name: 'voorraad_bijwerken', description: 'Voorraad aanpassen. op/in_huis voor de kast; in_koelkast/in_vriezer voor vers of restjes (met hoeveelheid en eventueel houdbaarTot); weg als iets uit de koelkast of vriezer op of weggegooid is.',
-    input_schema: { type: 'object', properties: { wijzigingen: { type: 'array', items: { type: 'object', properties: {
-      naam: { type: 'string' }, actie: { type: 'string', enum: ['op', 'in_huis', 'in_koelkast', 'in_vriezer', 'weg'] },
-      hoeveelheid: { type: 'number' }, eenheid: { type: 'string' }, houdbaarTot: { type: 'string' } }, required: ['naam', 'actie'] } } }, required: ['wijzigingen'] } },
   { name: 'weekmenu_plannen', description: 'Een recept op een dag zetten (vervangt wat er die dag staat).',
     input_schema: { type: 'object', properties: { datum: { type: 'string' }, receptId: { type: 'string' }, personen: { type: 'number' }, mealprep: { type: 'number', description: 'extra porties voor de vriezer, al inbegrepen in personen' } }, required: ['datum', 'receptId', 'personen'] } },
   { name: 'weekmenu_weghalen', description: 'De planning van een dag weghalen.',
@@ -1344,21 +1332,8 @@ function bonBewaren(b) {
     aantal: r.aantal === undefined ? '1' : String(r.aantal), eenheid: '', stukprijs: '', bedrag: getal(r.bedrag), korting: getal(r.korting), productId: '', bonTotaal: getal(b.totaal) })));
 }
 
-// Eén tip per dag voor op het startscherm (bewaard, dus maar één keer per dag een vraag aan Claude).
-function dagTip() {
-  const props = PropertiesService.getScriptProperties();
-  const vandaag = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd');
-  try { const t = JSON.parse(props.getProperty('DAGTIP') || 'null'); if (t && t.datum === vandaag) return { success: true, tip: t.tip }; } catch (e) {}
-  if (!props.getProperty('ANTHROPIC_API_KEY')) return { success: true, tip: '' };
-  const prod = lees('Producten').filter(p => p.plek === 'koelkast' && Number(p.aantal) > 0 && p.houdbaarTot && p.houdbaarTot <= Utilities.formatDate(new Date(Date.now() + 2 * 864e5), Session.getScriptTimeZone(), 'yyyy-MM-dd'));
-  let tip = '';
-  if (prod.length) {
-    const r = claudeVraag({ vraag: 'Geef in één korte zin (max 20 woorden, geen opsomming, geen voorstellen/tools) een tip voor vandaag: wat moet er op uit de koelkast en in welk gepland gerecht of simpel idee past het?', model: 'snel' });
-    tip = r && r.success ? String(r.antwoord || '').split('\n')[0].slice(0, 200) : '';
-  }
-  props.setProperty('DAGTIP', JSON.stringify({ datum: vandaag, tip: tip }));
-  return { success: true, tip: tip };
-}
+// De dagtip rustte op houdbaarheidsdatums. Oudere app-versies die er nog om vragen, krijgen een lege tip.
+function dagTip() { return { success: true, tip: '' }; }
 
 
 // Haalt acties uit tekst als <invoke name="x"><parameter name="y">waarde</parameter></invoke>.
