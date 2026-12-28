@@ -1052,7 +1052,7 @@ svg.innerHTML=`
 return svg;
 }
 
-const APP_VERSION="1.30.1";
+const APP_VERSION="1.30.2";
 // Plak hier de web-app-URL van het Recepten Apps Script (eindigt op /exec):
 const RECEPTEN_URL="https://script.google.com/macros/s/AKfycbxDoDzE2EqPLyzmtx573RPd7PWPYOGITEXFY9zDIcUCjJuRsmNN4Ba7uvyI1Bb1Iz9niA/exec";
 
@@ -2838,7 +2838,8 @@ async function bowlInplannen(id,datum,plek){
 if(plek&&plek.soort==="verplaats"){
 const w=plek.w;
 await post({action:"weekmenu_zet",id:w.id,datum:plek.naar,receptId:w.receptId,kok:w.kok,personen:w.personen,erbij:w.erbij||""});
-D.weekmenu=D.weekmenu.filter(x=>x.id!==w.id&&x.datum!==plek.naar).concat([Object.assign({},w,{datum:plek.naar,gekookt:"",opLijst:""})]);
+D.weekmenu=D.weekmenu.filter(x=>x.id!==w.id&&x.datum!==plek.naar).concat([Object.assign({},w,{datum:plek.naar,gekookt:""})]);
+if(w.opLijst==="ja")post({action:"weekmenu_status",id:w.id,opLijst:"ja"});
 }
 const oud=weekmenuOp(datum);
 const wid=oud&&!(plek&&plek.soort==="verplaats")&&IX.recept[oud.receptId]&&isBowl(IX.recept[oud.receptId])?oud.id:nieuwId("w");
@@ -2902,7 +2903,7 @@ x.voor.push({w:w,maat:rj.maat});
 });
 return Object.keys(uit).map(k=>uit[k]);
 }
-function smaakOpLijst(it){return D.boodschappen.find(b=>(b.status==="open"||b.status==="gekocht")&&((it.productId&&b.productId===it.productId)||kastNorm(b.naam)===kastNorm(it.naam)))}
+function smaakOpLijst(it){const vers=Date.now()-864e5;return D.boodschappen.find(b=>(b.status==="open"||(b.status==="gekocht"&&(Number(b.gekochtOp)||0)>vers))&&((it.productId&&b.productId===it.productId)||kastNorm(b.naam)===kastNorm(it.naam)))}
 function smaakmakersView(m){
 m.appendChild(el("div",{class:"datum",text:"één keer nalopen op boodschappendag"}));
 m.appendChild(el("h1",{text:"Smaakmakers"}));
