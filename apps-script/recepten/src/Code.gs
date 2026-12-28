@@ -11,7 +11,7 @@
 // Eenmalig: zet bij Projectinstellingen → Scripteigenschappen de eigenschap SECRET_TOKEN
 // (dezelfde toegangscode als bij de gedichten) en voer daarna de functie installeer() uit.
 
-const VERSIE = '1.32';
+const VERSIE = '1.33';
 
 // Elk tabblad met zijn kolommen. De kolomnamen in rij 1 zijn precies deze woorden.
 const TABELLEN = {
@@ -1200,7 +1200,7 @@ const CLAUDE_INSTRUCTIE = [
   '- Personen: in weekmenu_plannen en lijst_voor_recept is het aantal eters, dus Ramon en Sanne samen = 2; elke gast is 1 erbij en mealprep-porties tel je erbij op. De app maakt daar zelf 3,5 porties van. In recept_nieuw is personen het aantal porties waarvoor de hoeveelheden gelden: 3.5.',
   '- Datums als yyyy-mm-dd. Winkel is "Lidl" of "AH". Gebruik bestaande receptIds.',
   '- Foto van een kassabon: gebruik bon_bewaren met alle regels, en lijst_weghalen voor wat gekocht is van de lijst. Verder niets.',
-  '- Foto van de koelkast of boodschappen: noem in één zin wat je herkent en stel een volledig recept voor dat het gebruikt.',
+  '- Foto van restjes of de koelkast: noem in één zin wat je herkent, maak met recept_nieuw een volledig recept dat het opmaakt en zet het met weekmenu_plannen op vandaag, tenzij iemand een andere dag noemt.',
   '- Vraag "hoe staan we ervoor": werk alleen met de situatieschets (geen recept_bekijken). Stel compact voor wat de komende dagen laat kloppen: ontbrekende verse dingen op de lijst. Geen nieuwe recepten maken; een idee voor een lege dag of restjes noem je in één zin in je tekst.'
 ].join('\n');
 

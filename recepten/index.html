@@ -1052,7 +1052,7 @@ svg.innerHTML=`
 return svg;
 }
 
-const APP_VERSION="1.30.0";
+const APP_VERSION="1.30.1";
 // Plak hier de web-app-URL van het Recepten Apps Script (eindigt op /exec):
 const RECEPTEN_URL="https://script.google.com/macros/s/AKfycbxDoDzE2EqPLyzmtx573RPd7PWPYOGITEXFY9zDIcUCjJuRsmNN4Ba7uvyI1Bb1Iz9niA/exec";
 
@@ -1573,6 +1573,9 @@ const prod=productBijNaam(naam);
 return{vervang:Object.assign({},i,{hoeveelheid:p.hoeveelheid,eenheid:p.eenheid,naam:naam,notitie:noot,schalen:"ja",productId:prod?prod.id:(naam.toLowerCase()===String(i.naam).toLowerCase()?i.productId:""),afdeling:prod?prod.afdeling:raadAfdeling(naam)})};
 }
 // De ingrediënten zoals ze vandaag gelden: [{i, f, sleutel, keto, orig}]
+// Zalm is duur en telt per eter, niet per portie: met z'n tweeën 250 g in plaats van 440 g.
+// Recepten voor 3,5 porties zijn al voor jullie tweeën geschreven; oudere recepten rekenen 1 eter per portie.
+function zalmFactor(f,basis){const twee=portiesVoorPersonen(2),p=f*basis,eters=p>=twee?p-twee+2:p*2/twee;return eters/(Math.abs(basis-3.5)<.01?2:basis)}
 function effectieveIngredienten(rid,f,k){
 const r=IX.recept[rid];
 const p=Math.max(1,f*basisPersonen(r));
@@ -1581,7 +1584,9 @@ k=Math.max(0,Math.min(k||0,Math.ceil(p)));
 const eters=ketoEters();let kg=0;for(let n=0;n<k;n++)kg+=n<eters.length?portieGewicht(eters[n]):1;
 const deelKeto=Math.min(1,kg/p),deelGewoon=1-deelKeto;
 const uit=[];
+const fAlles=f;
 (IX.ingr[rid]||[]).forEach((i,n)=>{
+const f=/zalm/i.test(i.naam)?zalmFactor(fAlles,basisPersonen(r)):fAlles;
 const sk=splitsKeto(i.notitie);
 const basis=Object.assign({},i,{notitie:sk.noot});
 if(!sk.keto||k===0){uit.push({i:basis,f:f,sleutel:String(n),orig:i.naam});return}

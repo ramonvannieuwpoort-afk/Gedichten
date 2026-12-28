@@ -127,6 +127,8 @@ async def functies(br):
     aan={n for n,a in r if a};uit={n for n,a in r if not a}
     check(aan=={"courgette","limoen"} and len(uit)==3,f"lijst: vers aan, smaakmakers uit {sorted(aan)}")
     p=await pg.evaluate("[portiesVoorPersonen(2),portiesVoorPersonen(3),factorVanPlan({receptId:'rsmaaktest1',personen:'2'})*3,personenVoor('rsmaaktest1')]")
+    z=await pg.evaluate("[zalmFactor(3.5/3,3)*375,zalmFactor(4.5/3,3)*375,zalmFactor(1,3.5)*250]")
+    check([round(x) for x in z]==[250,375,250],f"zalm: 250 g met z'n tweeën, 375 g met een gast {z}")
     check([round(x,2) for x in p]==[3.5,4.5,3.5,2],f"porties: met z'n tweeën 3,5 {p}")
     await pg.goto(B+"#smaakmakers");await pg.wait_for_timeout(500)
     rij=pg.locator(".smaak-rij",has_text="aram masala")
