@@ -1052,7 +1052,7 @@ svg.innerHTML=`
 return svg;
 }
 
-const APP_VERSION="1.29.0";
+const APP_VERSION="1.30.0";
 // Plak hier de web-app-URL van het Recepten Apps Script (eindigt op /exec):
 const RECEPTEN_URL="https://script.google.com/macros/s/AKfycbxDoDzE2EqPLyzmtx573RPd7PWPYOGITEXFY9zDIcUCjJuRsmNN4Ba7uvyI1Bb1Iz9niA/exec";
 
@@ -1132,6 +1132,8 @@ function leesTijd(t){const m=String(t||"").match(/^(\d{2})-(\d{2})-(\d{4})(?: (\
 
 /* ---------- Instellingen ---------- */
 const inst=Object.assign({schaal:1,idle:60,handjes:true},leesJSON(INST_KEY,{}));
+// Eenmalig: oude portie-instelling van dit apparaat loslaten, zodat overal de nieuwe hoeveelheden gelden.
+if(inst.portieVersie!==2){delete inst.porties;inst.portieVersie=2;bewaarJSON(INST_KEY,inst)}
 function bewaarInst(){bewaarJSON(INST_KEY,inst)}
 function eigenaar(){const g=leesJSON(GEDICHTEN_INST,{});return MENSEN.indexOf(g.owner)!==-1?g.owner:""}
 function zetEigenaar(v){const g=leesJSON(GEDICHTEN_INST,{});g.owner=v;bewaarJSON(GEDICHTEN_INST,g)}
@@ -1342,9 +1344,9 @@ const HELE_DINGEN=/(^|\s)(ei|eieren|ui|uien|limoen|limoenen|citroen|citroenen|pa
 function basisPersonen(r){return Number(r&&r.personen)||2}
 const gekozenPersonen={};
 // Staat het gerecht gepland (vandaag of binnenkort, nog niet gekookt), dan geldt het aantal uit de planning: mealprep kookt dus meteen groot.
-function personenVoor(id){if(gekozenPersonen[id])return gekozenPersonen[id];const w=(D&&D.weekmenu||[]).filter(x=>x.receptId===id&&x.gekookt!=="ja"&&x.datum>=plusDagen(vandaag(),-1)).sort((a,b)=>a.datum<b.datum?-1:1)[0];return (w&&Number(w.personen))||basisPersonen(IX.recept[id])}
-// Niet iedereen eet evenveel: met z'n tweeën = Sanne + Ramon (standaard 1 + 1½ portie). Gasten tellen als 1.
-function portieGewicht(p){const g=inst.porties||{};const d={Sanne:1,Ramon:1.5};return Number(g[p]||d[p]||1)}
+function personenVoor(id){if(gekozenPersonen[id])return gekozenPersonen[id];const w=(D&&D.weekmenu||[]).filter(x=>x.receptId===id&&x.gekookt!=="ja"&&x.datum>=plusDagen(vandaag(),-1)).sort((a,b)=>a.datum<b.datum?-1:1)[0];return (w&&Number(w.personen))||2}
+// Niet iedereen eet evenveel: met z'n tweeën = Sanne + Ramon (standaard 1¼ + 2¼ = 3½ portie). Gasten tellen als 1.
+function portieGewicht(p){const g=inst.porties||{};const d={Sanne:1.25,Ramon:2.25};return Number(g[p]||d[p]||1)}
 function portiesVoorPersonen(n){n=Number(n)||0;if(n<2)return n;return MENSEN.reduce((t,p)=>t+portieGewicht(p),0)+(n-2)}
 function factorVoor(id){return portiesVoorPersonen(personenVoor(id))/basisPersonen(IX.recept[id])}
 function schaal(i,f){
@@ -1575,7 +1577,7 @@ function effectieveIngredienten(rid,f,k){
 const r=IX.recept[rid];
 const p=Math.max(1,f*basisPersonen(r));
 k=Math.max(0,Math.min(k||0,Math.ceil(p)));
-// Het keto-deel weegt zoveel als de porties van de keto-eters (Ramon eet 1½).
+// Het keto-deel weegt zoveel als de porties van de keto-eters (Ramon eet 2¼).
 const eters=ketoEters();let kg=0;for(let n=0;n<k;n++)kg+=n<eters.length?portieGewicht(eters[n]):1;
 const deelKeto=Math.min(1,kg/p),deelGewoon=1-deelKeto;
 const uit=[];
@@ -1599,7 +1601,7 @@ function weekmenuOp(datum){return D.weekmenu.find(w=>w.datum===datum&&w.receptId
 // Ook een dag zonder recept, waar alleen de kok al vaststaat (bijv. via een bon uit de briefjes).
 function dagPlan(datum){return weekmenuOp(datum)||D.weekmenu.find(w=>w.datum===datum)||null}
 function kokTekst(k){return k==="Samen"?"Samen koken":k?k+" kookt":"Nog niemand gekozen"}
-function factorVanPlan(w){const r=IX.recept[w.receptId];return portiesVoorPersonen(Number(w.personen)||basisPersonen(r))/basisPersonen(r)}
+function factorVanPlan(w){const r=IX.recept[w.receptId];return portiesVoorPersonen(Number(w.personen)||2)/basisPersonen(r)}
 function planVoorKoken(id){
 const v=vandaag();
 return D.weekmenu.filter(w=>w.receptId===id&&!w.gekookt&&w.datum<=v).sort((a,b)=>a.datum<b.datum?1:-1)[0]||null;
@@ -1934,7 +1936,7 @@ const draai=((n*37)%7-3)*.35;
 raster.appendChild(el("div",{class:"kaart receptkaart",style:"--draai:"+draai+"deg",onclick:()=>ga("recept/"+r.id)},
 el("div",{class:"plakband"}),
 el("h3",{},r.titel,kEmbleem(r)),
-el("div",{class:"meta",text:[Number(r.tijd)?r.tijd+" min":"",basisPersonen(r)+" pers.",String(r.tags||"").split(",").slice(0,2).join(",").trim()].filter(Boolean).join(" · ")}),
+el("div",{class:"meta",text:[Number(r.tijd)?r.tijd+" min":"",String(r.tags||"").split(",").slice(0,2).join(",").trim()].filter(Boolean).join(" · ")}),
 cijferRegel(r.id)));
 });
 raster.appendChild(el("div",{class:"nieuw-kaart",onclick:plakDialoog},el("span",{text:"⎘"}),"Recept plakken"));
@@ -2528,7 +2530,7 @@ const tekenLijst=()=>{
 lijst.innerHTML="";
 const z=zoek.value.trim().toLowerCase();
 D.recepten.filter(r=>!z||r.titel.toLowerCase().indexOf(z)!==-1).sort((a,b)=>(isFavoriet(b.id)-isFavoriet(a.id))||a.titel.localeCompare(b.titel,"nl")).forEach(r=>{
-lijst.appendChild(el("button",{type:"button",class:"kies-item"+(keuze.receptId===r.id?" active":""),onclick:()=>{keuze.receptId=r.id;if(!keuze.personen)keuze.personen=basisPersonen(r);tekenLijst();tekenPersonen()}},r.titel+(isFavoriet(r.id)?" ♥":"")));
+lijst.appendChild(el("button",{type:"button",class:"kies-item"+(keuze.receptId===r.id?" active":""),onclick:()=>{keuze.receptId=r.id;if(!keuze.personen)keuze.personen=2;tekenLijst();tekenPersonen()}},r.titel+(isFavoriet(r.id)?" ♥":"")));
 });
 };
 zoek.addEventListener("input",tekenLijst);
@@ -2540,7 +2542,7 @@ body.appendChild(el("div",{class:"veld"},el("span",{text:"Wie kookt?"}),koks));
 const pers=el("div",{class:"personen"});
 const tekenPersonen=()=>{
 const r=IX.recept[keuze.receptId];
-if(!keuze.personen)keuze.personen=r?basisPersonen(r):2;
+if(!keuze.personen)keuze.personen=2;
 pers.innerHTML="";
 pers.appendChild(el("button",{type:"button",onclick:()=>{if(keuze.personen>1){keuze.personen--;tekenPersonen()}}},"–"));
 pers.appendChild(el("span",{text:keuze.personen+" personen"}));
@@ -4279,7 +4281,7 @@ let concept=null;
 function leegIngr(){return{hoeveelheid:"",eenheid:"",naam:"",notitie:"",groep:"",schalen:"ja",productId:"",afdeling:"",winkel:""}}
 function receptAlsConcept(id){
 const r=IX.recept[id];
-if(!r)return{_id:"nieuw",id:"",versie:"",titel:"",personen:2,tijd:"",tags:"",bron:"",letop:"",ingredienten:[leegIngr(),leegIngr(),leegIngr()],stappen:[{tekst:"",timer:"",letop:""},{tekst:"",timer:"",letop:""}]};
+if(!r)return{_id:"nieuw",id:"",versie:"",titel:"",personen:3.5,tijd:"",tags:"",bron:"",letop:"",ingredienten:[leegIngr(),leegIngr(),leegIngr()],stappen:[{tekst:"",timer:"",letop:""},{tekst:"",timer:"",letop:""}]};
 return{_id:id,id:r.id,versie:r.versie,titel:r.titel,personen:r.personen,tijd:r.tijd,tags:r.tags,bron:r.bron,letop:r.letop,
 ingredienten:(IX.ingr[id]||[]).map(i=>Object.assign({},i)),stappen:(IX.stap[id]||[]).map(s=>Object.assign({},s))};
 }
@@ -4294,7 +4296,7 @@ const veld=(label,node)=>el("label",{class:"veld"},el("span",{text:label}),node)
 const inp=(k,attrs,tag)=>{const i=el(tag||"input",Object.assign({class:"tekst"},attrs||{}));i.value=c[k]===undefined?"":c[k];i.addEventListener("input",()=>{c[k]=i.value});return i};
 const blok1=el("div",{class:"bewerk-blok"});
 blok1.appendChild(veld("Titel",inp("titel",{placeholder:"bijv. Linzensoep"})));
-blok1.appendChild(el("div",{style:"display:grid;grid-template-columns:1fr 1fr;grid-gap:10px;gap:10px"},veld("Voor hoeveel personen",inp("personen",{inputmode:"numeric"})),veld("Tijd (minuten)",inp("tijd",{inputmode:"numeric"}))));
+blok1.appendChild(el("div",{style:"display:grid;grid-template-columns:1fr 1fr;grid-gap:10px;gap:10px"},veld("Voor hoeveel porties (jullie samen: 3,5)",inp("personen",{inputmode:"decimal"})),veld("Tijd (minuten)",inp("tijd",{inputmode:"numeric"}))));
 blok1.appendChild(veld("Tags (met komma's)",inp("tags",{placeholder:"vega, soep, snel"})));
 blok1.appendChild(veld("Bron (boek, website…)",inp("bron",{placeholder:"optioneel"})));
 blok1.appendChild(veld("Let op (wat kan er misgaan?)",inp("letop",{placeholder:"bijv. niet laten koken, anders schift het"},"textarea")));
@@ -4348,7 +4350,7 @@ c.id?el("button",{type:"button",class:"knop",style:"color:#b0442f",onclick:()=>v
 el("button",{type:"button",class:"knop hoofd",onclick:bewaarConcept},"Opslaan…")));
 }
 function schoon(c){
-return{titel:String(c.titel||"").trim(),personen:String(Number(c.personen)||2),tijd:String(Number(c.tijd)||0),tags:String(c.tags||"").trim(),bron:String(c.bron||"").trim(),letop:String(c.letop||"").trim(),
+return{titel:String(c.titel||"").trim(),personen:String(Number(String(c.personen).replace(",","."))||3.5),tijd:String(Number(c.tijd)||0),tags:String(c.tags||"").trim(),bron:String(c.bron||"").trim(),letop:String(c.letop||"").trim(),
 ingredienten:c.ingredienten.filter(i=>String(i.naam||"").trim()).map(i=>{
 const p=productBijNaam(i.naam);
 const h=String(i.hoeveelheid===undefined?"":i.hoeveelheid).replace(",",".").trim();
@@ -4496,7 +4498,7 @@ if(vast||i.eenheid==="snufje")i.schalen="nee";
 return i;
 }
 function leesPlaktekst(tekst){
-const c={_id:"nieuw",id:"",versie:"",titel:"",personen:2,tijd:"",tags:"",bron:"",letop:"",ingredienten:[],stappen:[]};
+const c={_id:"nieuw",id:"",versie:"",titel:"",personen:3.5,tijd:"",tags:"",bron:"",letop:"",ingredienten:[],stappen:[]};
 let sectie="kop",groep="";
 String(tekst||"").replace(/\r/g,"").split("\n").forEach(ruw=>{
 let r=ruw.replace(/[*_`]/g,"").replace(/^\s*(#+|[-•·▪]|\[\s?\]|☐)\s*/,"").trim();
@@ -4509,7 +4511,7 @@ let m=r.match(/^(titel|naam|personen|porties|tijd|bereidingstijd|tags|bron|let o
 if(m&&(sectie==="kop"||!/^let op$/i.test(m[1]))){
 const k=m[1].toLowerCase(),v=m[2].trim();
 if(k==="titel"||k==="naam")c.titel=v;
-else if(k==="personen"||k==="porties"){const g=v.match(/\d+/);if(g)c.personen=Number(g[0])}
+else if(k==="personen"||k==="porties"){const g=v.match(/\d+([.,]\d+)?/);if(g)c.personen=Number(g[0].replace(",","."))}
 else if(k==="tijd"||k==="bereidingstijd"){const g=v.match(/\d+/);if(g)c.tijd=g[0]}
 else if(k==="tags")c.tags=v;
 else if(k==="bron")c.bron=v;
@@ -4709,7 +4711,7 @@ throw new Error("Claude doet er te lang over. Probeer het nog eens.");
 }
 // Korte samenvatting van een voorstel, die bij een volgende vraag mee teruggaat naar Claude.
 function claudeVoorstelKort(v){const x=v.invoer||{};
-if(v.soort==="recept_nieuw")return "nieuw recept '"+x.titel+"' voor "+(x.personen||3);
+if(v.soort==="recept_nieuw")return "nieuw recept '"+x.titel+"' voor "+(x.personen||3.5);
 if(v.soort==="lijst_voor_recept")return "lijst voor recept "+x.receptId+" ("+x.personen+" pers., "+x.winkel+")";
 if(v.soort==="lijst_toevoegen")return x.winkel+"-lijst: "+(x.items||[]).map(i=>i.naam).join(", ");
 if(v.soort==="weekmenu_plannen")return "plan "+x.datum+": "+x.receptId+" voor "+x.personen;
@@ -4740,7 +4742,7 @@ return o.y});
 voorstellen.forEach(v=>{
 if(v._dagkop)kaart.appendChild(el("div",{class:"cl-dagkop",text:v._dagkop==="ander"?"Verder":dagNaam(v._dagkop)+" "+korteDatum(v._dagkop)}));
 const x=v.invoer||{};
-if(v.soort==="recept_nieuw"){kop("Nieuw recept");vink(x.titel,(x.personen||3)+" personen · "+(x.ingredienten||[]).length+" ingrediënten · "+(x.stappen||[]).length+" stappen",true,u=>claudeReceptOpslaan(tijdelijkId,x,u))}
+if(v.soort==="recept_nieuw"){kop("Nieuw recept");vink(x.titel,(x.personen||3.5)+" porties · "+(x.ingredienten||[]).length+" ingrediënten · "+(x.stappen||[]).length+" stappen",true,u=>claudeReceptOpslaan(tijdelijkId,x,u))}
 else if(v.soort==="lijst_toevoegen"){kop("Op de "+x.winkel+"-lijst");(x.items||[]).filter(it=>!nooitOpLijst(it.naam)).forEach(it=>vink((it.hoeveelheid?it.hoeveelheid+" "+(it.eenheid||"")+" ":"")+it.naam,"",true,u=>{const b=lijstVoegToe(it.naam,x.winkel,{naam:it.naam,hoeveelheid:it.hoeveelheid?String(it.hoeveelheid):"",eenheid:it.eenheid||""});u.push(()=>lijstZetLokaal(b,{status:"weg"}))}))}
 else if(v.soort==="lijst_voor_recept"){
 const id=rid(x.receptId),r=IX.recept[id];
@@ -4748,7 +4750,7 @@ if(!r){kop("Recept niet gevonden");return}
 kop(r.titel+" voor "+x.personen+" · "+x.winkel);
 // Staat dit gerecht al gepland, dan telt die planning niet als 'al gereserveerd' (anders rekent de app alles dubbel).
 const eigen=D.weekmenu.filter(w=>w.receptId===id&&w.datum>=vandaag()).map(w=>w.id);
-const rec=lijstRijen([{receptId:id,f:(Number(x.personen)||basisPersonen(r))/basisPersonen(r),weekId:eigen[0],keto:x.keto!=null?Number(x.keto):undefined}].concat(eigen.slice(1).map(wid=>({receptId:id,f:0,weekId:wid}))));
+const rec=lijstRijen([{receptId:id,f:portiesVoorPersonen(Number(x.personen)||2)/basisPersonen(r),weekId:eigen[0],keto:x.keto!=null?Number(x.keto):undefined}].concat(eigen.slice(1).map(wid=>({receptId:id,f:0,weekId:wid}))));
 const nodig=rec.rijen.filter(rj=>rj.aan),thuis=rec.rijen.filter(rj=>!rj.aan);
 nodig.forEach(rj=>vink(rj.tekst,rj.noot||"",true,u=>{const it=rj.item;
 // Stond dit al op de lijst voor hetzelfde gerecht (eerder voorstel)? Dan vervangen, niet optellen.
@@ -4782,7 +4784,7 @@ return kaart;
 }
 const claudeReceptOpgeslagen={};
 function claudeReceptLokaal(id,x){
-D.recepten.push({id:id,titel:x.titel,personen:String(x.personen||3),tijd:String(x.tijd||""),tags:x.tags||"",letop:x.letop||"",versie:"0"});
+D.recepten.push({id:id,titel:x.titel,personen:String(x.personen||3.5),tijd:String(x.tijd||""),tags:x.tags||"",letop:x.letop||"",versie:"0"});
 (x.ingredienten||[]).forEach((i,n)=>D.ingredienten.push({receptId:id,volgorde:String(n+1),groep:i.groep||"",hoeveelheid:i.hoeveelheid==null?"":String(i.hoeveelheid),eenheid:i.eenheid||"",naam:i.naam,notitie:i.notitie||"",schalen:"ja",productId:"",afdeling:"",winkel:""}));
 (x.stappen||[]).forEach((st,n)=>D.stappen.push({receptId:id,nr:String(n+1),tekst:st.tekst,timer:st.timer?String(st.timer):"",letop:st.letop||"",timerNaam:st.timerNaam||""}));
 indexeer();
@@ -4793,7 +4795,7 @@ function claudeReceptWeg(id){D.recepten=D.recepten.filter(r=>r.id!==id);D.ingred
 function claudeReceptOpslaan(id,x,undo){
 claudeReceptOpgeslagen[id]=true;
 const r=IX.recept[id];if(r)r.versie="1";
-post({action:"recept_opslaan",persoon:eigenaar(),recept:{id:id,titel:x.titel,personen:x.personen||3,tijd:x.tijd||0,tags:x.tags||"",bron:"Claude",letop:x.letop||"",
+post({action:"recept_opslaan",persoon:eigenaar(),recept:{id:id,titel:x.titel,personen:x.personen||3.5,tijd:x.tijd||0,tags:x.tags||"",bron:"Claude",letop:x.letop||"",
 ingredienten:(x.ingredienten||[]).map(i=>({groep:i.groep||"",hoeveelheid:i.hoeveelheid==null?"":i.hoeveelheid,eenheid:i.eenheid||"",naam:i.naam,notitie:i.notitie||"",schalen:"ja"})),
 stappen:(x.stappen||[]).map(st=>({tekst:st.tekst,timer:st.timer||"",letop:st.letop||"",timerNaam:st.timerNaam||""}))}});
 undo.push(()=>{post({action:"recept_weg",id:id,persoon:eigenaar()});claudeReceptWeg(id)});
@@ -4844,7 +4846,7 @@ const ketoSeg=el("div",{class:"persoonkeuze"});
 MENSEN.forEach(p=>{const aan=ketoEters().indexOf(p)!==-1;ketoSeg.appendChild(el("button",{type:"button",class:p+(aan?" active":""),onclick:()=>{const l=ketoEters().filter(x=>x!==p);if(!aan)l.push(p);inst.keto=l;bewaarInst();render()}},(aan?"K ✓ ":"")+p))});
 const portieBlok=el("div");
 MENSEN.forEach(p=>{const sg=el("div",{class:"segmented",style:"margin:0 0 8px"});
-[[1,"1×"],[1.25,"1¼×"],[1.5,"1½×"],[1.75,"1¾×"],[2,"2×"]].forEach(([w,l])=>sg.appendChild(el("button",{type:"button",class:portieGewicht(p)===w?"active":"",onclick:()=>{inst.porties=Object.assign({},inst.porties||{});inst.porties[p]=w;bewaarInst();render()}},l)));
+[[1,"1×"],[1.25,"1¼×"],[1.5,"1½×"],[1.75,"1¾×"],[2,"2×"],[2.25,"2¼×"],[2.5,"2½×"]].forEach(([w,l])=>sg.appendChild(el("button",{type:"button",class:portieGewicht(p)===w?"active":"",onclick:()=>{inst.porties=Object.assign({},inst.porties||{});inst.porties[p]=w;bewaarInst();render()}},l)));
 portieBlok.appendChild(el("div",{class:"uitleg",style:"margin:6px 0 4px;font-style:normal",text:p}));portieBlok.appendChild(sg)});
 m.appendChild(blok("Hoeveel eet iedereen?",portieBlok,"Met z’n tweeën rekent de app met deze porties. Gasten tellen als 1."));
 m.appendChild(blok("Wie eet keto?",ketoSeg,"Bij recepten met een keto-optie rekent de app standaard zoveel keto-porties. Per recept aan te passen met – en +."));

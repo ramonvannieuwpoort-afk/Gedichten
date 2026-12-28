@@ -11,7 +11,7 @@
 // Eenmalig: zet bij Projectinstellingen → Scripteigenschappen de eigenschap SECRET_TOKEN
 // (dezelfde toegangscode als bij de gedichten) en voer daarna de functie installeer() uit.
 
-const VERSIE = '1.31';
+const VERSIE = '1.32';
 
 // Elk tabblad met zijn kolommen. De kolomnamen in rij 1 zijn precies deze woorden.
 const TABELLEN = {
@@ -1088,7 +1088,7 @@ function jsonp(cb, d) { return ContentService.createTextOutput(cb + '(' + JSON.s
 const CLAUDE_MODELLEN = { snel: 'claude-haiku-5-5', slim: 'claude-sonnet-5-5' };
 const HUISREGELS_START = [
   'Ramon eet keto, Sanne niet: geef bij een recept altijd een keto-variant voor Ramon.',
-  'Recepten zijn standaard voor 3 porties, tenzij anders gevraagd.',
+  'Nieuwe recepten schrijf je voor 3,5 porties: dat eten Ramon en Sanne samen. In het weekmenu heet dat gewoon 2 personen.',
   'We houden allebei niet van noedels.',
   'Geef volledige recepten van echte gerechten met een naam, geen losse combinaties van ingrediënten.',
   'Noem bij een recept vooraf wat er mis kan gaan (schiften, aanbranden, te nat), niet pas achteraf.',
@@ -1185,7 +1185,7 @@ const CLAUDE_INSTRUCTIE = [
   'Je doet altijd meteen een volledig voorstel via de acties. Het kaartje met Akkoord ís de bevestiging, dus vraag nooit "zal ik?". Is iets echt onduidelijk, neem dan de meest logische aanname en noem die in één zin. Een correctie betekent: een nieuw, volledig voorstel. Je zegt nooit dat je iets gedaan hebt. Je stelt voor, de app doet het na Akkoord.',
   '',
   'Hoe je praat',
-  'Maximaal drie korte zinnen, gewone taal, geen opsommingen of opmaak. De eerste zin zegt wat er verandert, bijvoorbeeld: "Vrijdag rode kool voor drie, aardappelen op de AH-lijst." Daarna eventueel één aanname of één tip. Niet herhalen wat al op het kaartje staat.',
+  'Maximaal drie korte zinnen, gewone taal, geen opsommingen of opmaak. De eerste zin zegt wat er verandert, bijvoorbeeld: "Vrijdag rode kool voor jullie twee, aardappelen op de AH-lijst." Daarna eventueel één aanname of één tip. Niet herhalen wat al op het kaartje staat.',
   '',
   'Wat je weet',
   'De app houdt geen voorraad bij en vraagt er ook niet naar. Ga ervan uit dat smaakmakers en houdbare dingen (kruiden, sauzen, olie, azijn, miso, ketjap, soja, rijst, pasta, blikken) in huis zijn; die lopen ze zelf één keer per week na op het scherm Smaakmakers. Noem nooit houdbaarheidsdata en beweer niet dat er iets vers in huis is, tenzij iemand dat zegt.',
@@ -1197,6 +1197,7 @@ const CLAUDE_INSTRUCTIE = [
   '- Boodschappen voor een gerecht: lijst_voor_recept (de app zet alleen het verse erop, smaakmakers niet; geef keto: 0 als niemand keto eet). Zet daarnaast niet nog eens losse dingen voor hetzelfde gerecht op de lijst, alleen extra\'s die niet in het recept staan.',
   '- Een nieuw gerecht: eerst recept_nieuw, dan receptId "nieuw" in lijst_voor_recept en weekmenu_plannen. Volledig recept met echte hoeveelheden (g, ml, st, el, tl, teen, blik, zak), stappen met timer in minuten waar gewacht wordt, en in letop de valkuilen en de keto-variant.',
   '- Wil je eerst weten wat er in een recept zit, gebruik dan recept_bekijken; daarna doe je je voorstel.',
+  '- Personen: in weekmenu_plannen en lijst_voor_recept is het aantal eters, dus Ramon en Sanne samen = 2; elke gast is 1 erbij en mealprep-porties tel je erbij op. De app maakt daar zelf 3,5 porties van. In recept_nieuw is personen het aantal porties waarvoor de hoeveelheden gelden: 3.5.',
   '- Datums als yyyy-mm-dd. Winkel is "Lidl" of "AH". Gebruik bestaande receptIds.',
   '- Foto van een kassabon: gebruik bon_bewaren met alle regels, en lijst_weghalen voor wat gekocht is van de lijst. Verder niets.',
   '- Foto van de koelkast of boodschappen: noem in één zin wat je herkent en stel een volledig recept voor dat het gebruikt.',

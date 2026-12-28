@@ -126,6 +126,8 @@ async def functies(br):
     r=await pg.evaluate("lijstRijen([{receptId:'rsmaaktest1',f:1}]).rijen.map(x=>[x.item.naam.toLowerCase(),x.aan||/staat al/.test(x.noot)&&!x.smaak])")
     aan={n for n,a in r if a};uit={n for n,a in r if not a}
     check(aan=={"courgette","limoen"} and len(uit)==3,f"lijst: vers aan, smaakmakers uit {sorted(aan)}")
+    p=await pg.evaluate("[portiesVoorPersonen(2),portiesVoorPersonen(3),factorVanPlan({receptId:'rsmaaktest1',personen:'2'})*3,personenVoor('rsmaaktest1')]")
+    check([round(x,2) for x in p]==[3.5,4.5,3.5,2],f"porties: met z'n tweeën 3,5 {p}")
     await pg.goto(B+"#smaakmakers");await pg.wait_for_timeout(500)
     rij=pg.locator(".smaak-rij",has_text="aram masala")
     check(await rij.count()==1 and "morgen" in (await rij.inner_text()).lower(),"smaakmakers: garam masala met de dag erbij")
