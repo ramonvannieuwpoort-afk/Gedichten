@@ -10,7 +10,7 @@
 <meta name="robots" content="noindex,nofollow">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <title>San Ramonte</title>
-<!-- San Ramonte, versie 2.0.0 – zusje van de Gedichten. Italiaans leren in een bergdorp.
+<!-- San Ramonte, versie 3.0.0 – zusje van de Gedichten. Italiaans leren in een bergdorp.
      tekening.js = alle beelden, verhaal.js = alle teksten, stemmen.js = alle stemmen, spel.js = het spel. Zie LEESMIJ.md. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -58,10 +58,10 @@ button:focus-visible,.hot:focus-visible{outline:3px solid #ffd36b}
 /* de rugzak: leer, stiksels en een geruit kleedje */
 #tas{display:none;margin:8px 0 0;padding:8px;border-radius:16px;border:5px solid #7c4029;outline:2px dashed #f2d3a0;outline-offset:-9px;background-color:#f7ead2;background-image:linear-gradient(90deg,rgba(194,63,70,.34) 50%,transparent 50%),linear-gradient(rgba(194,63,70,.34) 50%,transparent 50%);background-size:36px 36px;box-shadow:0 0 0 3px #21132e,inset 0 0 22px rgba(90,40,20,.45)}
 #tas.open{display:flex;flex-wrap:wrap}
-#tas button{width:110px;min-height:104px;margin:2px 4px;padding:0;background:none;border:0;border-radius:14px;color:#3a2117;touch-action:none}
+#tas button{width:96px;min-height:104px;margin:2px 2px;padding:0;background:none;border:0;border-radius:14px;color:#3a2117;touch-action:none}
 #tas svg,.sleep svg{display:block;width:70px;height:66px;margin:0 auto;pointer-events:none}
 #tas svg{filter:drop-shadow(0 3px 2px rgba(50,20,10,.45))}
-#tas span{position:relative;display:inline-block;max-width:100%;padding:3px 7px 4px 14px;background:#fff6df;border:2px solid #8a5630;border-radius:10px 4px 4px 10px;font-size:15px;line-height:1.05;font-weight:700;pointer-events:none}
+#tas span{position:relative;display:inline-block;max-width:100%;padding:3px 7px 4px 14px;background:#fff6df;border:2px solid #8a5630;border-radius:10px 4px 4px 10px;font-size:14px;line-height:1.05;font-weight:700;pointer-events:none}
 #tas span:before{content:"";position:absolute;left:5px;top:50%;width:5px;height:5px;margin-top:-3px;border-radius:50%;background:#8a5630}
 #tas .aan{background:rgba(255,211,107,.85);box-shadow:0 0 0 3px #7c2f3a}
 #rugzak{position:absolute;right:12px;bottom:12px;width:82px;height:86px;padding:0;background:none;border:0;z-index:1;transition:transform .2s;filter:drop-shadow(0 4px 4px rgba(10,5,25,.6))}
@@ -137,10 +137,10 @@ button:focus-visible,.hot:focus-visible{outline:3px solid #ffd36b}
 </div>
 <div id="panel"><div id="top"><div id="line" aria-live="polite"></div><button id="nog" class="ico" aria-label="Nog eens horen"><svg viewBox="0 0 32 32"><path d="M5 12H10L17 6V26L10 20H5Z" fill="#fbeccb"/><path d="M22 11Q26 16 22 21M25 7Q32 16 25 25"/></svg></button><button id="terug" class="ico" aria-label="Teruglezen wat er gezegd is"><svg viewBox="0 0 32 32"><path d="M5 7H27V21H15L9 27V21H5Z"/><path d="M11 12H21M11 16H18"/></svg></button><button id="hulp">Hulp</button><button id="bk">Boekje</button><button id="mn">Menu</button></div><div id="opts"></div><div id="tas"></div></div>
 <div id="blad" class="blad" role="dialog"><div class="pagina" id="pagina"></div></div>
-<div id="start" class="blad"><h1>San Ramonte</h1><p id="starttekst">Italiaans leren in een bergdorp. Hoofdstuk 1: De klok. Hoofdstuk 2: De eerste avond.</p><div id="startknoppen"></div></div>
+<div id="start" class="blad"><h1>San Ramonte</h1><p id="starttekst">Italiaans leren in een bergdorp. Zes hoofdstukken, in jullie eigen tempo.</p><div id="startknoppen"></div></div>
 <script src="tekening.js"></script>
 <script src="verhaal.js"></script>
-<script src="stemmen.js"></script>
 <script src="spel.js"></script>
+<script src="stemmen.js" async></script>
 </body>
 </html>

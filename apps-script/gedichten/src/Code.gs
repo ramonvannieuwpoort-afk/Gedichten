@@ -1,4 +1,5 @@
 // Gedichten – Apps Script
+// Versie 23: San Ramonte – de stand staat in stukken, zodat zes hoofdstukken en negentig zinnen erin passen.
 // Versie 22: San Ramonte – opnieuw beginnen laat de geleerde zinnen van alle apparaten staan; ruimte voor meer hoofdstukken.
 // Versie 21: San Ramonte bewaart de voortgang (tabblad San Ramonte), gedeeld tussen alle apparaten.
 // Versie 20: Topo-spel 1.2 – opwarmer en aanwijzen (rijen met soort opwarmer/aanwijzen en punten).
@@ -965,15 +966,29 @@ function topoSync(spreadsheet, data) {
 
 
 // ---------- San Ramonte ----------
-// De stand staat als JSON in de scripteigenschap RAMONTE_STAND. Het tabblad San Ramonte is een leesbaar overzicht.
+// De stand staat als JSON in de scripteigenschappen RAMONTE_STAND_0, _1, ... (één eigenschap kan maar 9 kB aan).
+// RAMONTE_STAND is de oude plek; die wordt alleen nog gelezen zolang er geen stukken zijn. Het tabblad San Ramonte is een leesbaar overzicht.
 // Alles wat bereikt is blijft bereikt (behalve bij opnieuw beginnen: een hogere ronde), dus dubbel versturen kan geen kwaad.
 const RAMONTE_SHEET = 'San Ramonte';
 const RAMONTE_NIVEAU = ['nog niet', 'gehoord', 'gezegd', 'bijna vast', 'vast', 'heel vast', 'voor altijd'];
 
 function getRamonteStand() {
-  const raw = PropertiesService.getScriptProperties().getProperty('RAMONTE_STAND');
+  const alles = PropertiesService.getScriptProperties().getProperties();
+  const n = Number(alles.RAMONTE_STUKKEN) || 0;
+  let raw = '';
+  for (let i = 0; i < n; i++) raw += alles['RAMONTE_STAND_' + i] || '';
+  if (!raw) raw = alles.RAMONTE_STAND;
   if (!raw) return {};
   try { return JSON.parse(raw) || {}; } catch (e) { return {}; }
+}
+
+// Knippen op 2800 tekens: ook met accenten (3 bytes) blijft een stuk onder de 9 kB.
+function zetRamonteStand(stand) {
+  const tekst = JSON.stringify(stand), stukken = {};
+  let n = 0;
+  for (let i = 0; i < tekst.length; i += 2800) stukken['RAMONTE_STAND_' + n++] = tekst.slice(i, i + 2800);
+  stukken.RAMONTE_STUKKEN = String(n);
+  PropertiesService.getScriptProperties().setProperties(stukken);
 }
 
 function ramonteSchoon(s) {
@@ -982,14 +997,14 @@ function ramonteSchoon(s) {
   const straks = Date.now() + 864e5;
   const tijd = v => Math.max(0, Math.min(straks, Math.round(Number(v) || 0)));
   uit.ronde = tijd(s.ronde);
-  ['vlag', 'glas'].forEach(k => Object.keys(s[k] || {}).slice(0, 300).forEach(v => { if (/^[a-z0-9_]{1,24}$/.test(v)) uit[k][v] = 1; }));
+  ['vlag', 'glas'].forEach(k => Object.keys(s[k] || {}).slice(0, 500).forEach(v => { if (/^[a-z0-9_]{1,24}$/.test(v)) uit[k][v] = 1; }));
   ['Ramon', 'Sanne'].forEach(p => {
     const zinnen = (s.z && s.z[p]) || {};
-    Object.keys(zinnen).slice(0, 60).forEach(i => {
+    Object.keys(zinnen).slice(0, 200).forEach(i => {
       if (/^z\d{1,3}$/.test(i) && zinnen[i]) uit.z[p][i] = { n: Math.max(0, Math.min(6, Math.round(Number(zinnen[i].n) || 0))), t: tijd(zinnen[i].t) };
     });
   });
-  Object.keys(s.ezel || {}).slice(0, 60).forEach(i => {
+  Object.keys(s.ezel || {}).slice(0, 200).forEach(i => {
     const e = s.ezel[i];
     if (/^z\d{1,3}$/.test(i) && e && e.tekst) uit.ezel[i] = { tekst: String(e.tekst).slice(0, 140), t: tijd(e.t) };
   });
@@ -1017,11 +1032,11 @@ function ramonteSamen(a, b) {
 
 function ramonteSync(spreadsheet, data) {
   const tekst = String(data.data || '{}');
-  if (tekst.length > 30000) throw new Error('Te veel gegevens.');
+  if (tekst.length > 60000) throw new Error('Te veel gegevens.');
   let inkomend;
   try { inkomend = JSON.parse(tekst); } catch (e) { throw new Error('Ongeldige gegevens.'); }
   const stand = ramonteSamen(ramonteSchoon(getRamonteStand()), ramonteSchoon(inkomend));
-  PropertiesService.getScriptProperties().setProperty('RAMONTE_STAND', JSON.stringify(stand));
+  zetRamonteStand(stand);
 
   let sheet = spreadsheet.getSheetByName(RAMONTE_SHEET);
   if (!sheet) {

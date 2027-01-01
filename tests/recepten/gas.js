@@ -7,9 +7,11 @@ function mkSheet(name){const data=[];return {name,data,getName:()=>name,
   clearContent(){for(let i=0;i<nr;i++)for(let j=0;j<nc;j++){if(data[r-1+i])data[r-1+i][c-1+j]=''}return this},
   setNumberFormat(){return this},setFontWeight(){return this}}),setFrozenRows(){},copyTo(b){const k=mkSheet(name+'_kopie');data.forEach(r=>k.data.push(r.slice()));return k},setName(n){const o=this.name;this.name=n;return this},hideSheet(){return this}}}
 const props={SECRET_TOKEN:'geheim'};
+// Google staat 9 kB per eigenschap toe
+const maat=v=>{if(Buffer.byteLength(String(v))>9216)throw new Error('Argument too large: value')};
 const ctx={console,JSON,Math,Date,Number,String,Object,Array,isFinite,
  SpreadsheetApp:{getActiveSpreadsheet:()=>({getSheetByName:n=>sheets[n]||null,insertSheet:n=>(sheets[n]=mkSheet(n)),getSheets:()=>Object.values(sheets),getName:()=>'test',deleteSheet:sh=>{for(const k in sheets)if(sheets[k]===sh)delete sheets[k]}}),flush(){}},
- PropertiesService:{getScriptProperties:()=>({getProperty:k=>props[k]??null,setProperty:(k,v)=>props[k]=v,deleteProperty:k=>delete props[k]})},
+ PropertiesService:{getScriptProperties:()=>({getProperty:k=>props[k]??null,setProperty:(k,v)=>{maat(v);props[k]=v},getProperties:()=>({...props}),setProperties:o=>{Object.values(o).forEach(maat);Object.assign(props,o)},deleteProperty:k=>delete props[k]})},
  LockService:{getScriptLock:()=>({waitLock(){},tryLock(){return true},releaseLock(){}})},
  CacheService:{getScriptCache:()=>({get:k=>ctx.__cache[k]||null,put:(k,v)=>{ctx.__cache[k]=v}})},__cache:{},
  Utilities:{formatDate:(d,tz,f)=>d.toISOString().slice(0,16),getUuid:()=>require('crypto').randomUUID()},
