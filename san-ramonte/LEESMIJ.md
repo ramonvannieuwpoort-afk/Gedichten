@@ -9,9 +9,17 @@ Italiaans leren in een bergdorp, voor de iPad aan de muur (Safari 14) en de tele
 | `tekening.js` | Alle beelden, als code |
 | `stemmen.js` | Alle stemmen, gemaakt door `gereedschap/stemmen.py` |
 
+## Hoe het spel werkt
+- **Tempo:** elke regel wacht op een tik. Alleen `['snel', wie, uitspraak]` loopt door (de herder, don Piero 's avonds).
+- **Plekken:** in `verhaal.js` staat bij `plekken` alles wat je kunt aantikken, met een gedachte voor Guarda (g), Prendi (p) en Parla (t). Wat belangrijk is voor het verhaal staat in `spel.js`, als `DOE['h-deur:t']`.
+- **Voorwerpen:** `dingen` (namen), `grap` (foute combinaties), `combineer` en `gebruik2` in `spel.js` (goede combinaties). Weg is altijd zichtbaar: kapot, op of ergens in vastgezet.
+- **Hulp:** alleen op verzoek, in drie stapjes. `wat()` bepaalt de volgende stap, de teksten staan bij `hulp`.
+- **Glas:** acht goede zinnen maken het vol. Elk hoofdstuk heeft één vast wonder; daarna is een vol glas om met iemand te delen.
+- **Hoofdstukken:** 1 De klok, 2 De eerste avond. `H1` in `spel.js` is alles wat na hoofdstuk 1 gebeurd is (voor 'Opnieuw vanaf hoofdstuk 2').
+
 ## Een Italiaanse zin veranderen
 1. Pas `verhaal.js` aan.
-2. Maak de stemmen opnieuw. Nodig: `pip install sherpa-onnx==1.13.8 numpy`, ffmpeg, node en van de releases van k2-fsa/sherpa-onnx: `vits-piper-it_IT-paola-medium`, `vits-piper-it_IT-riccardo-x_low` en (voor de controle) `sherpa-onnx-whisper-base`.
+2. Maak de stemmen. Alleen nieuwe zinnen worden gemaakt; met `--alles` erachter allemaal. Nodig: `pip install sherpa-onnx==1.13.8 numpy`, ffmpeg, node en van de releases van k2-fsa/sherpa-onnx: `vits-piper-it_IT-paola-medium`, `vits-piper-it_IT-riccardo-x_low` en (voor de controle) `sherpa-onnx-whisper-base`.
    `python3 san-ramonte/gereedschap/stemmen.py san-ramonte <map paola> <map riccardo> <map whisper>`
 3. Hoog de versie in `sw.js` op.
 

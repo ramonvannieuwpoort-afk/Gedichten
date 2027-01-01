@@ -10,7 +10,7 @@
 <meta name="robots" content="noindex,nofollow">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <title>San Ramonte</title>
-<!-- San Ramonte, versie 1.0.0 – zusje van de Gedichten. Italiaans leren in een bergdorp.
+<!-- San Ramonte, versie 2.0.0 – zusje van de Gedichten. Italiaans leren in een bergdorp.
      tekening.js = alle beelden, verhaal.js = alle teksten, stemmen.js = alle stemmen, spel.js = het spel. Zie LEESMIJ.md. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -33,7 +33,7 @@ body{background:#1a1231;color:#fbeccb;font:500 18px/1.3 "Alegreya Sans",Verdana,
 #glas svg{width:100%;height:100%;display:block}
 #glas.vol{border-color:#ffd36b;animation:gloei 1.1s ease-in-out infinite alternate}
 #glasvul{transition:transform .6s}
-#panel{flex:none;height:236px;background:#2b1a3d;border-top:5px solid #b8792f;padding:10px 16px calc(10px + env(safe-area-inset-bottom));overflow-y:auto;-webkit-overflow-scrolling:touch}
+#panel{flex:none;height:258px;background:#2b1a3d;border-top:5px solid #b8792f;padding:10px 16px calc(10px + env(safe-area-inset-bottom));overflow-y:auto;-webkit-overflow-scrolling:touch}
 #top{display:flex;align-items:flex-start}
 #line{flex:1;min-width:0;min-height:44px;padding-right:10px;color:#ffd98a;font-size:19px}
 #line i{display:block;font-style:normal;font-size:17px;color:#d6bfe4}
@@ -55,11 +55,34 @@ button:focus-visible,.hot:focus-visible{outline:3px solid #ffd36b}
 #opts .w[disabled]{opacity:.2}
 #bouw{flex-basis:100%;min-height:54px;margin:4px;border-bottom:3px dashed #8f69a6;display:flex;flex-wrap:wrap}
 #opts input{flex:1 1 60%;min-width:200px;height:52px;margin:4px;padding:0 14px;background:#1f122e;border:2px solid #7a5590;border-radius:9px;font-size:18px;-webkit-user-select:text;user-select:text}
-#tas{display:flex;flex-wrap:wrap;margin:8px -4px 0}
-#tas button{width:104px;min-height:96px;margin:4px;padding:4px;text-align:center;font-size:15px;line-height:1.1;color:#f0dcf7}
-#tas svg{display:block;width:62px;height:54px;margin:0 auto 2px}
-#tas .aan{border-color:#ffd36b;background:#6a4787}
-#tas p{margin:10px 4px;color:#bda8cb}
+/* de rugzak: leer, stiksels en een geruit kleedje */
+#tas{display:none;margin:8px 0 0;padding:8px;border-radius:16px;border:5px solid #7c4029;outline:2px dashed #f2d3a0;outline-offset:-9px;background-color:#f7ead2;background-image:linear-gradient(90deg,rgba(194,63,70,.34) 50%,transparent 50%),linear-gradient(rgba(194,63,70,.34) 50%,transparent 50%);background-size:36px 36px;box-shadow:0 0 0 3px #21132e,inset 0 0 22px rgba(90,40,20,.45)}
+#tas.open{display:flex;flex-wrap:wrap}
+#tas button{width:110px;min-height:104px;margin:2px 4px;padding:0;background:none;border:0;border-radius:14px;color:#3a2117;touch-action:none}
+#tas svg,.sleep svg{display:block;width:70px;height:66px;margin:0 auto;pointer-events:none}
+#tas svg{filter:drop-shadow(0 3px 2px rgba(50,20,10,.45))}
+#tas span{position:relative;display:inline-block;max-width:100%;padding:3px 7px 4px 14px;background:#fff6df;border:2px solid #8a5630;border-radius:10px 4px 4px 10px;font-size:15px;line-height:1.05;font-weight:700;pointer-events:none}
+#tas span:before{content:"";position:absolute;left:5px;top:50%;width:5px;height:5px;margin-top:-3px;border-radius:50%;background:#8a5630}
+#tas .aan{background:rgba(255,211,107,.85);box-shadow:0 0 0 3px #7c2f3a}
+#rugzak{position:absolute;right:12px;bottom:12px;width:82px;height:86px;padding:0;background:none;border:0;z-index:1;transition:transform .2s;filter:drop-shadow(0 4px 4px rgba(10,5,25,.6))}
+#rugzak svg{width:100%;height:100%;display:block}
+#rugzak.stil{opacity:.45}
+#rugzak.open{transform:rotate(-7deg) scale(1.06)}
+#rugzak.hup{animation:hup .35s ease-in-out 2 alternate}
+.sleep{position:fixed;left:0;top:0;z-index:20;pointer-events:none}
+/* het menu op een ding */
+#wiel{position:absolute;z-index:3;padding:7px 9px 9px;background:#f3dfb2;color:#3a2117;border:4px solid #7c4029;border-radius:16px;box-shadow:0 0 0 3px #21132e,0 8px 20px rgba(10,5,25,.5);text-align:center}
+#wiel b{display:block;font:400 25px/1.1 "Berkshire Swash",Georgia,serif;margin-bottom:5px}
+#wiel div{display:flex}
+#wiel button{width:80px;min-height:72px;margin:0 3px;padding:4px;background:#7c2f3a;border-color:#5a2029;font-size:17px;font-weight:700}
+#wiel svg{display:block;width:40px;height:36px;margin:0 auto;stroke:#21132e;stroke-width:3;stroke-linejoin:round;stroke-linecap:round;pointer-events:none}
+#line .verder{display:block;margin-top:5px;color:#8fe0c8;font-size:16px;animation:tap 1.1s ease-in-out infinite alternate}
+#top .ico{width:46px;padding:6px}
+#top .ico svg{display:block;width:100%;height:100%;fill:none;stroke:#fbeccb;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+#top .ico[disabled]{opacity:.3}
+.brugje{display:block;width:100%;max-width:420px;margin:12px auto}
+#titel .kop{font-weight:700;font-size:21px}
+.pagina div.rij{line-height:1.35}
 .blad{display:none;position:absolute;left:0;right:0;top:0;bottom:0;background:rgba(18,10,34,.9);padding:calc(16px + env(safe-area-inset-top)) 16px 16px;overflow:auto;z-index:5;-webkit-overflow-scrolling:touch}
 .blad.on{display:block}
 .pagina{max-width:640px;margin:0 auto;background:#f3dfb2;color:#3a2117;border-radius:6px;padding:20px 22px}
@@ -96,9 +119,10 @@ button:focus-visible,.hot:focus-visible{outline:3px solid #ffd36b}
 @keyframes blink{0%,95%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
 @keyframes tap{from{opacity:.55}to{opacity:1}}
 @keyframes schud{from{transform:translate(-5px,0)}to{transform:translate(5px,4px)}}
+@keyframes hup{to{transform:translateY(-16px) scale(1.1)}}
 @keyframes gloei{from{box-shadow:0 0 4px #ffd36b}to{box-shadow:0 0 22px #ffd36b}}
-@media(max-width:620px){#panel{height:384px;padding:8px 12px calc(8px + env(safe-area-inset-bottom))}#top{flex-wrap:wrap}#top button{flex:1;margin:0 4px;height:40px}#line{flex-basis:100%;order:2;padding:8px 4px 0}#opts button{flex-basis:100%;min-height:48px}#opts .w{flex-basis:auto}#tas button{width:30%;flex:1 0 29%}#start h1,#titel h1{font-size:52px}}
-@media(max-height:500px) and (orientation:landscape){body{flex-direction:row}#panel{width:330px;height:auto;border-top:0;border-left:5px solid #b8792f;padding:8px}#opts button{min-width:0;flex-basis:100%;min-height:44px}#opts .w{flex-basis:auto}#opts button b{font-size:18px}#top{flex-wrap:wrap}#line{flex-basis:100%;order:2;padding-top:6px}#top button{flex:1;margin:0 3px;height:38px;padding:0 6px}#tas button{width:90px;min-height:80px}#start h1{font-size:44px}#start .knop{min-height:44px;margin:3px}}
+@media(max-width:620px){#panel{height:384px;padding:8px 12px calc(8px + env(safe-area-inset-bottom))}#top{flex-wrap:wrap}#top button{flex:1;margin:0 4px;height:40px}#line{flex-basis:100%;order:2;padding:8px 4px 0}#opts button{flex-basis:100%;min-height:48px}#opts .w{flex-basis:auto}#tas button{width:25%;flex:0 0 25%;margin:2px 0;min-height:94px}#tas span{font-size:12px;padding:3px 3px 4px 11px}#tas svg{width:60px;height:56px}#top .ico{flex:0 0 42px}#rugzak{width:68px;height:72px;right:8px;bottom:8px}#start h1,#titel h1{font-size:52px}}
+@media(max-height:500px) and (orientation:landscape){body{flex-direction:row}#panel{width:330px;height:auto;border-top:0;border-left:5px solid #b8792f;padding:8px}#opts button{min-width:0;flex-basis:100%;min-height:44px}#opts .w{flex-basis:auto}#opts button b{font-size:18px}#top{flex-wrap:wrap}#line{flex-basis:100%;order:2;padding-top:6px}#top button{flex:1;margin:0 3px;height:38px;padding:0 6px}#tas button{width:33.3%;margin:2px 0;min-height:84px}#tas span{font-size:13px;padding-left:12px}#tas svg{width:54px;height:50px}#top .ico{flex:0 0 38px;padding:4px}#rugzak{width:62px;height:66px}#wiel button{min-height:62px}#start h1{font-size:44px}#start .knop{min-height:44px;margin:3px}}
 @media(prefers-reduced-motion:reduce){.tail,.smoke,.tap,.schud #toneel{animation:none!important}}
 </style>
 </head>
@@ -106,12 +130,14 @@ button:focus-visible,.hot:focus-visible{outline:3px solid #ffd36b}
 <div id="beeld">
 <div id="view"><div id="toneel"><img id="achter" alt=""><svg id="scene" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice" role="group" aria-label="San Ramonte"></svg><div id="goud"></div></div></div>
 <button id="glas" aria-label="Het wijnglas van San Ramonte"><svg viewBox="0 0 60 74" aria-hidden="true"><defs><clipPath id="kelk"><path d="M12 6C8 34 14 46 30 46C46 46 52 34 48 6Z"/></clipPath></defs><g clip-path="url(#kelk)"><rect id="glasvul" x="0" y="8" width="60" height="42" fill="#b3173f"/></g><path d="M12 6C8 34 14 46 30 46C46 46 52 34 48 6ZM30 46V66M16 68H44" fill="none" stroke="#fff1e2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+<button id="rugzak" aria-label="Rugzak"></button>
+<div id="wiel" hidden></div>
 <div id="zwart"></div>
 <div id="titel" hidden></div>
 </div>
-<div id="panel"><div id="top"><div id="line" aria-live="polite"></div><button id="hulp">Hulp</button><button id="bk">Boekje</button><button id="mn">Menu</button></div><div id="opts"></div><div id="tas"></div></div>
+<div id="panel"><div id="top"><div id="line" aria-live="polite"></div><button id="nog" class="ico" aria-label="Nog eens horen"><svg viewBox="0 0 32 32"><path d="M5 12H10L17 6V26L10 20H5Z" fill="#fbeccb"/><path d="M22 11Q26 16 22 21M25 7Q32 16 25 25"/></svg></button><button id="terug" class="ico" aria-label="Teruglezen wat er gezegd is"><svg viewBox="0 0 32 32"><path d="M5 7H27V21H15L9 27V21H5Z"/><path d="M11 12H21M11 16H18"/></svg></button><button id="hulp">Hulp</button><button id="bk">Boekje</button><button id="mn">Menu</button></div><div id="opts"></div><div id="tas"></div></div>
 <div id="blad" class="blad" role="dialog"><div class="pagina" id="pagina"></div></div>
-<div id="start" class="blad"><h1>San Ramonte</h1><p id="starttekst">Italiaans leren in een bergdorp. Hoofdstuk 1: De eerste avond.</p><div id="startknoppen"></div></div>
+<div id="start" class="blad"><h1>San Ramonte</h1><p id="starttekst">Italiaans leren in een bergdorp. Hoofdstuk 1: De klok. Hoofdstuk 2: De eerste avond.</p><div id="startknoppen"></div></div>
 <script src="tekening.js"></script>
 <script src="verhaal.js"></script>
 <script src="stemmen.js"></script>

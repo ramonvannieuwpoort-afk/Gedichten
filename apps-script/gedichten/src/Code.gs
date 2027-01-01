@@ -1,4 +1,5 @@
 // Gedichten – Apps Script
+// Versie 22: San Ramonte – opnieuw beginnen laat de geleerde zinnen van alle apparaten staan; ruimte voor meer hoofdstukken.
 // Versie 21: San Ramonte bewaart de voortgang (tabblad San Ramonte), gedeeld tussen alle apparaten.
 // Versie 20: Topo-spel 1.2 – opwarmer en aanwijzen (rijen met soort opwarmer/aanwijzen en punten).
 // Versie 19: het Topo-spel bewaart scores (tabblad Topo-spel) en het lopende spel, gedeeld tussen alle apparaten.
@@ -981,7 +982,7 @@ function ramonteSchoon(s) {
   const straks = Date.now() + 864e5;
   const tijd = v => Math.max(0, Math.min(straks, Math.round(Number(v) || 0)));
   uit.ronde = tijd(s.ronde);
-  ['vlag', 'glas'].forEach(k => Object.keys(s[k] || {}).slice(0, 150).forEach(v => { if (/^[a-z0-9_]{1,24}$/.test(v)) uit[k][v] = 1; }));
+  ['vlag', 'glas'].forEach(k => Object.keys(s[k] || {}).slice(0, 300).forEach(v => { if (/^[a-z0-9_]{1,24}$/.test(v)) uit[k][v] = 1; }));
   ['Ramon', 'Sanne'].forEach(p => {
     const zinnen = (s.z && s.z[p]) || {};
     Object.keys(zinnen).slice(0, 60).forEach(i => {
@@ -996,8 +997,10 @@ function ramonteSchoon(s) {
 }
 
 function ramonteSamen(a, b) {
-  if (a.ronde !== b.ronde) return a.ronde > b.ronde ? a : b;
-  const uit = { ronde: a.ronde, vlag: Object.assign({}, a.vlag, b.vlag), glas: Object.assign({}, a.glas, b.glas), z: { Ramon: {}, Sanne: {} }, ezel: Object.assign({}, a.ezel) };
+  // Verschillende rondes: het verhaal van de nieuwste ronde, maar de zinnen en ezelsbruggetjes van allebei.
+  const nieuw = Math.max(a.ronde, b.ronde);
+  const verhaal = [a, b].filter(s => s.ronde === nieuw);
+  const uit = { ronde: nieuw, vlag: Object.assign({}, ...verhaal.map(s => s.vlag)), glas: Object.assign({}, ...verhaal.map(s => s.glas)), z: { Ramon: {}, Sanne: {} }, ezel: Object.assign({}, a.ezel) };
   ['Ramon', 'Sanne'].forEach(p => {
     Object.assign(uit.z[p], a.z[p]);
     Object.keys(b.z[p]).forEach(i => {
