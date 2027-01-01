@@ -32,3 +32,8 @@ Deze repo is openbaar: geen privégegevens in deze map.
 
 ## Testen
 `node tests/topo/server.js`, en dan `node tests/san-ramonte/rooktest.js`.
+
+## Proef met geschilderde beelden (map proef/)
+Losse proefpagina van het plein, niet gekoppeld aan het spel. De beelden in `proef/beeld/` en `proef/maten.js` zijn gemaakt met `gereedschap/schilder/`:
+`verf.py` (licht, schaduw, penseelstreken), `plein.py` (lucht, berg, dorp), `figuren.py` (poppetjes in losse onderdelen), `leven.py` (wolken, was, kat, planten), `inpak.py` (bijsnijden en opslaan als WebP).
+Nodig: python met numpy, scipy, opencv-python-headless, resvg_py en pillow, het lettertype Berkshire Swash in `f/BerkshireSwash.ttf` en een lege map `w/`. Volgorde: `plein.py`, `figuren.py`, `leven.py wolk klein voor`, `inpak.py <pad naar proef>`.

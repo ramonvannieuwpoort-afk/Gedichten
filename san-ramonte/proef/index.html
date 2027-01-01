@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="apple-mobile-web-app-capable" content="yes">
+<title>San Ramonte: proef van het plein</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#171230;position:fixed;width:100%;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#t{position:absolute;left:0;top:0;right:0;overflow:hidden;background:#171230}
+#cam,.l,.j,.b,.s{position:absolute;left:0;top:0}
+#cam{width:0;height:0;transform-origin:0 0}
+.l{width:0;height:0}
+#cam,.l,.pop{transition-property:transform;transition-timing-function:linear}
+#cam.zacht,#cam.zacht .l{transition-timing-function:cubic-bezier(.45,.05,.3,1)}
+img{position:absolute;display:block;pointer-events:none}
+.b{background-repeat:no-repeat}
+.schim{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(20,8,40,.55),rgba(20,8,40,.38) 55%,rgba(20,8,40,0))}
+/* levende dingen: alleen transform en opacity, dus alleen de grafische kaart werkt */
+.drijf{animation:drijf linear infinite}
+@keyframes drijf{from{transform:translate3d(-700px,0,0)}to{transform:translate3d(1900px,0,0)}}
+.rook{animation:rook 7s linear infinite;opacity:0}
+@keyframes rook{0%{transform:translate3d(0,0,0) scale(.3);opacity:0}12%{opacity:.75}60%{opacity:.4}100%{transform:translate3d(58px,-150px,0) scale(1.5) rotate(40deg);opacity:0}}
+.was{animation:was 3.6s ease-in-out infinite alternate}
+@keyframes was{from{transform:rotate(-5deg) skewX(4deg)}to{transform:rotate(5deg) skewX(-5deg)}}
+.staart{animation:staart 2.6s ease-in-out infinite alternate}
+@keyframes staart{from{transform:rotate(-9deg)}to{transform:rotate(13deg)}}
+.pik{animation:pik 4s ease-in-out infinite}
+@keyframes pik{0%,55%,70%,85%,100%{transform:rotate(0)}62%,78%{transform:rotate(38deg)}}
+.duif{transition:transform 1.1s cubic-bezier(.3,.1,.5,1),opacity .5s .6s}
+.duif.weg{opacity:0}
+.kring{position:absolute;width:64px;height:13px;margin:-6.5px 0 0 -32px;border-radius:50%;border:2px solid rgba(235,255,255,.85);animation:kring 3.4s ease-out infinite;opacity:0}
+@keyframes kring{0%{transform:scale(.15);opacity:0}15%{opacity:.8}100%{transform:scale(1);opacity:0}}
+.vlieg{position:absolute;width:26px;height:26px;margin:-13px;border-radius:50%;background:radial-gradient(closest-side,#fffbd0,#ffe98a 18%,rgba(255,214,90,.35) 40%,rgba(255,200,80,0));animation:vlieg 11s ease-in-out infinite,gloei 2.8s ease-in-out infinite}
+@keyframes vlieg{0%,100%{transform:translate3d(0,0,0)}20%{transform:translate3d(46px,-34px,0)}45%{transform:translate3d(-22px,-66px,0)}70%{transform:translate3d(-58px,-18px,0)}}
+@keyframes gloei{0%,100%{opacity:.1}50%{opacity:1}}
+.gloed{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(255,178,84,.5),rgba(255,150,60,.18) 50%,rgba(255,140,50,0));animation:flak 5s ease-in-out infinite}
+@keyframes flak{0%,100%{opacity:.75}30%{opacity:1}44%{opacity:.82}60%{opacity:.98}}
+.dag .nacht,.avond .dagding{display:none}
+/* poppetjes */
+.spiegel{transition:transform .2s ease-in-out}
+.rug,.zij .romp,.zij .hoofd{}
+.zij{display:none}.opzij .zij{display:block}.opzij .rug{display:none}
+.adem{animation:adem 3.2s ease-in-out infinite alternate}
+@keyframes adem{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,-2.2px,0)}}
+.hoofd.adem{animation-name:knik}
+@keyframes knik{from{transform:translate3d(0,0,0) rotate(-1.2deg)}to{transform:translate3d(0,-3px,0) rotate(1.6deg)}}
+.loopt .bob{animation:bob .45s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translate3d(0,3px,0)}50%{transform:translate3d(0,-4px,0)}}
+.loopt .dij{animation:dij .9s linear infinite}.loopt .kuit{animation:kuit .9s linear infinite}
+.loopt .arm{animation:arm .9s ease-in-out infinite}.loopt .hand{animation:hand .9s ease-in-out infinite}
+.loopt .ver,.loopt .ver .kuit,.loopt .ver .hand{animation-delay:-.45s}
+@keyframes dij{0%{transform:rotate(-27deg)}25%{transform:rotate(-5deg)}50%{transform:rotate(23deg)}62%{transform:rotate(12deg)}80%{transform:rotate(-26deg)}100%{transform:rotate(-27deg)}}
+@keyframes kuit{0%{transform:rotate(5deg)}25%{transform:rotate(6deg)}50%{transform:rotate(16deg)}66%{transform:rotate(54deg)}84%{transform:rotate(24deg)}100%{transform:rotate(5deg)}}
+@keyframes arm{0%,100%{transform:rotate(24deg)}50%{transform:rotate(-26deg)}}
+@keyframes hand{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(-38deg)}}
+.gebaar .arm.voor{transform:rotate(-34deg)}.gebaar .hand.voor{transform:rotate(-62deg)}
+.arm,.hand,.hoofd,.g_arm,.g_hand{transition:transform .35s ease-in-out}
+.o,.m,.blos{opacity:0}
+.gewoon .o_gewoon,.blij .o_blij,.boos .o_boos,.verlegen .o_verlegen{opacity:1}
+.knipper .o{opacity:0!important}.knipper .o_dicht{opacity:1!important}
+.verlegen .blos{opacity:1}
+.m_dicht{opacity:1}.boos .m_dicht,.verlegen .m_dicht{opacity:0}.boos .m_frons,.verlegen .m_frons{opacity:1}
+.blij:not(.praat) .m_dicht{opacity:0}.blij:not(.praat) .m_open{opacity:1}
+.praat .m{opacity:0}
+.praat .m_open{animation:mo .44s steps(1) infinite}.praat .m_o{animation:mm .44s steps(1) infinite}.praat .m_dicht{animation:md .44s steps(1) infinite}
+@keyframes mo{0%,44%{opacity:1}45%,100%{opacity:0}}@keyframes mm{0%,44%{opacity:0}45%,74%{opacity:1}75%,100%{opacity:0}}@keyframes md{0%,74%{opacity:0}75%,100%{opacity:1}}
+.gino.praat .hoofd{animation:gpraat .9s ease-in-out infinite alternate}
+@keyframes gpraat{from{transform:rotate(-3deg)}to{transform:rotate(3deg) translate3d(0,-3px,0)}}
+.gino.blij .g_hand{transform:rotate(104deg)}.gino.blij .g_arm{transform:rotate(18deg)}
+.gino.boos .g_hand{transform:rotate(128deg)}.gino.boos .g_arm{transform:rotate(34deg)}.gino.boos .hoofd{transform:translate3d(-4px,2px,0) rotate(-4deg)}
+.gino.verlegen .hoofd{transform:translate3d(3px,6px,0) rotate(8deg)}
+/* tekst en knoppen */
+#zeg{position:absolute;width:-webkit-max-content;width:max-content;max-width:92vw;text-align:center;font:700 25px/1.22 Georgia,"Times New Roman",serif;transform:translate(-50%,-100%);text-shadow:0 2px 0 #1b1030,2px 0 0 #1b1030,-2px 0 0 #1b1030,0 -2px 0 #1b1030,0 4px 12px rgba(0,0,0,.6);pointer-events:none;opacity:0;transition:opacity .2s;z-index:5;padding:9px 18px 11px;border-radius:20px;background:rgba(27,16,48,.58)}
+@media(min-width:620px){#zeg{max-width:560px}}
+#zeg.aan{opacity:1}#zeg small{display:block;font:600 16px/1.3 -apple-system,"Segoe UI",sans-serif;color:#fff;margin-top:5px}
+#onder{position:absolute;left:0;right:0;bottom:0;padding:10px 12px;padding-bottom:calc(10px + env(safe-area-inset-bottom));padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px + env(safe-area-inset-right));display:flex;justify-content:space-between;z-index:6;pointer-events:none}
+#boven{position:absolute;left:0;right:0;top:0;padding:10px;padding-top:calc(10px + env(safe-area-inset-top));text-align:center;z-index:6;pointer-events:none}
+#hint{display:inline-block;padding:7px 14px;border-radius:16px;background:rgba(27,16,48,.72);color:#ffe9c0;font:600 15px/1.35 -apple-system,"Segoe UI",sans-serif}
+button{pointer-events:auto;min-height:46px;margin:0 5px 4px;padding:9px 18px;border:2px solid #2a1830;border-radius:14px;background:#f2c766;color:#33182a;font:700 16px -apple-system,"Segoe UI",sans-serif;box-shadow:0 3px 0 #8a5630}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 #8a5630}
+#doek,#oud{position:absolute;left:0;top:0;right:0;bottom:0;pointer-events:none}
+#doek{background:#120c26;transition:opacity .4s;z-index:4}
+#oud{display:none;background-position:50% 100%;background-size:cover;z-index:3}
+</style></head>
+<body>
+<div id="t"><div id="cam" class="zacht"></div><div id="oud"></div><div id="doek"></div><div id="zeg"></div></div>
+<div id="boven"><div id="hint">Even laden…</div></div><div id="onder"><button id="licht">Avond</button><button id="wissel">Vergelijk met nu</button></div>
+<script src="maten.js"></script><script src="stemmen.js" async></script>
+<script>
+(function(){
+var M=window.MATEN,D=M.d,$=function(i){return document.getElementById(i)},T=$('t'),CAM=$('cam'),B=document.body,stand=0;
+function el(k,ouder,css){var e=document.createElement('div');if(k)e.className=k;if(css)e.style.cssText=css;if(ouder)ouder.appendChild(e);return e}
+// ---- lagen, van ver naar dichtbij; het getal is hoeveel een laag meeschuift met de camera ----
+var LAGEN=[],beelden=[];
+function laag(f){var e=el('l',CAM);LAGEN.push([e,f]);return e}
+function beeld(n,l,x,y,s,k){var m=M.lagen[n],i=new Image(),z=s||1;i.alt='';i.style.cssText='left:'+(x===undefined?m[0]:x)+'px;top:'+(y===undefined?m[1]:y)+'px;width:'+m[2]*z+'px;height:'+m[3]*z+'px';if(k)i.className=k;l.appendChild(i);beelden.push([i,n]);return i}
+var lucht=laag(.34),wolken=laag(.30),berg=laag(.2),heuvel=laag(.09),dorp=laag(0),voor=laag(-.3);
+beeld('lucht',lucht);
+[['wolk0',205,1,190,-128],['wolk1',70,1,150,-29],['wolk2',50,1,230,-150],['wolk1',300,.7,260,-72]].forEach(function(w){var i=beeld(w[0],wolken,0,w[1],w[2],'drijf');i.style.animationDuration=w[3]+'s';i.style.animationDelay=w[4]+'s'});
+beeld('berg',berg);beeld('heuvel',heuvel);
+// een stukje uit het verzamelbeeld, met zijn draaipunt op (px,py) van de ouder
+var stukken=[];
+function stuk(n,ouder,px,py,k){var d=D[n],j=el('j '+(k||''),ouder,'left:'+(d[6]-px)+'px;top:'+(d[7]-py)+'px');var b=el('b',j,'left:'+(d[4]-d[6])+'px;top:'+(d[5]-d[7])+'px;width:'+d[2]+'px;height:'+d[3]+'px;background-size:'+M.w+'px '+M.h+'px;background-position:-'+d[0]+'px -'+d[1]+'px');stukken.push(b);j.px=d[6];j.py=d[7];return j}
+function op(n,ouder,x,y,s,k){var h=el('s',ouder,'left:'+x+'px;top:'+y+'px;transform:scale('+(s||1)+')');stuk(n,h,0,0,k);return h}
+beeld('dorp',dorp);
+// rook uit de schoorsteen
+for(var i=0;i<4;i++){var r=op('rook',dorp,180,16,1,'rook');r.firstChild.style.animationDelay=-i*1.75+'s'}
+// de was, tussen de trattoria en de toren
+dorp.insertAdjacentHTML('beforeend','<svg style="position:absolute;left:400px;top:430px;overflow:visible" width="250" height="40"><path d="M6 4Q125 38 246 10" fill="none" stroke="#4a3148" stroke-width="2.6"/></svg>');
+[['was0',452,443],['was2',509,449],['was1',606,444]].forEach(function(w,i){var h=op(w[0],dorp,w[1],w[2],.6,'was');h.firstChild.style.animationDelay=-i*1.3+'s'});
+// water
+[[772,784,0],[930,790,-1.2],[884,800,-2.3],[800,797,-.7]].forEach(function(w){el('kring',dorp,'left:'+w[0]+'px;top:'+w[1]+'px;animation-delay:'+w[2]+'s')});
+// kat op het bankje
+var kat=op('staart',dorp,1212,792,1,'staart');op('kat',dorp,1224,798,.95);var oog=op('katoog',dorp,1224,798,.95);
+// avondgloed en vuurvliegjes
+[[118,690,230],[305,720,170],[1408,690,250]].forEach(function(g,i){el('gloed nacht',dorp,'left:'+(g[0]-g[2])+'px;top:'+(g[1]-g[2])+'px;width:'+2*g[2]+'px;height:'+2*g[2]+'px;animation-delay:'+-i*1.7+'s')});
+// ---- poppetjes ----
+function pop(x,y,s,ouder){var p=el('s pop',ouder);p.style.transform='translate3d('+x+'px,'+y+'px,0) scale('+s+')';return p}
+function wandelaar(n,x,y,s){
+ var p=pop(x,y,s,dorp);el('schim',p,'left:-52px;top:-12px;width:110px;height:26px');var sp=el('s spiegel',p),r=el('s rug',sp),z=el('s zij',sp),f=function(a,o,k){return stuk(n+a,o,o.px||0,o.py||0,k)};
+ f('_rb_l',r);f('_rb_r',r);f('_ra_l',r);f('_ra_r',r);f('_r_romp',r,'adem');f('_r_hoofd',r,'hoofd adem');if(D[n+'_r_rol'])f('_r_rol',r,'adem');
+ var b=el('s bob',z),q=f('_arm_a',b,'arm ver');f('_hand_a',q,'hand');q=f('_dij_a',b,'dij ver');f('_kuit_a',q,'kuit');q=f('_dij_v',b,'dij');f('_kuit_v',q,'kuit');f('_romp',b);
+ gezicht(n,f('_hoofd',b,'hoofd'));q=f('_arm_v',b,'arm voor');f('_hand_v',q,'hand voor');
+ p.classList.add('gewoon');return{e:p,sp:sp,x:x,y:y,s:s,n:n}}
+function gezicht(n,h){var blos=n==='g'?'g_blos':'blos';stuk(blos,h,h.px,h.py,'blos');['dicht','frons','open','o'].forEach(function(m){stuk(n+'_m_'+m,h,h.px,h.py,'m m_'+m)});if(n==='g')stuk('g_snor',h,h.px,h.py);['gewoon','dicht','blij','boos','verlegen'].forEach(function(o){stuk(n+'_o_'+o,h,h.px,h.py,'o o_'+o)})}
+var G=(function(){var p=pop(1118,848,1.03,dorp);p.classList.add('gino','gewoon');el('schim',p,'left:-72px;top:-12px;width:150px;height:28px');stuk('g_benen',p,0,0);var l=el('s',p);stuk('g_romp',l,0,0,'adem');stuk('g_stok',l,0,0);var a=stuk('g_arm',l,0,0,'g_arm');stuk('g_hand',a,a.px,a.py,'g_hand');gezicht('g',stuk('g_hoofd',l,0,0,'hoofd'));return{e:p,n:'g',x:1118,y:848,s:1.03}})();
+var DUIF=[[590,905,.8,1],[655,930,.9,-1],[706,900,.72,1]].map(function(d,i){var h=el('s duif',dorp);h.p=d;h.style.transform='translate3d('+d[0]+'px,'+d[1]+'px,0) scale('+d[2]*d[3]+','+d[2]+')';el('schim',h,'left:-26px;top:3px;width:52px;height:10px');stuk('duif',h,0,0,'pik').style.animationDelay=-i*1.3+'s';return h});
+var S=wandelaar('s',712,958,1.1),R=wandelaar('r',830,964,1.18);
+for(i=0;i<9;i++)el('vlieg nacht',dorp,'left:'+[420,560,690,980,1060,1260,1330,500,1180][i]+'px;top:'+[830,760,880,840,690,900,760,640,600][i]+'px;animation-duration:'+(9+i%4*1.7)+'s,'+(2.1+i%3*.7)+'s;animation-delay:-'+i*2.3+'s,-'+i*.9+'s');
+beeld('voor',voor);
+// ---- camera ----
+var vw,vh,k,cx=770,zoom=1,fy=0,wij=770;
+function camera(x,ms,z,zacht){cx=x;zoom=z||1;var s=k*zoom,half=vw/2/s;cx=Math.max(-58+half,Math.min(1658-half,cx));var px=vw/2-cx*s,py=vh-1012*s;if(zoom>1)py=Math.min(-18*s*0+12*s,Math.max(py,vh*.56-(vh<vw&&vh<500?690:720)*s));
+ CAM.classList.toggle('zacht',!!zacht);CAM.style.transitionDuration=ms+'ms';CAM.style.transform='translate3d('+px.toFixed(1)+'px,'+py.toFixed(1)+'px,0) scale('+s.toFixed(4)+')';
+ LAGEN.forEach(function(l){l[0].style.transitionDuration=ms+'ms';l[0].style.transform='translate3d('+((cx-800)*l[1]).toFixed(1)+'px,0,0)'});C={px:px,py:py,s:s}}
+var C;
+function maat(){vw=innerWidth;var ih=innerHeight;vh=Math.round(Math.min(ih,vw*1.42));T.style.height=vh+'px';k=Math.max(vh/1000,vw/1690);camera(praat?1010:wij,0,praat?ZM():1);}
+function ZM(){return vw<vh?1.12:1.3}
+// ---- lopen ----
+var loopt=0,klok=0;
+function zetpop(p,x,ms){p.x=x;p.e.style.transitionDuration=ms+'ms';p.e.style.transform='translate3d('+x+'px,'+p.y+'px,0) scale('+p.s+')'}
+function nu(p){var m=getComputedStyle(p.e).transform.match(/-?[\d.e-]+/g);return m?+m[m.length===6?4:12]:p.x}
+function loop(x,na){x=Math.max(430,Math.min(1290,x));clearTimeout(loopt);clearTimeout(klok);var sx=nu(S),rx=nu(R),van=(sx+rx)/2,d=x-van,ri=d<0?-1:1;if(Math.abs(d)<24){if(na)na();return}
+ var ms=Math.abs(d)/225*1000;wij=x;[S,R].forEach(function(p){p.e.classList.add('opzij','loopt');p.e.classList.remove('gebaar');p.sp.style.transform='scaleX('+ri+')'});
+ zetpop(S,sx,0);zetpop(R,rx,0);void S.e.offsetWidth;zetpop(S,x-58,ms);zetpop(R,x+58,ms);camera(x,ms,1);duiven(van,x,ms);
+ loopt=setTimeout(function(){[S,R].forEach(function(p){p.e.classList.remove('loopt')});if(na)na();else klok=setTimeout(omdraaien,1100)},ms)}
+function omdraaien(){[S,R].forEach(function(p){p.e.classList.remove('opzij','gebaar')})}
+function duiven(a,b,ms){DUIF.forEach(function(h,i){var x=h.p[0];if(h.weg||x<Math.min(a,b)-130||x>Math.max(a,b)+130)return;h.weg=1;setTimeout(function(){h.classList.add('weg');h.style.transform='translate3d('+(x+(i%2?-330:280))+'px,'+(h.p[1]-560-i*40)+'px,0) scale('+(i%2?-.8:.8)+',.8)'},Math.max(0,(Math.abs(x-a)-120)/225*1000+i*90));
+ setTimeout(function(){h.weg=0;h.classList.remove('weg');h.style.transform='translate3d('+x+'px,'+h.p[1]+'px,0) scale('+h.p[2]*h.p[3]+','+h.p[2]+')'},ms+9000+i*1500)})}
+// ---- praten ----
+var praat=null,AU=new Audio(),KL={g:'#a9dcff',s:'#ffb7a3',r:'#bfe0a0'},tekst=$('zeg');
+var GESPREK=[[['s','Buongiorno!','Goedemorgen!','blij'],['g','Buongiorno anche a voi!','Jullie ook goedemorgen!','blij'],['g','Di dove siete?','Waar komen jullie vandaan?','gewoon'],['r',"Veniamo dall'Olanda.",'We komen uit Nederland.','blij'],['g',"Dall'Olanda! A piedi?",'Uit Nederland! Te voet?','gewoon'],['g',"L'orologio? È rotto da quarant'anni. Qualcuno l'ha fermato.",'De klok? Die is al veertig jaar stuk. Iemand heeft hem stilgezet.','boos'],['g','Chi? Nessuno lo sa.','Wie? Dat weet niemand.','verlegen']],
+ [['s','Buonasera!','Goedenavond!','blij'],['g','Buonasera! Buo-na-se-ra!','Goedenavond! Goe-den-a-vond!','blij'],['r','Non capisco.','Ik begrijp het niet.','verlegen'],['g','Bravi! È la frase più utile.','Goed zo! Dat is de nuttigste zin.','blij'],['s',"l'orologio",'de klok','gewoon'],['g','Chi, io?','Wie, ik?','verlegen']]];
+var WIE={g:G,s:S,r:R};
+function gevoel(p,g){p.e.classList.remove('gewoon','blij','boos','verlegen','praat','gebaar');p.e.classList.add(g)}
+function stil(){AU.onended=null;AU.pause();clearTimeout(AU.t);[G,S,R].forEach(function(p){p.e.classList.remove('praat','gebaar')})}
+function regel(){stil();var z=praat.r[praat.i++];if(!z){klaar();return}var p=WIE[z[0]];[G,S,R].forEach(function(q){if(q!==p&&(p===G||q===G))gevoel(q,'gewoon')});gevoel(p,z[3]);p.e.classList.add('praat');if(p!==G)p.e.classList.add('gebaar');
+ tekst.style.left='0px';tekst.style.color=KL[z[0]];tekst.innerHTML='';tekst.appendChild(document.createTextNode(z[1]));var sm=document.createElement('small');sm.textContent=z[2];tekst.appendChild(sm);
+ var x=C.px+p.x*C.s,y=C.py+(p.y-262*p.s)*C.s,b=tekst.offsetWidth/2+8,h=tekst.offsetHeight;tekst.style.left=Math.max(b,Math.min(vw-b,x))+'px';tekst.style.top=Math.max(h+10,y)+'px';tekst.classList.add('aan');
+ var uit=function(){p.e.classList.remove('praat','gebaar')},f=window.STEMMEN&&STEMMEN[z[1]];AU.t=setTimeout(uit,Math.max(1500,z[1].length*85));
+ if(f){AU.src=f;AU.onplaying=function(){clearTimeout(AU.t)};AU.onended=uit;var q=AU.play();if(q&&q.catch)q.catch(function(){})}
+ $('hint').textContent='Tik om verder te gaan'}
+function begin(){AU.load();loop(925,function(){[S,R].forEach(function(p){p.sp.style.transform='scaleX(1)'});praat={r:GESPREK[stand],i:0};camera(1010,900,ZM(),true);setTimeout(function(){if(praat&&!praat.i)regel()},600)})}
+function klaar(){stil();praat=null;tekst.classList.remove('aan');[G,S,R].forEach(function(p){gevoel(p,'gewoon')});camera(wij,1000,1,true);klok=setTimeout(omdraaien,900);HINT()}
+function HINT(){$('hint').textContent='Tik op het plein om te lopen. Tik op Gino om te praten.'}
+T.addEventListener('click',function(e){if(oud){wissel();return}if(praat){if(praat.i)regel();return}var x=(e.clientX-C.px)/C.s,y=(e.clientY-C.py)/C.s;if(x>1030&&x<1190&&y>600&&y<870)begin();else loop(x)});
+// ---- knipperen ----
+[G,S,R].forEach(function(p,i){(function k(){setTimeout(function(){p.e.classList.add('knipper');setTimeout(function(){p.e.classList.remove('knipper')},130);k()},2200+Math.random()*3200)})()});
+(function k(){setTimeout(function(){oog.style.opacity=0;setTimeout(function(){oog.style.opacity=1},160);k()},3000+Math.random()*4000)})();
+// ---- dag en avond; alleen het beeld dat je ziet wordt geladen ----
+function laad(n,na){stand=n;var fig='beeld/figuren'+n+'.webp',te=beelden.length+1,af=function(){if(!--te)na()};B.className=n?'avond':'dag';
+ beelden.forEach(function(b){b[0].onload=b[0].onerror=af;b[0].src='beeld/'+b[1]+n+'.webp'});var i=new Image();i.onload=i.onerror=af;i.src=fig;stukken.forEach(function(s){s.style.backgroundImage='url('+fig+')'});$('licht').textContent=n?'Dag':'Avond'}
+function open(){$('doek').style.opacity=0;HINT()}
+$('licht').onclick=function(){if(praat)klaar();$('doek').style.opacity=1;setTimeout(function(){laad(1-stand,function(){if(oud)oudbeeld();setTimeout(open,60)})},420)};
+var oud=false;function oudbeeld(){$('oud').style.backgroundImage='url(beeld/oud'+stand+'.webp)'}
+function wissel(){oud=!oud;if(oud)oudbeeld();$('oud').style.display=oud?'block':'none';$('wissel').textContent=oud?'Terug naar nieuw':'Vergelijk met nu'}
+$('wissel').onclick=function(){if(praat)klaar();wissel()};
+addEventListener('resize',maat);addEventListener('orientationchange',function(){setTimeout(maat,300)});
+maat();laad(/avond/.test(location.hash)?1:0,open);
+window.PROEF={loop:loop,begin:begin,regel:regel};
+})();
+</script></body></html>
