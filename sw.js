@@ -6,6 +6,7 @@
 // v6: ook de recepten (map recepten/). Elke pagina wordt onder zijn eigen adres bewaard,
 // zodat de gedichten en de recepten elkaar offline niet kunnen vervangen.
 // v9: recepten 1.4.0 (Sannie-Bowl-Dag).
+// v57: San Ramonte (map san-ramonte/).
 // v55: recepten 1.30.1 (zalm schaalt per eter).
 // v54: recepten 1.30 (met z'n tweeën = 3,5 porties).
 // v53: recepten 1.29 (geen voorraad meer, scherm Smaakmakers).
@@ -13,12 +14,13 @@
 // v51: Topo-spel (map topo/).
 // v8: kaartjes.js (gedeeld door de muur en het briefje-scherm), net als de pagina's eerst via internet.
 
-const CACHE = 'gedichten-v56';
+const CACHE = 'gedichten-v57';
 const FONT_CACHE = 'gedichten-lettertypes-v1';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './apple-touch-icon.png', './icon-192.png', './icon-512.png',
   './briefje.html', './kaartjes.js', './manifest-briefje.webmanifest', './briefje-icon.png', './briefje-192.png', './briefje-512.png',
   './recepten/', './recepten/index.html', './recepten/manifest.webmanifest', './recepten/apple-touch-icon.png', './recepten/icon-192.png', './recepten/icon-512.png',
-  './topo/', './topo/index.html', './topo/topo-data.js'];
+  './topo/', './topo/index.html', './topo/topo-data.js',
+  './san-ramonte/', './san-ramonte/index.html', './san-ramonte/tekening.js', './san-ramonte/verhaal.js', './san-ramonte/stemmen.js', './san-ramonte/spel.js'];
 
 self.addEventListener('install', event => {
   event.waitUntil(
@@ -71,7 +73,7 @@ self.addEventListener('fetch', event => {
     // Eerst internet, anders de bewaarde versie. Elke pagina heeft een eigen plek in de opslag
     // (gedichten, briefje-scherm, recepten), zodat ze elkaar niet overschrijven.
     const key = url.pathname.endsWith('/') ? url.pathname + 'index.html' : url.pathname;
-    const reserve = url.pathname.indexOf('/recepten/') !== -1 ? './recepten/index.html' : url.pathname.indexOf('/topo/') !== -1 ? './topo/index.html' : './index.html';
+    const reserve = url.pathname.indexOf('/recepten/') !== -1 ? './recepten/index.html' : url.pathname.indexOf('/topo/') !== -1 ? './topo/index.html' : url.pathname.indexOf('/san-ramonte/') !== -1 ? './san-ramonte/index.html' : './index.html';
     // 'no-cache': altijd bij GitHub navragen of er een nieuwere versie is, niet de
     // browsergeheugen-kopie van tot 10 minuten oud gebruiken.
     event.respondWith(

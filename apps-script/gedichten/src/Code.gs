@@ -1,4 +1,5 @@
 // Gedichten – Apps Script
+// Versie 21: San Ramonte bewaart de voortgang (tabblad San Ramonte), gedeeld tussen alle apparaten.
 // Versie 20: Topo-spel 1.2 – opwarmer en aanwijzen (rijen met soort opwarmer/aanwijzen en punten).
 // Versie 19: het Topo-spel bewaart scores (tabblad Topo-spel) en het lopende spel, gedeeld tussen alle apparaten.
 // Versie 18: kaartjes bij de briefjes (kaart, extra, stickers), reacties, bonnen inwisselen en de bewaardoos.
@@ -29,7 +30,7 @@ const NOTE_HEADERS = ['Gedicht', 'Passage', 'Aantekening', 'Datum', 'Persoon', '
 function doGet(e) {
   try {
     const params = e && e.parameter ? e.parameter : {};
-    const readActions = ['poems', 'allnotes', 'poemcheck', 'briefjes', 'reeksstand', 'topo'];
+    const readActions = ['poems', 'allnotes', 'poemcheck', 'briefjes', 'reeksstand', 'topo', 'ramonte'];
 
     // Lezen kan alleen met de juiste toegangscode.
     if (readActions.includes(params.action)) {
@@ -51,6 +52,7 @@ function doGet(e) {
           return jsonpResponse(callback, { success: true, poems: poems.poems, notes: notes.notes, briefjes: briefjes.briefjes, nu: briefjes.nu, reeksStand: getReeksStand(), reeksLezen: getReeksLezen() });
         }
         if (params.action === 'topo') return jsonpResponse(callback, getTopo(spreadsheet));
+        if (params.action === 'ramonte') return jsonpResponse(callback, { success: true, stand: getRamonteStand() });
         if (params.action === 'reeksstand') return jsonpResponse(callback, { success: true, reeksStand: getReeksStand(), reeksLezen: getReeksLezen() });
         if (params.action === 'poems') return jsonpResponse(callback, getPoems(spreadsheet));
         if (params.action === 'briefjes') return jsonpResponse(callback, getBriefjes(spreadsheet));
@@ -190,6 +192,11 @@ function doPost(e) {
     // Topo-spel: lopend spel en uitslagen, voor alle apparaten hetzelfde.
     if (action === 'topo_sync') {
       return withLock(() => topoSync(spreadsheet, data));
+    }
+
+    // San Ramonte: verhaal en geleerde zinnen, voor alle apparaten hetzelfde.
+    if (action === 'ramonte_sync') {
+      return withLock(() => ramonteSync(spreadsheet, data));
     }
 
     // Favorieten zijn van jullie samen: daar is geen naam voor nodig.
@@ -952,5 +959,82 @@ function topoSync(spreadsheet, data) {
       sheet.getRange(start, 1, nieuw.length, TOPO_HEADERS.length).setValues(nieuw);
     }
   }
+  return jsonResponse({ success: true });
+}
+
+
+// ---------- San Ramonte ----------
+// De stand staat als JSON in de scripteigenschap RAMONTE_STAND. Het tabblad San Ramonte is een leesbaar overzicht.
+// Alles wat bereikt is blijft bereikt (behalve bij opnieuw beginnen: een hogere ronde), dus dubbel versturen kan geen kwaad.
+const RAMONTE_SHEET = 'San Ramonte';
+const RAMONTE_NIVEAU = ['nog niet', 'gehoord', 'gezegd', 'bijna vast', 'vast', 'heel vast', 'voor altijd'];
+
+function getRamonteStand() {
+  const raw = PropertiesService.getScriptProperties().getProperty('RAMONTE_STAND');
+  if (!raw) return {};
+  try { return JSON.parse(raw) || {}; } catch (e) { return {}; }
+}
+
+function ramonteSchoon(s) {
+  const uit = { ronde: 0, vlag: {}, glas: {}, z: { Ramon: {}, Sanne: {} }, ezel: {} };
+  if (!s || typeof s !== 'object') return uit;
+  const straks = Date.now() + 864e5;
+  const tijd = v => Math.max(0, Math.min(straks, Math.round(Number(v) || 0)));
+  uit.ronde = tijd(s.ronde);
+  ['vlag', 'glas'].forEach(k => Object.keys(s[k] || {}).slice(0, 150).forEach(v => { if (/^[a-z0-9_]{1,24}$/.test(v)) uit[k][v] = 1; }));
+  ['Ramon', 'Sanne'].forEach(p => {
+    const zinnen = (s.z && s.z[p]) || {};
+    Object.keys(zinnen).slice(0, 60).forEach(i => {
+      if (/^z\d{1,3}$/.test(i) && zinnen[i]) uit.z[p][i] = { n: Math.max(0, Math.min(6, Math.round(Number(zinnen[i].n) || 0))), t: tijd(zinnen[i].t) };
+    });
+  });
+  Object.keys(s.ezel || {}).slice(0, 60).forEach(i => {
+    const e = s.ezel[i];
+    if (/^z\d{1,3}$/.test(i) && e && e.tekst) uit.ezel[i] = { tekst: String(e.tekst).slice(0, 140), t: tijd(e.t) };
+  });
+  return uit;
+}
+
+function ramonteSamen(a, b) {
+  if (a.ronde !== b.ronde) return a.ronde > b.ronde ? a : b;
+  const uit = { ronde: a.ronde, vlag: Object.assign({}, a.vlag, b.vlag), glas: Object.assign({}, a.glas, b.glas), z: { Ramon: {}, Sanne: {} }, ezel: Object.assign({}, a.ezel) };
+  ['Ramon', 'Sanne'].forEach(p => {
+    Object.assign(uit.z[p], a.z[p]);
+    Object.keys(b.z[p]).forEach(i => {
+      const x = b.z[p][i], y = uit.z[p][i];
+      if (!y || x.t > y.t || (x.t === y.t && x.n > y.n)) uit.z[p][i] = x;
+    });
+  });
+  Object.keys(b.ezel).forEach(i => {
+    const x = b.ezel[i], y = uit.ezel[i];
+    if (!y || x.t > y.t || (x.t === y.t && x.tekst > y.tekst)) uit.ezel[i] = x;
+  });
+  return uit;
+}
+
+function ramonteSync(spreadsheet, data) {
+  const tekst = String(data.data || '{}');
+  if (tekst.length > 30000) throw new Error('Te veel gegevens.');
+  let inkomend;
+  try { inkomend = JSON.parse(tekst); } catch (e) { throw new Error('Ongeldige gegevens.'); }
+  const stand = ramonteSamen(ramonteSchoon(getRamonteStand()), ramonteSchoon(inkomend));
+  PropertiesService.getScriptProperties().setProperty('RAMONTE_STAND', JSON.stringify(stand));
+
+  let sheet = spreadsheet.getSheetByName(RAMONTE_SHEET);
+  if (!sheet) {
+    sheet = spreadsheet.insertSheet(RAMONTE_SHEET);
+    sheet.setFrozenRows(1);
+  }
+  const namen = {};
+  const zinnen = inkomend.zinnen && typeof inkomend.zinnen === 'object' ? inkomend.zinnen : {};
+  // Tekst die met = + - of @ begint zou een formule worden.
+  const veilig = v => { const t = String(v || '').slice(0, 140); return /^[=+\-@]/.test(t) ? ' ' + t : t; };
+  const ids = Object.keys(Object.assign({}, stand.z.Ramon, stand.z.Sanne)).sort((a, b) => Number(a.slice(1)) - Number(b.slice(1)));
+  const rijen = [['Zin', 'Ramon', 'Sanne', 'Ezelsbruggetje']];
+  ids.forEach(i => {
+    namen[i] = veilig(zinnen[i]) || i;
+    rijen.push([namen[i], RAMONTE_NIVEAU[(stand.z.Ramon[i] || { n: 0 }).n], RAMONTE_NIVEAU[(stand.z.Sanne[i] || { n: 0 }).n], veilig((stand.ezel[i] || {}).tekst)]);
+  });
+  sheet.getRange(1, 1, rijen.length, 4).setValues(rijen);
   return jsonResponse({ success: true });
 }

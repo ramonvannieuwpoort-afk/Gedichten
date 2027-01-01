@@ -1,0 +1,33 @@
+name: San-Ramonte-tests
+
+# Bij elke wijziging aan San Ramonte of de Gedichten-backend: heel hoofdstuk 1 wordt doorgespeeld,
+# en een tweede apparaat moet verdergaan waar het eerste was.
+on:
+  push:
+    branches: [main]
+    paths: ["san-ramonte/**", "apps-script/gedichten/src/**", "tests/san-ramonte/**", "tests/topo/server.js", "tests/recepten/gas.js"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rooktest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Playwright installeren
+        run: |
+          npm install --no-save playwright@1.49.1
+          npx playwright install --with-deps chromium
+
+      - name: Rooktest
+        run: |
+          node tests/topo/server.js &
+          sleep 2
+          node tests/san-ramonte/rooktest.js

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="San Ramonte">
+<meta name="theme-color" content="#2b1a3d">
+<meta name="robots" content="noindex,nofollow">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<title>San Ramonte</title>
+<!-- San Ramonte, versie 1.0.0 – zusje van de Gedichten. Italiaans leren in een bergdorp.
+     tekening.js = alle beelden, verhaal.js = alle teksten, stemmen.js = alle stemmen, spel.js = het spel. Zie LEESMIJ.md. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,500;0,700;1,500&family=Berkshire+Swash&display=swap" rel="stylesheet" crossorigin="anonymous" media="print" onload="this.media='all'">
+<style>
+/* Let op voor de iPad (Safari 14): geen gap bij flexbox, geen :has(), geen aspect-ratio, geen inset. */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden;position:fixed;left:0;right:0;top:0;bottom:0;width:100%}
+body{background:#1a1231;color:#fbeccb;font:500 18px/1.3 "Alegreya Sans",Verdana,sans-serif;display:flex;flex-direction:column;-webkit-text-size-adjust:100%;-webkit-user-select:none;user-select:none}
+#beeld{flex:1 1 0;min-height:0;position:relative}
+#view{position:absolute;left:0;top:0;right:0;bottom:0;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
+#toneel{position:relative;height:100%;margin:0 auto;overflow:hidden}
+#achter{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%}
+#scene{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+#goud{position:absolute;left:0;top:0;right:0;bottom:0;background:rgba(255,186,60,.3);opacity:0;pointer-events:none;transition:opacity .8s}
+.wonder #goud{opacity:1}
+#zwart{position:absolute;left:0;top:0;right:0;bottom:0;background:#0d0718;opacity:0;pointer-events:none;transition:opacity .35s;z-index:2}
+#glas{position:absolute;right:12px;top:calc(10px + env(safe-area-inset-top));width:64px;height:78px;padding:4px;background:rgba(30,16,50,.72);border:2px solid #7a5590;border-radius:14px;z-index:1}
+#glas svg{width:100%;height:100%;display:block}
+#glas.vol{border-color:#ffd36b;animation:gloei 1.1s ease-in-out infinite alternate}
+#glasvul{transition:transform .6s}
+#panel{flex:none;height:236px;background:#2b1a3d;border-top:5px solid #b8792f;padding:10px 16px calc(10px + env(safe-area-inset-bottom));overflow-y:auto;-webkit-overflow-scrolling:touch}
+#top{display:flex;align-items:flex-start}
+#line{flex:1;min-width:0;min-height:44px;padding-right:10px;color:#ffd98a;font-size:19px}
+#line i{display:block;font-style:normal;font-size:17px;color:#d6bfe4}
+#line .denk{font-style:italic;color:#f3e6ff}
+#line .doel{display:block;color:#fff4d6;font-weight:700}
+#line .beurt{color:#8fe0c8}
+#line .ken{color:#fff;border-bottom:2px solid #ffd36b}
+.wonder #line i{color:#ffe9a8;font-size:20px}
+button,input{font:inherit;color:#fbeccb}
+button{background:#432a58;border:2px solid #7a5590;border-radius:9px;cursor:pointer;-webkit-appearance:none;touch-action:manipulation}
+button:active{background:#5d3d78}
+button:focus-visible,.hot:focus-visible{outline:3px solid #ffd36b}
+#top button{flex:none;height:44px;padding:0 13px;margin-left:8px}
+#opts{display:flex;flex-wrap:wrap;margin:6px -4px 0}
+#opts button{flex:1 1 44%;min-width:240px;min-height:52px;margin:4px;padding:5px 14px;text-align:left}
+#opts button b{display:block;font-size:20px;color:#fff4d6}
+#opts button small{display:block;font-size:16px;color:#d6bfe4}
+#opts .w{flex:none;min-width:0;min-height:46px;font-size:20px;color:#fff4d6}
+#opts .w[disabled]{opacity:.2}
+#bouw{flex-basis:100%;min-height:54px;margin:4px;border-bottom:3px dashed #8f69a6;display:flex;flex-wrap:wrap}
+#opts input{flex:1 1 60%;min-width:200px;height:52px;margin:4px;padding:0 14px;background:#1f122e;border:2px solid #7a5590;border-radius:9px;font-size:18px;-webkit-user-select:text;user-select:text}
+#tas{display:flex;flex-wrap:wrap;margin:8px -4px 0}
+#tas button{width:104px;min-height:96px;margin:4px;padding:4px;text-align:center;font-size:15px;line-height:1.1;color:#f0dcf7}
+#tas svg{display:block;width:62px;height:54px;margin:0 auto 2px}
+#tas .aan{border-color:#ffd36b;background:#6a4787}
+#tas p{margin:10px 4px;color:#bda8cb}
+.blad{display:none;position:absolute;left:0;right:0;top:0;bottom:0;background:rgba(18,10,34,.9);padding:calc(16px + env(safe-area-inset-top)) 16px 16px;overflow:auto;z-index:5;-webkit-overflow-scrolling:touch}
+.blad.on{display:block}
+.pagina{max-width:640px;margin:0 auto;background:#f3dfb2;color:#3a2117;border-radius:6px;padding:20px 22px}
+.pagina h1{font:400 36px/1.05 "Berkshire Swash",Georgia,serif;margin:0 0 8px}
+.pagina p{margin:0 0 12px}
+.pagina .rij{display:block;width:100%;text-align:left;background:none;color:#3a2117;border:0;border-top:1px solid #c9a86c;border-radius:0;padding:9px 0;min-height:44px}
+.pagina .rij small{display:block;font-size:16px;color:#6d4b34}
+.pagina .knop{display:block;width:100%;min-height:52px;background:#7c2f3a;border-color:#5a2029;color:#fff;margin-top:10px;font-size:19px}
+.pagina .knop.licht{background:#e6c98c;border-color:#b98d4c;color:#3a2117}
+#start{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:#1a1231 center bottom/cover no-repeat;z-index:6}
+#start[hidden]{display:none}
+#start h1,#titel h1{font:400 72px/1 "Berkshire Swash",Georgia,serif;margin:0 0 6px;color:#ffe2a0}
+#start .knop{width:300px;min-height:58px;margin:6px;font-size:21px}
+#start p{max-width:430px}
+#titel{position:absolute;left:0;right:0;top:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:rgba(13,7,24,.62);z-index:4;padding:20px}
+#titel .knop{min-height:52px;padding:0 24px;margin-top:14px}
+.hot{cursor:pointer;outline:none}
+.sub{font-family:"Berkshire Swash",Georgia,serif;font-size:37px;text-anchor:middle;stroke:#150c26;stroke-width:9px;stroke-linejoin:round;paint-order:stroke;pointer-events:none}
+.sub.gedacht{font-family:"Alegreya Sans",Verdana,sans-serif;font-style:italic;font-size:34px}
+.sign{font-family:"Berkshire Swash",Georgia,serif;text-anchor:middle}
+.talk .mo{animation:mo .24s steps(2) infinite}
+.talk .arm{animation:arm .9s ease-in-out infinite alternate}
+.walk .leg1{animation:leg .36s ease-in-out infinite alternate}
+.walk .leg2{animation:leg .36s ease-in-out infinite alternate-reverse}
+.tail{animation:arm 2.2s ease-in-out infinite alternate}
+.smoke{animation:smoke 7s linear infinite;opacity:0}
+.eye{animation:blink 4.6s infinite}
+.tap{animation:tap 1.8s ease-in-out infinite alternate}
+.schud #toneel{animation:schud .12s linear 8 alternate}
+@keyframes mo{to{transform:scaleY(.15)}}
+@keyframes arm{from{transform:rotate(-5deg)}to{transform:rotate(12deg)}}
+@keyframes leg{from{transform:rotate(-13deg)}to{transform:rotate(13deg)}}
+@keyframes smoke{0%{opacity:0;transform:translate(0,0)}20%{opacity:.5}100%{opacity:0;transform:translate(70px,-150px)}}
+@keyframes blink{0%,95%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+@keyframes tap{from{opacity:.55}to{opacity:1}}
+@keyframes schud{from{transform:translate(-5px,0)}to{transform:translate(5px,4px)}}
+@keyframes gloei{from{box-shadow:0 0 4px #ffd36b}to{box-shadow:0 0 22px #ffd36b}}
+@media(max-width:620px){#panel{height:384px;padding:8px 12px calc(8px + env(safe-area-inset-bottom))}#top{flex-wrap:wrap}#top button{flex:1;margin:0 4px;height:40px}#line{flex-basis:100%;order:2;padding:8px 4px 0}#opts button{flex-basis:100%;min-height:48px}#opts .w{flex-basis:auto}#tas button{width:30%;flex:1 0 29%}#start h1,#titel h1{font-size:52px}}
+@media(max-height:500px) and (orientation:landscape){body{flex-direction:row}#panel{width:330px;height:auto;border-top:0;border-left:5px solid #b8792f;padding:8px}#opts button{min-width:0;flex-basis:100%;min-height:44px}#opts .w{flex-basis:auto}#opts button b{font-size:18px}#top{flex-wrap:wrap}#line{flex-basis:100%;order:2;padding-top:6px}#top button{flex:1;margin:0 3px;height:38px;padding:0 6px}#tas button{width:90px;min-height:80px}#start h1{font-size:44px}#start .knop{min-height:44px;margin:3px}}
+@media(prefers-reduced-motion:reduce){.tail,.smoke,.tap,.schud #toneel{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="beeld">
+<div id="view"><div id="toneel"><img id="achter" alt=""><svg id="scene" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice" role="group" aria-label="San Ramonte"></svg><div id="goud"></div></div></div>
+<button id="glas" aria-label="Het wijnglas van San Ramonte"><svg viewBox="0 0 60 74" aria-hidden="true"><defs><clipPath id="kelk"><path d="M12 6C8 34 14 46 30 46C46 46 52 34 48 6Z"/></clipPath></defs><g clip-path="url(#kelk)"><rect id="glasvul" x="0" y="8" width="60" height="42" fill="#b3173f"/></g><path d="M12 6C8 34 14 46 30 46C46 46 52 34 48 6ZM30 46V66M16 68H44" fill="none" stroke="#fff1e2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+<div id="zwart"></div>
+<div id="titel" hidden></div>
+</div>
+<div id="panel"><div id="top"><div id="line" aria-live="polite"></div><button id="hulp">Hulp</button><button id="bk">Boekje</button><button id="mn">Menu</button></div><div id="opts"></div><div id="tas"></div></div>
+<div id="blad" class="blad" role="dialog"><div class="pagina" id="pagina"></div></div>
+<div id="start" class="blad"><h1>San Ramonte</h1><p id="starttekst">Italiaans leren in een bergdorp. Hoofdstuk 1: De eerste avond.</p><div id="startknoppen"></div></div>
+<script src="tekening.js"></script>
+<script src="verhaal.js"></script>
+<script src="stemmen.js"></script>
+<script src="spel.js"></script>
+</body>
+</html>

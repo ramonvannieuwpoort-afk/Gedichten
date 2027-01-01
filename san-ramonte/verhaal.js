@@ -1,0 +1,65 @@
+// San Ramonte – hoofdstuk 1: De eerste avond. Alle teksten staan hier.
+// Na een wijziging aan een Italiaanse zin: stemmen opnieuw maken (zie LEESMIJ.md).
+window.VERHAAL={
+// id: [Italiaans, betekenis, opdracht zonder het antwoord weg te geven]
+zinnen:{
+z1:['Buonasera!','Goedenavond!','Begroet iemand in de avond'],
+z2:['Non capisco.','Ik begrijp het niet.','Je snapt er niets van. Zeg dat'],
+z3:["Veniamo dall'Olanda.",'We komen uit Nederland.','Vertel waar jullie vandaan komen'],
+z4:['Che bel posto!','Wat een mooie plek!','Zeg iets liefs over het dorp'],
+z5:['Posso assaggiare?','Mag ik proeven?','Vraag netjes of je een hapje mag'],
+z6:['Che buono!','Wat lekker!','Zeg wat je van het hapje vindt'],
+z7:['Grazie mille!','Heel erg bedankt!','Bedank iemand hartelijk'],
+z8:['Abbiamo fame.','We hebben honger.','Jullie magen knorren. Zeg dat'],
+z9:['Abbiamo freddo.','We hebben het koud.','Jullie staan te rillen. Zeg dat'],
+z10:['Ecco la chiave!','Hier is de sleutel!','Geef iemand wat de deur openmaakt'],
+z11:['Un tavolo per due, per favore.','Een tafel voor twee, alstublieft.','Vraag om een plek om samen te eten'],
+z12:['Due bicchieri di vino rosso, per favore.','Twee glazen rode wijn, alstublieft.','Bestel wijn voor jullie allebei'],
+z13:['Era tutto buonissimo!','Het was allemaal heerlijk!','Geef na het eten een compliment'],
+z14:['Il conto, per favore.','De rekening, alstublieft.','Vraag of je kunt betalen'],
+z15:['Buonanotte!','Welterusten!','Jullie gaan slapen. Zeg gedag']},
+mensen:{
+herder:{naam:'De herder',el:'c-herder',at:[1210,590],kleur:'#cfe6a8'},
+gino:{naam:'Gino',el:'c-gino',at:[1060,585],kleur:'#a9dcff'},
+pinaluik:{naam:'Nonna Pina',el:'c-pinaluik',at:[330,540],kleur:'#ffc27a'},
+pina:{naam:'Nonna Pina',el:'c-pina',at:[620,555],kleur:'#ffc27a'},
+kat:{naam:'De burgemeester',el:'c-kat',at:[1180,660],kleur:'#ffd36b'},
+geit:{naam:'Nuvola',el:'c-geit1',at:[1180,600],kleur:'#ffffff'}},
+// voorwerpen: naam, betekenis, gedachte bij bekijken
+dingen:{
+mappa:['la mappa','de kaart','R','Dit is een kaart van Oostenrijk. Dat verklaart veel.'],
+campanella:['la campanella','het belletje','S','Het klinkt als een heel klein schoolplein.'],
+spago:['lo spago','het touw','R','Stevig touw. Daar kun je vast iets aan vastmaken.'],
+foto:['la foto','de foto','S','Een oude klassenfoto. De helft is eraf gescheurd.'],
+formaggio:['il formaggio','de kaas','R','Ik heb er maar één hap van genomen. Echt.'],
+hengel:['la canna da formaggio','de kaashengel','S','Dit is óf geniaal, óf het eerste teken van honger.'],
+chiave:['la chiave','de sleutel','S','Nog warm van de burgemeester.']},
+// losse uitspraken: naam: [Italiaans, betekenis]
+uit:{
+h1:['Fermi! Il ponte è rotto! Seguite la capra! E salutatemi la maestra!',''],
+h2:['Sì? Sì che cosa?','Ja? Ja wat?'],h3:['Questo è spagnolo.','Dat is Spaans.'],h4:['Mamma mia.','Lieve hemel.'],
+beee:['Beeeh!','Bèèè!'],miao:['Miao.','Miauw.'],
+g1:['Buonasera! Buo-na-se-ra!','Goedenavond! Goe-den-a-vond!'],g2:['Di dove siete?','Waar komen jullie vandaan?'],
+g3:['Bravi! È la frase più utile.','Goed zo! Dat is de nuttigste zin.'],g4:["Dall'Olanda! A piedi?",'Uit Nederland! Te voet?'],
+g5:['Era più bello quando c’erano i bambini.','Het was mooier toen er nog kinderen waren.'],
+g6:['Buonasera anche a voi!','Jullie ook goedenavond!'],g7:['Chi, io?','Wie, ik?'],g8:['Ehi! Si chiede!','Hé! Dat vraag je!'],
+g9:['Si dice: posso assaggiare?','Je zegt: mag ik proeven?'],g10:['Certo! Con piacere.','Natuurlijk! Met plezier.'],
+g11:['Lo fa mia sorella. Non diteglielo.','Mijn zus maakt hem. Zeg het haar niet.'],g12:['Prego! Prendete anche il resto.','Graag gedaan! Neem de rest ook maar.'],
+g13:['Ecco la chiave! Il sindaco ha un impegno.','Hier is de sleutel! De burgemeester heeft een afspraak.'],
+g14:['Ripetiamo un po’.','We herhalen even.'],g15:['Bravissimi!','Heel goed!'],g16:['Quasi. Ancora una volta.','Bijna. Nog een keer.'],
+g17:['Io aspetto ancora.',''],g18:['Ma dove andate? Siete appena arrivati!','Waar gaan jullie heen? Jullie zijn er net!'],
+g19:['Venite qui un momento.','Kom eens even hier.'],
+w1:["Vedete quella finestra? Quarant'anni fa c'era la luce, ogni sera.",'Zien jullie dat raam? Veertig jaar geleden brandde daar elke avond licht.'],
+w2:['Lei insegnava. Io passavo e facevo finta di cercare il gatto.','Zij gaf les. Ik liep langs en deed alsof ik de kat zocht.'],
+w3:['Un giorno le ho chiesto: ti va un caffè? E lei ha detto: domani.','Op een dag vroeg ik haar: heb je zin in koffie? En zij zei: morgen.'],
+w4:['Si chiama...','Ze heet...'],
+p1:['Siamo chiusi!','We zijn dicht!'],p2:["Anch'io. E sono la cuoca.",'Ik ook. En ik ben de kok.'],p3:['Poverini!','Arme schatten!'],p4:['Buonanotte.','Welterusten.'],
+p5:['La chiave della cantina è sotto il sindaco!','De keldersleutel ligt onder de burgemeester!'],p6:['E allora?','En dan?'],
+p7:['Ancora voi?','Jullie weer?'],p8:['Ma voi, di dove siete?','Waar komen jullie eigenlijk vandaan?'],p9:['E perché siete qui?','En waarom zijn jullie hier?'],
+p10:['Allora?','En?'],p11:['Tornate fra poco.','Kom zo nog eens terug.'],p12:['Va bene. Entrate!','Vooruit. Kom binnen!'],p13:['Come, scusate?','Wat zeggen jullie?'],
+p14:['Solo due? Porto la bottiglia.','Maar twee? Ik breng de fles.'],p15:['Lo so.','Weet ik.'],p16:['Domani.','Morgen.'],p17:['Sedetevi! Mangiate!','Ga zitten! Eet!'],
+p18:['Buonanotte, ragazzi.','Welterusten, jongens.'],p19:['Gino vi cerca.','Gino zoekt jullie.'],p20:['Mangiate, mangiate!','Eet, eet!'],
+k1:["Mio fratello è innamorato da quarant'anni.",'Mijn broer is al veertig jaar verliefd.'],k2:['È un segreto. Lo sanno tutti.','Het is een geheim. Iedereen weet het.'],
+b1:['La maestra e i suoi ragazzi.','De juf en haar leerlingen.'],b2:['Festa della scuola.','Schoolfeest.'],b3:['Torno subito.','Ben zo terug.'],
+s1:['San Ramonte, patrono della seconda bottiglia.','San Ramonte, beschermheilige van de tweede fles.'],s2:['Salute!','Proost!']}
+};
