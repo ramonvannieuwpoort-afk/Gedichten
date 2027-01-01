@@ -3,7 +3,7 @@ from verf import *;from plein import wolk,DAG,NACHT,tint,klimop;import json,sys
 F=1.6
 def los(naam,l,lagen=((6,.5),(3,.2)),ink=.7,d=DAG,n=NACHT):
     for k,m in((0,d),(1,n)):bewaar(f'w/{naam}{k}.png',schilder(l,m,lagen,ink),l.al)
-doe=sys.argv[1:]
+doe=sys.argv[1:] if sys.argv[0].endswith('leven.py') else []
 if 'wolk' in doe:
     WD=dict(zon=(1.5,1.34,1.05),hemel=(.62,.72,.95),schaduw=.5);WN=dict(zon=(.36,.34,.66),hemel=(.13,.11,.27),bodem=(.55,.22,.20),schaduw=.5)
     for i,(z,b,h) in enumerate(((3,430,120),(8,300,86),(21,230,62))):los(f'wolk{i}',wolk(z,b,h,'#f6ead8'),((12,.7),(6,.3)),0,WD,WN)

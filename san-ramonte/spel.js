@@ -58,15 +58,14 @@ var KL={bel:function(){klank([[1760,0,.5],[2640,0,.35,.05],[1760,.22,.5],[2640,.
 
 /* ---------- beeld ---------- */
 S.innerHTML=T.defs+Object.keys(T.fg).map(function(k){return '<g id="sc-'+k+'">'+T.fg[k]+'</g>'}).join('')+T.wij+'<g id="sc-voor" pointer-events="none">'+T.voor.piazza+'</g><g id="subs"></g>';
-var PLEK=Object.keys(T.fg),hx=620,urls={};
-Object.keys(T.bg).forEach(function(k){urls[k]=URL.createObjectURL(new Blob([T.bg[k]],{type:'image/svg+xml'}))});
-function maat(){var H=V.clientHeight,w=Math.max(H*1.6,Math.min(V.clientWidth,H*1.92));TO.style.width=w+'px';kijk(hx)}
+var PLEK=Object.keys(T.fg),hx=620,DK=window.SCHILDERIJ;DK.begin();setTimeout(DK.vooruit,12000);
+function maat(){var H=V.clientHeight,w=Math.max(H*1.6,Math.min(V.clientWidth,H*(lok.plek==='toren'?1.66:1.92)));TO.style.width=w+'px';DK.maat();kijk(hx)}
 function kijk(x){if(TO.clientWidth>V.clientWidth+1)V.scrollLeft=x/1600*TO.clientWidth-V.clientWidth/2}
 addEventListener('resize',maat);
 function toon(id,aan){$(id).style.display=aan?'':'none'}
 function ververs(){
  PLEK.forEach(function(k){toon('sc-'+k,k===lok.plek)});toon('sc-voor',lok.plek==='piazza');
- var dag=zon(),h=hs(),u=urls[lok.plek==='pad'&&dag&&h>2?'paddag':lok.plek==='piazza'&&h===5?'festa':lok.plek==='piazza'&&dag?'dag':lok.plek==='stal'&&is('ochtend')?'ochtend':lok.plek==='albergo'&&dag?'albergodag':lok.plek==='toren'&&!dag?'torennacht':lok.plek==='scuola'&&!dag?'scuolanacht':lok.plek];if($('achter').getAttribute('src')!==u)$('achter').src=u;
+ var dag=zon(),h=hs(),u=lok.plek==='pad'&&dag&&h>2?'paddag':lok.plek==='piazza'&&h===5?'festa':lok.plek==='piazza'&&dag?'dag':lok.plek==='stal'&&is('ochtend')?'ochtend':lok.plek==='albergo'&&dag?'albergodag':lok.plek==='toren'&&!dag?'torennacht':lok.plek==='scuola'&&!dag?'scuolanacht':lok.plek;DK.toon(u);
  toon('brug-heel',!is('brug')||is('klaar5'));toon('brug-stuk',is('brug')&&!is('klaar5'));toon('herderg',!is('brug')||h===6&&!is('hut'));
  toon('geit-hooi',!is('geit_weg'));toon('geit-los',is('geit_weg')&&!is('piazza'));toon('h-foto',is('geit_weg')&&!is('heb_foto'));toon('stal-sok',is('geit_weg')&&!is('heb_calzino'));
  toon('touw-los',is('touw_deur')&&!is('touw_geit')&&!is('stal_open'));toon('touw-gespannen',is('touw_geit')&&!is('stal_open'));
@@ -87,7 +86,11 @@ function ververs3(h){var s=is('school_los');
  toon('c-lucia2',!(k&&is('squola')));toon('h-sok2',!is('sok6'))}
 var luikOpen=false;function luik(a){luikOpen=a;toon('luik-open',a);toon('luik-dicht',!a)}
 function toonGlas(){var n=glasVol();$('glasvul').style.transform='translateY('+(1-n/VOL)*42+'px)';$('glas').className=n>=VOL?'vol':'';$('glas').setAttribute('aria-label','Wijnglas van San Ramonte: '+n+' van '+VOL)}
-function zetWij(dy){$('wij').setAttribute('transform','translate('+hx.toFixed(1)+' '+(965-(dy||0)).toFixed(1)+')')}
+function zetWij(na){DK.wij(hx,na===undefined?hx:na)}
+// de camera glijdt naar wie er praat (alleen als het beeld breder is dan het scherm)
+var glij=0;function kijkzacht(x){var me=++glij,van=V.scrollLeft,d=x/1600*TO.clientWidth-V.clientWidth/2,t0=null;if(TO.clientWidth<=V.clientWidth+1)return;d=Math.max(0,Math.min(TO.clientWidth-V.clientWidth,d))-van;if(Math.abs(d)<4)return;
+ requestAnimationFrame(function s(t){if(me!==glij)return;if(t0===null)t0=t;var k=Math.min(1,(t-t0)/420);V.scrollLeft=van+d*(k*k*(3-2*k));if(k<1)requestAnimationFrame(s)})}
+V.addEventListener('touchstart',function(){glij++},{passive:true});
 
 /* ---------- regel boven in het paneel ---------- */
 var nu=null,doel=null,hulp=false,geholpen=false,wonder=false,verteller=null,logboek=[];
@@ -114,18 +117,19 @@ function vertel(t){nu=null;doel=null;verteller=t;teken()}
    Het tempo is dat van de spelers: een regel blijft staan tot iemand tikt. Alleen ['snel',…] loopt door. */
 var run=0,over=null,praat=null,slot=false,wachtTik=false;
 function vrij(){return !slot&&!O.children.length}
-function stilte(){$('subs').textContent='';wachtTik=false;if(praat)praat.setAttribute('class',(praat.getAttribute('class')||'').replace(' talk',''));praat=null}
+function stilte(){$('subs').textContent='';wachtTik=false;if(praat)praat.setAttribute('class',(praat.getAttribute('class')||'').replace(' talk',''));praat=null;DK.stil()}
 function onder(t,x,y,kleur,cl){var ls=[''];t.split(' ').forEach(function(k){var l=ls[ls.length-1];if((l+' '+k).length>26&&l)ls.push(k);else ls[ls.length-1]=l?l+' '+k:k});
  var b=Math.min(x,1600-x)<230?(x<800?250:1350):x;y=Math.max(y,215+ls.length*42);
- ls.forEach(function(l,i){var e=document.createElementNS('http://www.w3.org/2000/svg','text');e.setAttribute('class','sub '+(cl||''));e.setAttribute('x',b);e.setAttribute('y',y-(ls.length-1-i)*42);e.setAttribute('fill',kleur);e.textContent=l;$('subs').appendChild(e)});kijk(x)}
+ ls.forEach(function(l,i){var e=document.createElementNS('http://www.w3.org/2000/svg','text');e.setAttribute('class','sub '+(cl||''));e.setAttribute('x',b);e.setAttribute('y',y-(ls.length-1-i)*42);e.setAttribute('fill',kleur);e.textContent=l;$('subs').appendChild(e)});kijkzacht(x)}
 function regel(na,ms){var me=++run,klaar=false;function eind(){if(klaar||me!==run)return;klaar=true;over=null;stilte();if(na)na()}
  if(ms){setTimeout(eind,ms);return}
  setTimeout(function(){if(me===run&&!klaar){over=eind;wachtTik=true;teken()}},280)}
 function onthoud(r){nu=r;logboek.push(r);if(logboek.length>80)logboek.shift()}
+var laatst;
 function zeg(wie,it,nl,na,ms){stilte();O.innerHTML='';doel=null;verteller=null;hulp=false;var c=M[wie];onthoud({wie:c?c.naam:(lok.wie==='samen'?speler():lok.wie),it:it,nl:nl});
- if(c){onder(it,c.at[0],c.at[1],c.kleur);praat=$(wie==='kat'&&is('kat_weg')?'c-kat2':wie==='geit'&&lok.plek==='pad'?'c-geit':wie==='geit'&&is('geit_weg')?'c-geit2':c.el||'-');if(praat)praat.setAttribute('class',(praat.getAttribute('class')||'')+' talk')}else onder(it,hx,675,'#fff3cf');
+ if(c){onder(it,c.at[0],c.at[1],c.kleur);praat=$(wie==='kat'&&is('kat_weg')?'c-kat2':wie==='geit'&&lok.plek==='pad'?'c-geit':wie==='geit'&&is('geit_weg')?'c-geit2':c.el||'-');if(praat)praat.setAttribute('class',(praat.getAttribute('class')||'')+' talk');DK.spreekt(praat?praat.id:'',it,c.at[0]);laatst=c.at[0]}else{onder(it,hx,675,'#fff3cf');DK.zegt((lok.wie==='samen'?speler():lok.wie)==='Ramon'?'R':'S',it,laatst)}
  spreek(it);teken();regel(na,ms)}
-function denk(wie,t,na){var p=wie==='R'?'Ramon':'Sanne';stilte();O.innerHTML='';doel=null;verteller=null;onthoud({wie:p,it:t,denk:1});onder(t,hx+(wie==='R'?40:-40),675,'#e9d8ff','gedacht');teken();regel(na)}
+function denk(wie,t,na){var p=wie==='R'?'Ramon':'Sanne';stilte();O.innerHTML='';doel=null;verteller=null;onthoud({wie:p,it:t,denk:1});onder(t,hx+(wie==='R'?40:-40),675,'#e9d8ff','gedacht');DK.zegt(wie,t);teken();regel(na)}
 // een reeks regels achter elkaar
 function reeks(a,na){slot=true;sluitWiel();toonTas();var i=0;(function volgende(){if(i>=a.length){slot=false;if(na)na();else rust();return}var r=a[i++];
  if(typeof r==='function'){r();volgende()}else if(r[0]==='R'||r[0]==='S')denk(r[0],r[1],volgende);else if(r[0]==='wacht'){var me=++run;over=null;setTimeout(function(){if(me===run)volgende()},r[1])}
@@ -133,9 +137,12 @@ function reeks(a,na){slot=true;sluitWiel();toonTas();var i=0;(function volgende(
  else if(r[0]==='zin')zeg(null,Z[r[1]][0],Z[r[1]][1],volgende);
  else if(r[0]==='snel')zeg(r[1],U[r[2]][0],U[r[2]][1],volgende,Math.max(1700,U[r[2]][0].length*72));
  else zeg(r[0],U[r[1]][0],U[r[1]][1],volgende)})()}
-function loop(x,na,tekst){var me=++run,g=$('wij'),van=hx,d=x===undefined?0:Math.abs(x-van),duur=Math.max(1,d*2),t0=null;over=null;stilte();sluitWiel();O.innerHTML='';nu=null;doel=null;verteller=tekst||null;teken();if(d<5){if(tekst){slot=true;toonTas();setTimeout(function(){if(me===run){slot=false;na()}},450)}else na();return}
- slot=true;toonTas();g.setAttribute('class','walk');function stap(t){if(me!==run)return;if(t0===null)t0=t;var k=Math.min(1,(t-t0)/duur);hx=van+(x-van)*k;zetWij(Math.abs(Math.sin((t-t0)/110))*5);if(TO.clientWidth>V.clientWidth+1)kijk(hx);if(k<1)requestAnimationFrame(stap);else{g.removeAttribute('class');slot=false;na()}}requestAnimationFrame(stap)}
-function naar(plek,x,na){slot=true;sluitWiel();toonTas();stilte();var me=++run;over=null;ZW.style.opacity=1;setTimeout(function(){lok.plek=plek;luikOpen=false;bewaar();hx=x;zetWij();ververs();maat();ZW.style.opacity=0;setTimeout(function(){if(me!==run)return;slot=false;if(na)na();else rust()},350)},370)}
+// lopen: eerst draaien, dan op gang komen, en rustig tot stilstand; de achterste loopt een fractie na
+function loop(x,na,tekst){var me=++run,van=hx,d=x===undefined?0:x-van,af=Math.abs(d),v=af>650?.47:.38,op=190,wacht=130,duur=af/v+op,t0=null;over=null;stilte();sluitWiel();O.innerHTML='';nu=null;doel=null;laatst=undefined;verteller=tekst||null;teken();if(af<5){if(tekst){slot=true;toonTas();setTimeout(function(){if(me===run){slot=false;na()}},450)}else na();return}
+ if(af/v<op){v=af/op/1.2;duur=af/v+op}
+ function waar(t){t=Math.max(0,Math.min(duur,t));var s=t<op?v*t*t/2/op:t>duur-op?af-v*(duur-t)*(duur-t)/2/op:v*(t-op/2);return van+(d<0?-s:s)}
+ slot=true;toonTas();glij++;DK.vertrek(d,v>.4?.47:.55);function stap(t){if(me!==run)return;if(t0===null)t0=t+wacht;var k=t-t0;hx=waar(k);zetWij(waar(k-85));if(TO.clientWidth>V.clientWidth+1)kijk(hx);if(k<duur+85)requestAnimationFrame(stap);else{hx=x;zetWij();DK.aankomst();slot=false;na()}}requestAnimationFrame(stap)}
+function naar(plek,x,na){slot=true;sluitWiel();toonTas();stilte();var me=++run;over=null;ZW.style.opacity=1;setTimeout(function(){lok.plek=plek;luikOpen=false;bewaar();hx=x;laatst=undefined;zetWij();ververs();DK.klaar(function(){maat();ZW.style.opacity=0;setTimeout(function(){if(me!==run)return;slot=false;if(na)na();else rust()},350)})},370)}
 var TIP={pad:'Kijk rond en tik op iets.',stal:'In de stal van San Ramonte.',piazza:'Op het plein van San Ramonte.',trat:'Binnen bij Pina.',albergo:'In het hotel van Rosa.',toren:'Boven in de klokkentoren.',scuola:'In de school van Lucia.',rifugio:'In de berghut van de herder.'};
 function rust(){O.innerHTML='';over=null;slot=false;stilte();vertel(TIP[lok.plek])}
 
@@ -827,7 +834,7 @@ $('mn').onclick=function(){PG.innerHTML='';PG.appendChild(el('h1','Menu'));var s
  function opnieuw(tekst,vlaggen){var zeker=false;knop(tekst,function(){if(!zeker){zeker=true;this.textContent='Zeker weten? Het verhaal gaat overal terug, jullie zinnen blijven';return}var z=st.z,e=st.ezel;st=leeg();st.z=z;st.ezel=e;st.ronde=Date.now();vlaggen.forEach(function(v){st.vlag[v]=1;if(/^wonder/.test(v))for(var i=0;i<VOL;i++)st.glas['v'+v.slice(6)+i]=1});bewaar();verander();dicht();stop();if(vlaggen.length)lok.plek='piazza';beginVoor()},'licht')}
  opnieuw('Opnieuw vanaf hoofdstuk 1',[]);HOOFD.forEach(function(h,i){if(is(h[0]))opnieuw('Opnieuw vanaf hoofdstuk '+(i+2),HOOFD.slice(0,i+1).reduce(function(a,b){return a.concat(b[1].split(' '))},[]))});
  knop('Naar de Gedichten',function(){location.href='../'},'licht');knop('Terug naar het spel',dicht);BL.className='blad on'};
-function stop(){run++;over=null;slot=false;gekozen=null;moetOefenen=null;uur=4;stilte();sluitWiel();O.innerHTML='';AU.pause();wonderUit();$('titel').hidden=true;toon('c-lucia',false);toon('c-matteo',false);toon('rosa-raam',false);toon('pina-hotel',false);krijtregels(0);leraar=GINO;ZW.style.opacity=0;ZW.style.transition='';$('ginolijf').removeAttribute('transform');lok.plek='pad';$('wij').removeAttribute('class')}
+function stop(){run++;over=null;slot=false;gekozen=null;moetOefenen=null;uur=4;stilte();sluitWiel();O.innerHTML='';AU.pause();wonderUit();$('titel').hidden=true;toon('c-lucia',false);toon('c-matteo',false);toon('rosa-raam',false);toon('pina-hotel',false);krijtregels(0);leraar=GINO;ZW.style.opacity=0;ZW.style.transition='';$('ginolijf').removeAttribute('transform');lok.plek='pad';DK.aankomst()}
 
 /* ---------- samen met Google Sheets (zelfde manier als Topo) ---------- */
 var GOOGLE="https://script.google.com/macros/s/AKfycbximcSly2Yp2TyiIzJWdNZ2gt5QcQ5Is9rf4ITK3SHQfMaWQH6NCAUGYMw3kgJvHl36kQ/exec";
@@ -862,6 +869,6 @@ function echt(){$('start').hidden=true;$('starttekst').textContent=STARTTEKST;be
  naar(p,{pad:620,stal:420,trat:is('permesso2')?860:1180,albergo:720,toren:640,piazza:760,scuola:700,rifugio:800}[p],function(){
   if(p==='pad'&&!is('brug'))reeks([['R','Volgens de kaart zijn we over tien minuten bij de hut.'],['S','Dat zei je twee uur geleden ook.'],['R','Kijk, daar brandt licht, op de berg! Daar slapen we vannacht. Alleen nog even die brug over.'],['S','Er komt iemand aan. Hij zwaait.']],function(){if(heb('campanella'))brug();else herder()});
   else if(p==='trat')binnen();else if(p==='toren'&&is('wijzer')&&!is('klok'))draai();else rust()})}
-$('start').style.backgroundImage='linear-gradient(rgba(20,10,40,.35),rgba(20,10,40,.72)),url('+urls.pad+')';ververs();maat();zetWij();rust();beginVoor();synchroniseer();
+$('start').style.backgroundImage='linear-gradient(rgba(20,10,40,.35),rgba(20,10,40,.72)),url(beeld/pad.webp)';ververs();maat();zetWij();rust();beginVoor();synchroniseer();
 window.RAMONTE={stand:function(){return st},lok:lok,samen:samen,heel:heel,synchroniseer:synchroniseer,zet:zet,is:is,glas:glasVol,sync:sync,schenk:schenk,wat:wat,tik:tik};
 })();

@@ -1,7 +1,7 @@
 # figuren.py: de poppetjes, in losse onderdelen, geschilderd met dezelfde verf als het dorp
 from verf import *;import json,sys
 from PIL import Image
-F=1.6;BOX=(-95,-285,210,310);w_,h_=int(BOX[2]*F),int(BOX[3]*F)
+F=1.6;BOX=(-130,-315,260,340);w_,h_=int(BOX[2]*F),int(BOX[3]*F)
 DAGF=dict(zon=(1.55,1.22,.82),hemel=(.46,.50,.68),bodem=(.20,.14,.08),schaduw=.6)
 NACHTF=dict(zon=(.20,.28,.58),hemel=(.20,.17,.36),bodem=(.06,.03,.05),schaduw=.6,lampen=[(-150,-190,210,(1.9,.95,.34),.95),(130,-150,150,(1.9,.95,.34),.45)])
 D={}   # naam -> (lagen, draaipunt)
@@ -120,31 +120,30 @@ a=Groep(0,**plat);a.vorm('M-13-156H9C10-145 4-139-2-139C-9-139-13-146-13-156Z','
 a=Groep(0,**plat);a.ovaal(-2,-149,5.5,6,'#651c2b',2.2);deel('g_m_o',(-2,-152),a)
 a=Groep(0,rond=2,bol=0,vlek=0,lijn=0);a.ovaal(-20,-174,13,9,'#f0523f',0,op=.55);a.ovaal(22,-174,13,9,'#f0523f',0,op=.55);deel('g_blos',(0,-172),a)
 a=Groep(0,rond=2,bol=0,vlek=0,lijn=0);a.ovaal(20,-171,11,7,'#f0523f',0,op=.6);deel('blos',(18,-172),a)
-# ---------- schilderen en samenpakken ----------
-if __name__=='__main__':
-    beeld={0:{},1:{}}
-    for n,(gs,dr) in D.items():
-        l=Laag(w_,h_,BOX,F)
+# ---------- schilderen en samenpakken: elk verzamelbeeld heeft een naam ----------
+def pak(naam,namen,lichten=None,AW=1024,groot=1.0):
+    "schildert onderdelen en pakt ze in w/<naam><licht>.png en w/<naam>.json"
+    lichten=lichten or((0,DAGF),(1,NACHTF));beeld={k:{} for k,_ in lichten};M_={}
+    for n in namen:
+        gs,dr=D[n];l=Laag(w_,h_,BOX,F)
         for q in gs:l.plak(q)
         ys,xs=np.where(l.al>.01);x0,x1,y0,y1=max(0,xs.min()-2),xs.max()+3,max(0,ys.min()-2),ys.max()+3
-        for k,m in((0,DAGF),(1,NACHTF)):
-            klein='_o_' in n or '_m_' in n
-            im=l.licht(m)
-            if not klein:im=schilder(l,m,((5,.5),(2.6,.18)),.8,len(n))
-            else:im=inkt(im,l.lijn,.7)
-            beeld[k][n]=np.dstack([im,l.al])[y0:y1,x0:x1];
-        D[n]=(x0,y0,x1-x0,y1-y0,dr)
-    orde=sorted(D,key=lambda n:-D[n][3]);AW=1024;x=y=rij=0;plek={}
-    for n in orde:
-        b,h=D[n][2],D[n][3]
+        for k,m in lichten:
+            klein=max(x1-x0,y1-y0)<70;im=l.licht(m)
+            im=inkt(im,l.lijn,.7) if klein else schilder(l,m,((5,.5),(2.6,.18)),.8,len(n));beeld[k][n]=np.dstack([im,l.al])[y0:y1,x0:x1]
+        M_[n]=(x0,y0,x1-x0,y1-y0,dr)
+    x=y=rij=0;plek={}
+    for n in sorted(M_,key=lambda n:-M_[n][3]):
+        b,h=M_[n][2],M_[n][3]
         if x+b>AW:x=0;y+=rij+2;rij=0
         plek[n]=(x,y);x+=b+2;rij=max(rij,h)
     AH=y+rij;J=dict(w=round(AW/F,2),h=round(AH/F,2),d={})
-    for k in(0,1):
+    for k,_ in lichten:
         A=np.zeros((AH,AW,4),np.float32)
         for n,(x,y) in plek.items():
             b=beeld[k][n];A[y:y+b.shape[0],x:x+b.shape[1]]=b
-        bewaar(f'w/figuren{k}.png',A[...,:3],A[...,3])
+        bewaar(f'w/{naam}{k}.png',A[...,:3],A[...,3])
     for n,(x,y) in plek.items():
-        x0,y0,b,h,dr=D[n];J['d'][n]=[round(v,2) for v in(x/F,y/F,b/F,h/F,x0/F+BOX[0],y0/F+BOX[1],dr[0],dr[1])]
-    json.dump(J,open('w/figuren.json','w'),separators=(',',':'));print(len(D),AW,AH)
+        x0,y0,b,h,dr=M_[n];J['d'][n]=[round(float(v),2) for v in(x/F,y/F,b/F,h/F,x0/F+BOX[0],y0/F+BOX[1],dr[0],dr[1])]
+    json.dump(J,open(f'w/{naam}.json','w'),separators=(',',':'));print(naam,len(M_),AW,AH,flush=True)
+if __name__=='__main__':pak('figuren',list(D))

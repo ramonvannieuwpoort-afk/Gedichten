@@ -10,8 +10,8 @@
 <meta name="robots" content="noindex,nofollow">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <title>San Ramonte</title>
-<!-- San Ramonte, versie 3.0.0 – zusje van de Gedichten. Italiaans leren in een bergdorp.
-     tekening.js = alle beelden, verhaal.js = alle teksten, stemmen.js = alle stemmen, spel.js = het spel. Zie LEESMIJ.md. -->
+<!-- San Ramonte, versie 4.0.0 – zusje van de Gedichten. Italiaans leren in een bergdorp.
+     schilderij.js + beeld/ = alle beelden, tekening.js = de klikplekken, verhaal.js = alle teksten, stemmen.js = alle stemmen, spel.js = het spel. Zie LEESMIJ.md. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,500;0,700;1,500&family=Berkshire+Swash&display=swap" rel="stylesheet" crossorigin="anonymous" media="print" onload="this.media='all'">
@@ -24,7 +24,70 @@ body{background:#1a1231;color:#fbeccb;font:500 18px/1.3 "Alegreya Sans",Verdana,
 #beeld{flex:1 1 0;min-height:0;position:relative}
 #view{position:absolute;left:0;top:0;right:0;bottom:0;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
 #toneel{position:relative;height:100%;margin:0 auto;overflow:hidden}
-#achter{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%}
+#schilderij{position:absolute;left:0;bottom:0;width:1600px;height:1000px;transform-origin:0 100%;pointer-events:none}
+#schilderij div,#schilderij img,#schilderij .lv{position:absolute;left:0;top:0;pointer-events:none}
+#schilderij img{display:block}
+#schilderij .s,#schilderij .l,#schilderij .j{width:0;height:0;transform-origin:0 0}
+#schilderij .b{background-repeat:no-repeat}
+#schilderij .lv{overflow:visible}
+#schilderij .klem{overflow:hidden}
+#schilderij .raampje{border-radius:42px 42px 0 0;background:#6a3c2c;border:4px solid #3a1f3c}
+.schim{border-radius:50%;background:radial-gradient(closest-side,rgba(20,8,40,.5),rgba(20,8,40,.34) 55%,rgba(20,8,40,0))}
+.drijf{animation:drijf linear infinite}
+@keyframes drijf{from{transform:translate3d(-700px,0,0)}to{transform:translate3d(1900px,0,0)}}
+.rook{animation:rook 7s linear infinite;opacity:0}
+@keyframes rook{0%{transform:translate3d(0,0,0) scale(.3);opacity:0}12%{opacity:.75}60%{opacity:.4}100%{transform:translate3d(58px,-150px,0) scale(1.5) rotate(40deg);opacity:0}}
+.was{animation:was 3.6s ease-in-out infinite alternate}
+@keyframes was{from{transform:rotate(-5deg) skewX(4deg)}to{transform:rotate(5deg) skewX(-5deg)}}
+.staart{animation:staart 2.6s ease-in-out infinite alternate}
+@keyframes staart{from{transform:rotate(-9deg)}to{transform:rotate(13deg)}}
+.pik{animation:pik 4s ease-in-out infinite}
+@keyframes pik{0%,55%,70%,85%,100%{transform:rotate(0)}62%,78%{transform:rotate(38deg)}}
+.kring{width:64px;height:13px;margin:-6.5px 0 0 -32px;border-radius:50%;border:2px solid rgba(235,255,255,.85);animation:kring 3.4s ease-out infinite;opacity:0}
+@keyframes kring{0%{transform:scale(.15);opacity:0}15%{opacity:.8}100%{transform:scale(1);opacity:0}}
+.vlieg{width:26px;height:26px;margin:-13px;border-radius:50%;background:radial-gradient(closest-side,#fffbd0,#ffe98a 18%,rgba(255,214,90,.35) 40%,rgba(255,200,80,0));animation:vlieg 11s ease-in-out infinite,knipoog 2.8s ease-in-out infinite}
+@keyframes vlieg{0%,100%{transform:translate3d(0,0,0)}20%{transform:translate3d(46px,-34px,0)}45%{transform:translate3d(-22px,-66px,0)}70%{transform:translate3d(-58px,-18px,0)}}
+@keyframes knipoog{0%,100%{opacity:.1}50%{opacity:1}}
+.stof{width:7px;height:7px;border-radius:50%;background:rgba(255,240,190,.8);animation:stof 10s linear infinite;opacity:0}
+@keyframes stof{0%{transform:translate3d(0,0,0);opacity:0}30%{opacity:.7}70%{opacity:.45}100%{transform:translate3d(-60px,70px,0);opacity:0}}
+.gloed{border-radius:50%;background:radial-gradient(closest-side,rgba(255,178,84,.42),rgba(255,150,60,.15) 50%,rgba(255,140,50,0));animation:flak 5s ease-in-out infinite}
+.gloed.zacht{opacity:.6;animation:none}
+@keyframes flak{0%,100%{opacity:.75}30%{opacity:1}44%{opacity:.82}60%{opacity:.98}}
+.vlam{animation:vlam .7s ease-in-out infinite alternate}
+@keyframes vlam{0%{transform:scale(1,.94) skewX(-2deg)}45%{transform:scale(.97,1.05) skewX(2deg)}100%{transform:scale(1.02,.98) skewX(-1deg)}}
+.adem{animation:adem 3.2s ease-in-out infinite alternate}
+@keyframes adem{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,-2px,0)}}
+.hoofd,.knik{animation:knik 3.4s ease-in-out infinite alternate}
+@keyframes knik{from{transform:translate3d(0,0,0) rotate(-1.2deg)}to{transform:translate3d(0,-2.6px,0) rotate(1.6deg)}}
+/* gezichten */
+.o,.m,.blos{opacity:0}
+.gewoon .o_gewoon,.blij .o_blij,.boos .o_boos,.verlegen .o_verlegen,.verlegen .blos,.m_dicht{opacity:1}
+.knipper .o{opacity:0!important}.knipper .o_dicht{opacity:1!important}
+.boos .m_dicht,.verlegen .m_dicht,.blij .m_dicht{opacity:0}.boos .m_frons,.verlegen .m_frons,.blij .m_open{opacity:1}
+.talk .m,.praat .m{opacity:0}
+.talk .m_open,.praat .m_open{animation:mopen .44s steps(1) infinite}.talk .m_o,.praat .m_o{animation:mrond .44s steps(1) infinite}.talk .m_dicht,.praat .m_dicht{animation:mdicht .44s steps(1) infinite}
+@keyframes mopen{0%,44%{opacity:1}45%,100%{opacity:0}}@keyframes mrond{0%,44%{opacity:0}45%,74%{opacity:1}75%,100%{opacity:0}}@keyframes mdicht{0%,74%{opacity:0}75%,100%{opacity:1}}
+.talk .hoofd{animation:hpraat .9s ease-in-out infinite alternate}
+@keyframes hpraat{from{transform:rotate(-3deg)}to{transform:rotate(3deg) translate3d(0,-3px,0)}}
+.garm,.ghand{transition:transform .35s ease-in-out}
+.gino.blij .ghand{transform:rotate(104deg)}.gino.blij .garm{transform:rotate(18deg)}
+.gino.boos .ghand{transform:rotate(128deg)}.gino.boos .garm{transform:rotate(34deg)}
+.talk .armr{animation:arm .9s ease-in-out infinite alternate}
+/* de wandelaars */
+.v,.w,.arm1{display:none}
+.l0 .v0,.l45 .v45,.l90 .v90,.l90 .arm1,.l135 .v135,.l180 .v180,.k0 .w0,.k45 .w45,.k90 .w90,.k135 .w135,.k180 .w180{display:block}
+#schilderij .lsp .lijf,#schilderij .lsp .arm1,#schilderij .ksp .kop{transform:scaleX(-1)}
+.stapt .bob{animation:bob calc(var(--st)/2) ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translate3d(0,3px,0)}50%{transform:translate3d(0,-4px,0)}}
+.stapt .dij{animation:dij var(--st) linear infinite}.stapt .kuit{animation:kuit var(--st) linear infinite}
+.stapt .zarm{animation:zarm var(--st) ease-in-out infinite}.stapt .zhand{animation:zhand var(--st) ease-in-out infinite}
+.stapt .ver,.stapt .ver .kuit,.stapt .ver .zhand{animation-delay:calc(var(--st)/-2)}
+@keyframes dij{0%{transform:rotate(-27deg)}25%{transform:rotate(-5deg)}50%{transform:rotate(23deg)}62%{transform:rotate(12deg)}80%{transform:rotate(-26deg)}100%{transform:rotate(-27deg)}}
+@keyframes kuit{0%{transform:rotate(5deg)}25%{transform:rotate(6deg)}50%{transform:rotate(16deg)}66%{transform:rotate(54deg)}84%{transform:rotate(24deg)}100%{transform:rotate(5deg)}}
+@keyframes zarm{0%,100%{transform:rotate(24deg)}50%{transform:rotate(-26deg)}}
+@keyframes zhand{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(-38deg)}}
+/* de tekening zelf is onzichtbaar en regelt alleen nog de klikplekken */
+#scene>g:not(#subs){opacity:0}#scene>g:not(#subs) *{animation:none!important}#scene>#wij{display:none}
 #scene{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
 #goud{position:absolute;left:0;top:0;right:0;bottom:0;background:rgba(255,186,60,.3);opacity:0;pointer-events:none;transition:opacity .8s}
 .wonder #goud{opacity:1}
@@ -103,14 +166,6 @@ button:focus-visible,.hot:focus-visible{outline:3px solid #ffd36b}
 .sub{font-family:"Berkshire Swash",Georgia,serif;font-size:37px;text-anchor:middle;stroke:#150c26;stroke-width:9px;stroke-linejoin:round;paint-order:stroke;pointer-events:none}
 .sub.gedacht{font-family:"Alegreya Sans",Verdana,sans-serif;font-style:italic;font-size:34px}
 .sign{font-family:"Berkshire Swash",Georgia,serif;text-anchor:middle}
-.talk .mo{animation:mo .24s steps(2) infinite}
-.talk .arm{animation:arm .9s ease-in-out infinite alternate}
-.walk .leg1{animation:leg .36s ease-in-out infinite alternate}
-.walk .leg2{animation:leg .36s ease-in-out infinite alternate-reverse}
-.tail{animation:arm 2.2s ease-in-out infinite alternate}
-.smoke{animation:smoke 7s linear infinite;opacity:0}
-.eye{animation:blink 4.6s infinite}
-.tap{animation:tap 1.8s ease-in-out infinite alternate}
 .schud #toneel{animation:schud .12s linear 8 alternate}
 @keyframes mo{to{transform:scaleY(.15)}}
 @keyframes arm{from{transform:rotate(-5deg)}to{transform:rotate(12deg)}}
@@ -123,12 +178,12 @@ button:focus-visible,.hot:focus-visible{outline:3px solid #ffd36b}
 @keyframes gloei{from{box-shadow:0 0 4px #ffd36b}to{box-shadow:0 0 22px #ffd36b}}
 @media(max-width:620px){#panel{height:384px;padding:8px 12px calc(8px + env(safe-area-inset-bottom))}#top{flex-wrap:wrap}#top button{flex:1;margin:0 4px;height:40px}#line{flex-basis:100%;order:2;padding:8px 4px 0}#opts button{flex-basis:100%;min-height:48px}#opts .w{flex-basis:auto}#tas button{width:25%;flex:0 0 25%;margin:2px 0;min-height:94px}#tas span{font-size:12px;padding:3px 3px 4px 11px}#tas svg{width:60px;height:56px}#top .ico{flex:0 0 42px}#rugzak{width:68px;height:72px;right:8px;bottom:8px}#start h1,#titel h1{font-size:52px}}
 @media(max-height:500px) and (orientation:landscape){body{flex-direction:row}#panel{width:330px;height:auto;border-top:0;border-left:5px solid #b8792f;padding:8px}#opts button{min-width:0;flex-basis:100%;min-height:44px}#opts .w{flex-basis:auto}#opts button b{font-size:18px}#top{flex-wrap:wrap}#line{flex-basis:100%;order:2;padding-top:6px}#top button{flex:1;margin:0 3px;height:38px;padding:0 6px}#tas button{width:33.3%;margin:2px 0;min-height:84px}#tas span{font-size:13px;padding-left:12px}#tas svg{width:54px;height:50px}#top .ico{flex:0 0 38px;padding:4px}#rugzak{width:62px;height:66px}#wiel button{min-height:62px}#start h1{font-size:44px}#start .knop{min-height:44px;margin:3px}}
-@media(prefers-reduced-motion:reduce){.tail,.smoke,.tap,.schud #toneel{animation:none!important}}
+@media(prefers-reduced-motion:reduce){#schilderij .drijf,#schilderij .was,#schilderij .gloed,#schilderij .vlam,#schilderij .hoofd,#schilderij .knik,#schilderij .adem,.schud #toneel{animation:none!important}}
 </style>
 </head>
 <body>
 <div id="beeld">
-<div id="view"><div id="toneel"><img id="achter" alt=""><svg id="scene" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice" role="group" aria-label="San Ramonte"></svg><div id="goud"></div></div></div>
+<div id="view"><div id="toneel"><div id="schilderij" aria-hidden="true"></div><svg id="scene" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice" role="group" aria-label="San Ramonte"></svg><div id="goud"></div></div></div>
 <button id="glas" aria-label="Het wijnglas van San Ramonte"><svg viewBox="0 0 60 74" aria-hidden="true"><defs><clipPath id="kelk"><path d="M12 6C8 34 14 46 30 46C46 46 52 34 48 6Z"/></clipPath></defs><g clip-path="url(#kelk)"><rect id="glasvul" x="0" y="8" width="60" height="42" fill="#b3173f"/></g><path d="M12 6C8 34 14 46 30 46C46 46 52 34 48 6ZM30 46V66M16 68H44" fill="none" stroke="#fff1e2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 <button id="rugzak" aria-label="Rugzak"></button>
 <div id="wiel" hidden></div>
@@ -140,6 +195,8 @@ button:focus-visible,.hot:focus-visible{outline:3px solid #ffd36b}
 <div id="start" class="blad"><h1>San Ramonte</h1><p id="starttekst">Italiaans leren in een bergdorp. Zes hoofdstukken, in jullie eigen tempo.</p><div id="startknoppen"></div></div>
 <script src="tekening.js"></script>
 <script src="verhaal.js"></script>
+<script src="doek.js"></script>
+<script src="schilderij.js"></script>
 <script src="spel.js"></script>
 <script src="stemmen.js" async></script>
 </body>

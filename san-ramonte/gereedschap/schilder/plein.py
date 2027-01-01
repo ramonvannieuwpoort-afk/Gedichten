@@ -171,7 +171,7 @@ def dorp(stembord=False):
     k.ovaal(697,528,37,37,'#8a4b40',3);k.ovaal(697,528,29,29,'#fff2cd',2,gloed='#c9a050')
     for i in range(12):
         a=i*math.pi/6;k.streep(f'M{697+23*math.sin(a):.1f} {528-23*math.cos(a):.1f}L{697+26*math.sin(a):.1f} {528-26*math.cos(a):.1f}','#5a2c33',2.4,0,eigen=False)
-    k.streep('M697 528V507','#33182a',3.6,0,eigen=False);k.streep('M697 528L689 542','#33182a',4.6,0,eigen=False);k.vorm('M660 690q8-26 28-26v62h-28zM656 762v-48q20-36 42 0v48z','#5f3a33',2.6);l.plak(k)
+    k.streep('M697 528V507','#33182a',3.6,0,eigen=False);k.vorm('M660 690q8-26 28-26v62h-28zM656 762v-48q20-36 42 0v48z','#5f3a33',2.6);l.plak(k)
     k=Groep(z=16,rond=5,vlek=.1);k.t=t.t;k.vorm('M632 354C660 340 732 340 760 354L750 374H642Z','#f0cfa4',3);l.plak(k);k=Groep(z=4,rond=5,bol=10,bolr=50,vlek=.1);k.t=t.t;pannen(k,lambda u:np.array([693+2*u,218]),lambda u:np.array([636+120*u,352+10*math.sin(math.pi*u)]),8,9,['#a84c48','#8d3d48','#bd6150']);k.streep('M694 222V176M679 194H709','#e8c05a',4.6,2.6);l.plak(k,masker=raster('<g transform="rotate(-2.5 696 760)"><path d="M600 374Q650 340 690 214V150H700V214Q742 340 792 374Z"/></g>')[...,3])
     # school
     s=Groep(z=22,rond=5,vlek=.15,vuil=.24,zon=.9);s.vorm('M444 762C450 700 448 630 452 564H632C634 640 632 700 640 762Z','#a9a3b8',3);stenen(s,600,724,46,34,['#8c7f8f','#9a8a90'],10,20);stenen(s,478,596,34,22,['#8c7f8f','#9a8a90'],9,18)

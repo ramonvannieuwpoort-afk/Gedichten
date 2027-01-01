@@ -37,7 +37,9 @@ const stap=async(w)=>{const h=await wat();check(h===w,'hulp weet de volgende sta
 await p.waitForTimeout(300);await p.click('#startknoppen button:first-child');await p.waitForFunction(()=>document.querySelector('#line .verder'));
 const r1=await txt(p);await p.waitForTimeout(1200);check(r1===await txt(p),'tekst wacht op een tik');await s('tik');
 await kiestekst(p,'Pizza?','opts');await kiestekst(p,'Sì.','vrij');check(await is('brug')&&await heeft(p,'campanella'),'brug stuk, belletje gekregen');await stap('geitpad');
-await doe(p,'c-geit','t','vrij');check(await plek(p)=='stal','in de stal');await stap('geitstal');await s('nacht');
+await doe(p,'c-geit','t','vrij');check(await plek(p)=='stal','in de stal');
+const doek=()=>p.evaluate(()=>{const f=[];document.querySelectorAll('#schilderij [id^=v-]').forEach(e=>{const b=document.getElementById(e.id.slice(2));if(b&&b.style.display!==e.style.display)f.push(e.id)});return{f:f.join(),pop:document.querySelectorAll('#schilderij .pop').length,wij:document.querySelectorAll('#schilderij .wij').length}});
+const schilder=async w=>{const d=await doek();check(!d.f&&d.pop>0&&d.wij===2,'schilderij klopt met het spel: '+w+(d.f?' ('+d.f+')':''))};await schilder('stal');await stap('geitstal');await s('nacht');
 await doe(p,'h-hooi','p','vrij');check(!await is('ochtend'),'hooi pas vrij zonder geit');
 await pak(p,'campanella');await s('rugzak');await klik(p,'c-geit1');await p.waitForTimeout(40);await door(p,'vrij');check(await is('geit_weg'),'belletje lokt geit');await stap('slapen');
 await doe(p,'h-foto','p','vrij');await doe(p,'h-sok','p','vrij');
@@ -121,7 +123,7 @@ if(await glas()<8){await vul()}if(!await is('wonder4')){await stap('wonder4');aw
 await ga(p,'h-stal','vrij');await ga(p,'h-naarpad','vrij');check(await plek(p)=='pad','op het bergpad');await s('paddag');await doe(p,'c-herder2','t','opts');for(const z of['z47','z46'])await a(p,z,'opts');await a(p,'z50','vrij');await stap('gooien');await combi(p,'pallone','corda');await stap('werpen');await gebruik(p,'pallacorda','c-herder2','vrij');check(await is('stem_herder')&&await heeft(p,'salame'),'stem en salami over het ravijn');
 await stap('zweden');await s('zweden');await doe(p,'c-zweden','t','opts');await a(p,'z48','opts');await a(p,'z49');await titel(4);
 // ---- hoofdstuk 5
-await s('feest');await stap('gino5');await ga(p,'h-stal','vrij');await doe(p,'c-gino2','t','opts');await a(p,'z45','vrij');await s('ginostal');await stap('bloemen');await ga(p,'h-uitstal','vrij');await ga(p,'h-torendeur','vrij');await doe(p,'h-fiori','p','vrij');await ga(p,'h-uittoren','vrij');await ga(p,'h-stal','vrij');
+await s('feest');await schilder('feest');await stap('gino5');await ga(p,'h-stal','vrij');await doe(p,'c-gino2','t','opts');await a(p,'z45','vrij');await s('ginostal');await stap('bloemen');await ga(p,'h-uitstal','vrij');await ga(p,'h-torendeur','vrij');await doe(p,'h-fiori','p','vrij');await ga(p,'h-uittoren','vrij');await ga(p,'h-stal','vrij');
 await gebruik(p,'fiori','c-gino2','opts');await a(p,'z52','vrij');await stap('wijzer5');await ga(p,'h-uitstal','vrij');await ga(p,'h-torendeur','vrij');await gebruik(p,'lancettavera','h-klokas','vrij');await ga(p,'h-uittoren','vrij');await stap('kevin5');
 await gebruik(p,'salame','c-kevin','opts');await a(p,'z51','vrij');await stap('micro5');await gebruik(p,'microfono','h-stembord','vrij');await stap('kat5a');await combi(p,'corda','ragu');await stap('kat5b');await gebruik(p,'esca','c-kat3','vrij');check(await is('kat_podium')&&await is('klaar5'),'burgemeester op zijn podium');
 await stap('keuze');await doe(p,'c-piero','t','opts');await s('keuze');await kiestekst(p,'Andiamo al rifugio.','opts');check(await plek(p)=='pad','bij de brug');await s('brugklaar');await a(p,'z53','vrij');check(await plek(p)=='piazza','toch gebleven');await stap('squola');

@@ -6,7 +6,8 @@ Italiaans leren in een bergdorp, voor de iPad aan de muur (Safari 14) en de tele
 |---|---|
 | `verhaal.js` | Alle zinnen, uitspraken, voorwerpen en vertalingen |
 | `spel.js` | Het spel: gesprekken, rugzak, wijnglas, oefenen, delen via Google |
-| `tekening.js` | Alle beelden, als code |
+| `tekening.js` | De tekening met alle klikplekken, als code (onzichtbaar sinds 4.0) |
+| `schilderij.js`, `doek.js`, `beeld/` | Het geschilderde beeld en alles wat beweegt |
 | `stemmen.js` | Alle stemmen, gemaakt door `gereedschap/stemmen.py` |
 
 ## Hoe het spel werkt
@@ -33,7 +34,13 @@ Deze repo is openbaar: geen privégegevens in deze map.
 ## Testen
 `node tests/topo/server.js`, en dan `node tests/san-ramonte/rooktest.js`.
 
-## Proef met geschilderde beelden (map proef/)
-Losse proefpagina van het plein, niet gekoppeld aan het spel. De beelden in `proef/beeld/` en `proef/maten.js` zijn gemaakt met `gereedschap/schilder/`:
-`verf.py` (licht, schaduw, penseelstreken), `plein.py` (lucht, berg, dorp), `figuren.py` (poppetjes in losse onderdelen), `leven.py` (wolken, was, kat, planten), `inpak.py` (bijsnijden en opslaan als WebP).
-Nodig: python met numpy, scipy, opencv-python-headless, resvg_py en pillow, het lettertype Berkshire Swash in `f/BerkshireSwash.ttf` en een lege map `w/`. Volgorde: `plein.py`, `figuren.py`, `leven.py wolk klein voor`, `inpak.py <pad naar proef>`.
+## De geschilderde beelden (sinds versie 4.0)
+`tekening.js` is nog steeds de baas over wat er te zien is: die tekening staat onzichtbaar over het beeld en levert de klikplekken. `schilderij.js` zet daar de geschilderde beelden onder en doet na wat er aan, uit of verschoven wordt (`v-<id>` hoort bij `<id>`). Ook het lopen, draaien, kijken en praten van de poppetjes zit daar. Alleen `transform` en `opacity` bewegen, voor de oude iPad.
+Welk gezicht iemand bij welke zin trekt staat in `schilderij.js` bij `uitleg`.
+`beeld/*.webp` en `doek.js` zijn gemaakt met `gereedschap/schilder/`. Opnieuw maken, vanuit een kopie van die map met daarin `f/BerkshireSwash.ttf` en lege mappen `w/` en `x/`, met python (numpy, scipy, opencv-python-headless, resvg_py, pillow):
+1. `PWM=<pad naar playwright> node haal.js <pad naar san-ramonte>` haalt de vormen uit `tekening.js`
+2. `plein.py`, `figuren.py`, `leven.py wolk klein voor` (plein), `pad.py`, `kamers.py stal ochtend trat albergo albergodag toren torennacht scuola scuolanacht rifugio`, `feest.py`
+3. `wij.py` (Ramon en Sanne, vijf kijkrichtingen), `bewoners.py 1`, `2` en `3`
+4. `voorwerp.py piazza pad stal trat albergo toren scuola rifugio` (alle losse voorwerpen)
+5. `inpakspel.py <pad naar san-ramonte>` knipt en pakt alles
+Verandert er iets in `tekening.js`, dan dus stap 1, 4 en 5 opnieuw, en `CACHE` in `sw.js` ophogen.

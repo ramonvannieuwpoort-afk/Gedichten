@@ -6,6 +6,7 @@
 // v6: ook de recepten (map recepten/). Elke pagina wordt onder zijn eigen adres bewaard,
 // zodat de gedichten en de recepten elkaar offline niet kunnen vervangen.
 // v9: recepten 1.4.0 (Sannie-Bowl-Dag).
+// v60: San Ramonte 4.0 (geschilderde beelden; die worden bewaard zodra het spel ze ophaalt).
 // v59: San Ramonte 3.0 (hoofdstuk 3 tot en met 6, lessen op school).
 // v58: San Ramonte 2.0 (hoofdstuk 1 opnieuw, hoofdstuk 2).
 // v57: San Ramonte (map san-ramonte/).
@@ -16,13 +17,13 @@
 // v51: Topo-spel (map topo/).
 // v8: kaartjes.js (gedeeld door de muur en het briefje-scherm), net als de pagina's eerst via internet.
 
-const CACHE = 'gedichten-v59';
+const CACHE = 'gedichten-v60';
 const FONT_CACHE = 'gedichten-lettertypes-v1';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './apple-touch-icon.png', './icon-192.png', './icon-512.png',
   './briefje.html', './kaartjes.js', './manifest-briefje.webmanifest', './briefje-icon.png', './briefje-192.png', './briefje-512.png',
   './recepten/', './recepten/index.html', './recepten/manifest.webmanifest', './recepten/apple-touch-icon.png', './recepten/icon-192.png', './recepten/icon-512.png',
   './topo/', './topo/index.html', './topo/topo-data.js',
-  './san-ramonte/', './san-ramonte/index.html', './san-ramonte/tekening.js', './san-ramonte/verhaal.js', './san-ramonte/stemmen.js', './san-ramonte/spel.js'];
+  './san-ramonte/', './san-ramonte/index.html', './san-ramonte/tekening.js', './san-ramonte/verhaal.js', './san-ramonte/stemmen.js', './san-ramonte/doek.js', './san-ramonte/schilderij.js', './san-ramonte/spel.js'];
 
 self.addEventListener('install', event => {
   event.waitUntil(
