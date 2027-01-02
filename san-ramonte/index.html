@@ -10,7 +10,7 @@
 <meta name="robots" content="noindex,nofollow">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <title>San Ramonte</title>
-<!-- San Ramonte, versie 4.0.0 – zusje van de Gedichten. Italiaans leren in een bergdorp.
+<!-- San Ramonte, versie 4.0.1 – zusje van de Gedichten. Italiaans leren in een bergdorp.
      schilderij.js + beeld/ = alle beelden, tekening.js = de klikplekken, verhaal.js = alle teksten, stemmen.js = alle stemmen, spel.js = het spel. Zie LEESMIJ.md. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -32,56 +32,56 @@ body{background:#1a1231;color:#fbeccb;font:500 18px/1.3 "Alegreya Sans",Verdana,
 #schilderij .lv{overflow:visible}
 #schilderij .klem{overflow:hidden}
 #schilderij .raampje{border-radius:42px 42px 0 0;background:#6a3c2c;border:4px solid #3a1f3c}
-.schim{border-radius:50%;background:radial-gradient(closest-side,rgba(20,8,40,.5),rgba(20,8,40,.34) 55%,rgba(20,8,40,0))}
-.drijf{animation:drijf linear infinite}
+#schilderij .schim{border-radius:50%;background:radial-gradient(closest-side,rgba(20,8,40,.5),rgba(20,8,40,.34) 55%,rgba(20,8,40,0))}
+#schilderij .drijf{animation:drijf linear infinite}
 @keyframes drijf{from{transform:translate3d(-700px,0,0)}to{transform:translate3d(1900px,0,0)}}
-.rook{animation:rook 7s linear infinite;opacity:0}
+#schilderij .rook{animation:rook 7s linear infinite;opacity:0}
 @keyframes rook{0%{transform:translate3d(0,0,0) scale(.3);opacity:0}12%{opacity:.75}60%{opacity:.4}100%{transform:translate3d(58px,-150px,0) scale(1.5) rotate(40deg);opacity:0}}
-.was{animation:was 3.6s ease-in-out infinite alternate}
+#schilderij .was{animation:was 3.6s ease-in-out infinite alternate}
 @keyframes was{from{transform:rotate(-5deg) skewX(4deg)}to{transform:rotate(5deg) skewX(-5deg)}}
-.staart{animation:staart 2.6s ease-in-out infinite alternate}
+#schilderij .staart{animation:staart 2.6s ease-in-out infinite alternate}
 @keyframes staart{from{transform:rotate(-9deg)}to{transform:rotate(13deg)}}
-.pik{animation:pik 4s ease-in-out infinite}
+#schilderij .pik{animation:pik 4s ease-in-out infinite}
 @keyframes pik{0%,55%,70%,85%,100%{transform:rotate(0)}62%,78%{transform:rotate(38deg)}}
-.kring{width:64px;height:13px;margin:-6.5px 0 0 -32px;border-radius:50%;border:2px solid rgba(235,255,255,.85);animation:kring 3.4s ease-out infinite;opacity:0}
+#schilderij .kring{width:64px;height:13px;margin:-6.5px 0 0 -32px;border-radius:50%;border:2px solid rgba(235,255,255,.85);animation:kring 3.4s ease-out infinite;opacity:0}
 @keyframes kring{0%{transform:scale(.15);opacity:0}15%{opacity:.8}100%{transform:scale(1);opacity:0}}
-.vlieg{width:26px;height:26px;margin:-13px;border-radius:50%;background:radial-gradient(closest-side,#fffbd0,#ffe98a 18%,rgba(255,214,90,.35) 40%,rgba(255,200,80,0));animation:vlieg 11s ease-in-out infinite,knipoog 2.8s ease-in-out infinite}
+#schilderij .vlieg{width:26px;height:26px;margin:-13px;border-radius:50%;background:radial-gradient(closest-side,#fffbd0,#ffe98a 18%,rgba(255,214,90,.35) 40%,rgba(255,200,80,0));animation:vlieg 11s ease-in-out infinite,knipoog 2.8s ease-in-out infinite}
 @keyframes vlieg{0%,100%{transform:translate3d(0,0,0)}20%{transform:translate3d(46px,-34px,0)}45%{transform:translate3d(-22px,-66px,0)}70%{transform:translate3d(-58px,-18px,0)}}
 @keyframes knipoog{0%,100%{opacity:.1}50%{opacity:1}}
-.stof{width:7px;height:7px;border-radius:50%;background:rgba(255,240,190,.8);animation:stof 10s linear infinite;opacity:0}
+#schilderij .stof{width:7px;height:7px;border-radius:50%;background:rgba(255,240,190,.8);animation:stof 10s linear infinite;opacity:0}
 @keyframes stof{0%{transform:translate3d(0,0,0);opacity:0}30%{opacity:.7}70%{opacity:.45}100%{transform:translate3d(-60px,70px,0);opacity:0}}
-.gloed{border-radius:50%;background:radial-gradient(closest-side,rgba(255,178,84,.42),rgba(255,150,60,.15) 50%,rgba(255,140,50,0));animation:flak 5s ease-in-out infinite}
-.gloed.zacht{opacity:.6;animation:none}
+#schilderij .gloed{border-radius:50%;background:radial-gradient(closest-side,rgba(255,178,84,.42),rgba(255,150,60,.15) 50%,rgba(255,140,50,0));animation:flak 5s ease-in-out infinite}
+#schilderij .gloed.zacht{opacity:.6;animation:none}
 @keyframes flak{0%,100%{opacity:.75}30%{opacity:1}44%{opacity:.82}60%{opacity:.98}}
-.vlam{animation:vlam .7s ease-in-out infinite alternate}
+#schilderij .vlam{animation:vlam .7s ease-in-out infinite alternate}
 @keyframes vlam{0%{transform:scale(1,.94) skewX(-2deg)}45%{transform:scale(.97,1.05) skewX(2deg)}100%{transform:scale(1.02,.98) skewX(-1deg)}}
-.adem{animation:adem 3.2s ease-in-out infinite alternate}
+#schilderij .adem{animation:adem 3.2s ease-in-out infinite alternate}
 @keyframes adem{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,-2px,0)}}
-.hoofd,.knik{animation:knik 3.4s ease-in-out infinite alternate}
+#schilderij .hoofd,#schilderij .knik{animation:knik 3.4s ease-in-out infinite alternate}
 @keyframes knik{from{transform:translate3d(0,0,0) rotate(-1.2deg)}to{transform:translate3d(0,-2.6px,0) rotate(1.6deg)}}
 /* gezichten */
-.o,.m,.blos{opacity:0}
-.gewoon .o_gewoon,.blij .o_blij,.boos .o_boos,.verlegen .o_verlegen,.verlegen .blos,.m_dicht{opacity:1}
-.knipper .o{opacity:0!important}.knipper .o_dicht{opacity:1!important}
-.boos .m_dicht,.verlegen .m_dicht,.blij .m_dicht{opacity:0}.boos .m_frons,.verlegen .m_frons,.blij .m_open{opacity:1}
-.talk .m,.praat .m{opacity:0}
-.talk .m_open,.praat .m_open{animation:mopen .44s steps(1) infinite}.talk .m_o,.praat .m_o{animation:mrond .44s steps(1) infinite}.talk .m_dicht,.praat .m_dicht{animation:mdicht .44s steps(1) infinite}
+#schilderij .o,#schilderij .m,#schilderij .blos{opacity:0}
+#schilderij .gewoon .o_gewoon,#schilderij .blij .o_blij,#schilderij .boos .o_boos,#schilderij .verlegen .o_verlegen,#schilderij .verlegen .blos,#schilderij .m_dicht{opacity:1}
+#schilderij .knipper .o{opacity:0!important}#schilderij .knipper .o_dicht{opacity:1!important}
+#schilderij .boos .m_dicht,#schilderij .verlegen .m_dicht,#schilderij .blij .m_dicht{opacity:0}#schilderij .boos .m_frons,#schilderij .verlegen .m_frons,#schilderij .blij .m_open{opacity:1}
+#schilderij .talk .m,#schilderij .praat .m{opacity:0}
+#schilderij .talk .m_open,#schilderij .praat .m_open{animation:mopen .44s steps(1) infinite}#schilderij .talk .m_o,#schilderij .praat .m_o{animation:mrond .44s steps(1) infinite}#schilderij .talk .m_dicht,#schilderij .praat .m_dicht{animation:mdicht .44s steps(1) infinite}
 @keyframes mopen{0%,44%{opacity:1}45%,100%{opacity:0}}@keyframes mrond{0%,44%{opacity:0}45%,74%{opacity:1}75%,100%{opacity:0}}@keyframes mdicht{0%,74%{opacity:0}75%,100%{opacity:1}}
-.talk .hoofd{animation:hpraat .9s ease-in-out infinite alternate}
+#schilderij .talk .hoofd{animation:hpraat .9s ease-in-out infinite alternate}
 @keyframes hpraat{from{transform:rotate(-3deg)}to{transform:rotate(3deg) translate3d(0,-3px,0)}}
-.garm,.ghand{transition:transform .35s ease-in-out}
-.gino.blij .ghand{transform:rotate(104deg)}.gino.blij .garm{transform:rotate(18deg)}
-.gino.boos .ghand{transform:rotate(128deg)}.gino.boos .garm{transform:rotate(34deg)}
-.talk .armr{animation:arm .9s ease-in-out infinite alternate}
+#schilderij .garm,#schilderij .ghand{transition:transform .35s ease-in-out}
+#schilderij .gino.blij .ghand{transform:rotate(104deg)}#schilderij .gino.blij .garm{transform:rotate(18deg)}
+#schilderij .gino.boos .ghand{transform:rotate(128deg)}#schilderij .gino.boos .garm{transform:rotate(34deg)}
+#schilderij .talk .armr{animation:arm .9s ease-in-out infinite alternate}
 /* de wandelaars */
-.v,.w,.arm1{display:none}
-.l0 .v0,.l45 .v45,.l90 .v90,.l90 .arm1,.l135 .v135,.l180 .v180,.k0 .w0,.k45 .w45,.k90 .w90,.k135 .w135,.k180 .w180{display:block}
+#schilderij .v,#schilderij .w,#schilderij .arm1{display:none}
+#schilderij .l0 .v0,#schilderij .l45 .v45,#schilderij .l90 .v90,#schilderij .l90 .arm1,#schilderij .l135 .v135,#schilderij .l180 .v180,#schilderij .k0 .w0,#schilderij .k45 .w45,#schilderij .k90 .w90,#schilderij .k135 .w135,#schilderij .k180 .w180{display:block}
 #schilderij .lsp .lijf,#schilderij .lsp .arm1,#schilderij .ksp .kop{transform:scaleX(-1)}
-.stapt .bob{animation:bob calc(var(--st)/2) ease-in-out infinite}
+#schilderij .stapt .bob{animation:bob calc(var(--st)/2) ease-in-out infinite}
 @keyframes bob{0%,100%{transform:translate3d(0,3px,0)}50%{transform:translate3d(0,-4px,0)}}
-.stapt .dij{animation:dij var(--st) linear infinite}.stapt .kuit{animation:kuit var(--st) linear infinite}
-.stapt .zarm{animation:zarm var(--st) ease-in-out infinite}.stapt .zhand{animation:zhand var(--st) ease-in-out infinite}
-.stapt .ver,.stapt .ver .kuit,.stapt .ver .zhand{animation-delay:calc(var(--st)/-2)}
+#schilderij .stapt .dij{animation:dij var(--st) linear infinite}#schilderij .stapt .kuit{animation:kuit var(--st) linear infinite}
+#schilderij .stapt .zarm{animation:zarm var(--st) ease-in-out infinite}#schilderij .stapt .zhand{animation:zhand var(--st) ease-in-out infinite}
+#schilderij .stapt .ver,#schilderij .stapt .ver .kuit,#schilderij .stapt .ver .zhand{animation-delay:calc(var(--st)/-2)}
 @keyframes dij{0%{transform:rotate(-27deg)}25%{transform:rotate(-5deg)}50%{transform:rotate(23deg)}62%{transform:rotate(12deg)}80%{transform:rotate(-26deg)}100%{transform:rotate(-27deg)}}
 @keyframes kuit{0%{transform:rotate(5deg)}25%{transform:rotate(6deg)}50%{transform:rotate(16deg)}66%{transform:rotate(54deg)}84%{transform:rotate(24deg)}100%{transform:rotate(5deg)}}
 @keyframes zarm{0%,100%{transform:rotate(24deg)}50%{transform:rotate(-26deg)}}

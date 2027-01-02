@@ -6,6 +6,7 @@
 // v6: ook de recepten (map recepten/). Elke pagina wordt onder zijn eigen adres bewaard,
 // zodat de gedichten en de recepten elkaar offline niet kunnen vervangen.
 // v9: recepten 1.4.0 (Sannie-Bowl-Dag).
+// v61: San Ramonte 4.0.1 (woordknoppen weer zichtbaar).
 // v60: San Ramonte 4.0 (geschilderde beelden; die worden bewaard zodra het spel ze ophaalt).
 // v59: San Ramonte 3.0 (hoofdstuk 3 tot en met 6, lessen op school).
 // v58: San Ramonte 2.0 (hoofdstuk 1 opnieuw, hoofdstuk 2).
@@ -17,7 +18,7 @@
 // v51: Topo-spel (map topo/).
 // v8: kaartjes.js (gedeeld door de muur en het briefje-scherm), net als de pagina's eerst via internet.
 
-const CACHE = 'gedichten-v60';
+const CACHE = 'gedichten-v61';
 const FONT_CACHE = 'gedichten-lettertypes-v1';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './apple-touch-icon.png', './icon-192.png', './icon-512.png',
   './briefje.html', './kaartjes.js', './manifest-briefje.webmanifest', './briefje-icon.png', './briefje-192.png', './briefje-512.png',
