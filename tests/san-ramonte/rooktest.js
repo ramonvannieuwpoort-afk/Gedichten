@@ -23,12 +23,12 @@ async function pak(p,d){await door(p,'vrij');const ok=await p.evaluate(d=>{if(!d
 async function gebruik(p,d,op,wat){await pak(p,d);await klik(p,op);await p.waitForTimeout(40);await door(p,wat)}
 async function combi(p,a,b){await pak(p,a);await p.evaluate(d=>document.querySelector('[data-ding="'+d+'"]').click(),b);await p.waitForTimeout(40);await door(p,'vrij')}
 const heeft=(p,d)=>p.evaluate(d=>RAMONTE.is('heb_'+d)&&!RAMONTE.is('weg_'+d),d);
-async function kiestekst(p,t,wat){await door(p,'opts');const ok=await p.evaluate(t=>{const b=[...document.querySelectorAll('#opts button')].find(b=>b.firstChild.textContent===t);if(b)b.click();return !!b},t);if(!ok)throw Error('geen keuze '+t+': '+await p.evaluate(()=>document.getElementById('opts').innerText));await p.waitForTimeout(40);await door(p,wat)}
+async function kiestekst(p,t,wat){await door(p,'opts');const ok=await p.evaluate(t=>{const b=[...document.querySelectorAll('#opts button')].find(b=>b.firstChild.textContent===t);const z=!!b&&b.offsetHeight>0;if(z)b.click();return z},t);if(!ok)throw Error('geen keuze '+t+': '+await p.evaluate(()=>document.getElementById('opts').innerText));await p.waitForTimeout(40);await door(p,wat)}
 global.window={};require('../../san-ramonte/verhaal.js');
 // geef het juiste antwoord op wat er gevraagd wordt
 async function a(p,z,wat){await door(p,'opts');const [it,nl]=window.VERHAAL.zinnen[z];const m=await p.evaluate(([it,nl])=>{const o=document.getElementById('opts');
-  if(document.getElementById('bouw')){for(const w of it.replace(/[.,!?]/g,'').toLowerCase().split(' ')){const b=[...o.querySelectorAll(':scope>button.w')].find(b=>!b.disabled&&b.textContent===w);if(!b)return 'mist '+w;b.click()}return 'bouw'}
-  const b=[...o.querySelectorAll('button')].find(b=>b.firstChild.textContent===it||b.firstChild.textContent===nl);if(!b)return 'niet gevonden: '+[...o.querySelectorAll('button')].map(b=>b.textContent).join('|');b.click();return 'kies'},[it,nl]);
+  if(document.getElementById('bouw')){for(const w of it.replace(/[.,!?]/g,'').toLowerCase().split(' ')){const b=[...o.querySelectorAll(':scope>button.w')].find(b=>!b.disabled&&b.textContent===w&&b.offsetHeight>0);if(!b)return 'mist '+w;b.click()}return 'bouw'}
+  const b=[...o.querySelectorAll('button')].find(b=>b.firstChild.textContent===it||b.firstChild.textContent===nl);if(b&&!b.offsetHeight)return 'onzichtbaar';if(!b)return 'niet gevonden: '+[...o.querySelectorAll('button')].map(b=>b.textContent).join('|');b.click();return 'kies'},[it,nl]);
  if(!/^(bouw|kies)$/.test(m))throw Error(z+' '+m+' bij '+await txt(p));await p.waitForTimeout(40);await door(p,wat)}
 (async()=>{const b=await chromium.launch();const p=await app(b,{width:1024,height:768});const map=process.argv[2],s=(n,q=p)=>map?q.screenshot({path:map+'/r-'+n+'.png'}):null;
 const is=v=>p.evaluate(v=>RAMONTE.is(v),v),glas=()=>p.evaluate(()=>RAMONTE.glas()),wat=()=>p.evaluate(()=>RAMONTE.wat());
